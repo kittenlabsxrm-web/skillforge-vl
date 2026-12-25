@@ -1,0 +1,1650 @@
+{
+  "id": "kittentracker-issue",
+  "title": "KittenTracker: Login + Create Issue",
+  "summary": "Real headless-Chrome observable capture compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
+  "secretLeakCheck": "0 plaintext secrets found",
+  "manifest": {
+    "version": "1.0",
+    "packId": "kittentracker-issue",
+    "createdAtIso": "2026-12-22T05:05:16.023Z",
+    "startUrl": "http://127.0.0.1:51816",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "browserChannel": "chrome",
+    "interactionCount": 6,
+    "networkEventCount": 5,
+    "frameCount": 12,
+    "totalRedactedFields": 11,
+    "files": {
+      "interactions": "interactions.jsonl",
+      "network": "network.jsonl",
+      "framesDir": "frames"
+    }
+  },
+  "interactions": [
+    {
+      "stepIndex": 1,
+      "timestampIso": "2026-12-22T05:05:15.868Z",
+      "elapsedMs": 597,
+      "type": "change",
+      "pageUrl": "http://127.0.0.1:51816/",
+      "pageTitle": "KittenTracker Demo App",
+      "inputValue": "builder@kittenlabs.dev",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-001-before.png",
+      "afterFrame": "frames/step-001-after.png",
+      "element": {
+        "tag": "input",
+        "role": "textbox",
+        "accessibleName": "Email",
+        "attributes": {
+          "data-testid": "login-email",
+          "name": "email",
+          "type": "email",
+          "placeholder": "you@example.com",
+          "id": "email-input"
+        },
+        "boundingBox": {
+          "x": 339,
+          "y": 199,
+          "width": 198,
+          "height": 36
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"login-email\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=textbox[name=\"Email\"]",
+            "score": 0.92,
+            "roleName": "textbox",
+            "accessibleName": "Email"
+          },
+          {
+            "kind": "label",
+            "value": "label=\"Email\"",
+            "score": 0.88
+          },
+          {
+            "kind": "placeholder",
+            "value": "[placeholder=\"you@example.com\"]",
+            "score": 0.82
+          },
+          {
+            "kind": "id",
+            "value": "#email-input",
+            "score": 0.78
+          },
+          {
+            "kind": "css",
+            "value": "#email-input",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[1]/input[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 2,
+      "timestampIso": "2026-12-22T05:05:15.899Z",
+      "elapsedMs": 628,
+      "type": "change",
+      "pageUrl": "http://127.0.0.1:51816/",
+      "pageTitle": "KittenTracker Demo App",
+      "inputValue": "[REDACTED:87e7236e]",
+      "inputRedacted": true,
+      "beforeFrame": "frames/step-002-before.png",
+      "afterFrame": "frames/step-002-after.png",
+      "element": {
+        "tag": "input",
+        "role": "textbox",
+        "accessibleName": "Password",
+        "attributes": {
+          "data-testid": "login-password",
+          "name": "password",
+          "type": "password",
+          "placeholder": "Password",
+          "id": "password-input"
+        },
+        "boundingBox": {
+          "x": 618,
+          "y": 199,
+          "width": 198,
+          "height": 36
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"login-password\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=textbox[name=\"Password\"]",
+            "score": 0.92,
+            "roleName": "textbox",
+            "accessibleName": "Password"
+          },
+          {
+            "kind": "label",
+            "value": "label=\"Password\"",
+            "score": 0.88
+          },
+          {
+            "kind": "placeholder",
+            "value": "[placeholder=\"Password\"]",
+            "score": 0.82
+          },
+          {
+            "kind": "id",
+            "value": "#password-input",
+            "score": 0.78
+          },
+          {
+            "kind": "css",
+            "value": "#password-input",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[1]/input[2]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 3,
+      "timestampIso": "2026-12-22T05:05:15.930Z",
+      "elapsedMs": 659,
+      "type": "click",
+      "pageUrl": "http://127.0.0.1:51816/",
+      "pageTitle": "KittenTracker Demo App",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-003-before.png",
+      "afterFrame": "frames/step-003-after.png",
+      "element": {
+        "tag": "button",
+        "role": "button",
+        "accessibleName": "Sign In",
+        "textPreview": "Sign In",
+        "attributes": {
+          "data-testid": "login-submit",
+          "type": "button",
+          "id": "login-btn"
+        },
+        "boundingBox": {
+          "x": 826,
+          "y": 201,
+          "width": 68,
+          "height": 32
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"login-submit\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=button[name=\"Sign In\"]",
+            "score": 0.92,
+            "roleName": "button",
+            "accessibleName": "Sign In"
+          },
+          {
+            "kind": "id",
+            "value": "#login-btn",
+            "score": 0.78
+          },
+          {
+            "kind": "text",
+            "value": "text=\"Sign In\"",
+            "score": 0.7
+          },
+          {
+            "kind": "css",
+            "value": "#login-btn",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[1]/button[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 4,
+      "timestampIso": "2026-12-22T05:05:15.961Z",
+      "elapsedMs": 690,
+      "type": "change",
+      "pageUrl": "http://127.0.0.1:51816/",
+      "pageTitle": "KittenTracker Demo App",
+      "inputValue": "low",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-004-before.png",
+      "afterFrame": "frames/step-004-after.png",
+      "element": {
+        "tag": "select",
+        "role": "combobox",
+        "accessibleName": "Priority",
+        "textPreview": "Low High",
+        "attributes": {
+          "data-testid": "issue-priority",
+          "name": "priority",
+          "id": "priority-select"
+        },
+        "boundingBox": {
+          "x": 594,
+          "y": 199,
+          "width": 75,
+          "height": 36
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"issue-priority\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=combobox[name=\"Priority\"]",
+            "score": 0.92,
+            "roleName": "combobox",
+            "accessibleName": "Priority"
+          },
+          {
+            "kind": "label",
+            "value": "label=\"Priority\"",
+            "score": 0.88
+          },
+          {
+            "kind": "id",
+            "value": "#priority-select",
+            "score": 0.78
+          },
+          {
+            "kind": "css",
+            "value": "#priority-select",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[2]/select[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 5,
+      "timestampIso": "2026-12-22T05:05:15.992Z",
+      "elapsedMs": 721,
+      "type": "change",
+      "pageUrl": "http://127.0.0.1:51816/",
+      "pageTitle": "KittenTracker Demo App",
+      "inputValue": "Original captured issue",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-005-before.png",
+      "afterFrame": "frames/step-005-after.png",
+      "element": {
+        "tag": "input",
+        "role": "textbox",
+        "accessibleName": "Title",
+        "attributes": {
+          "data-testid": "issue-title",
+          "name": "title",
+          "type": "text",
+          "placeholder": "Describe the issue",
+          "id": "title-input"
+        },
+        "boundingBox": {
+          "x": 331,
+          "y": 199,
+          "width": 198,
+          "height": 36
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"issue-title\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=textbox[name=\"Title\"]",
+            "score": 0.92,
+            "roleName": "textbox",
+            "accessibleName": "Title"
+          },
+          {
+            "kind": "label",
+            "value": "label=\"Title\"",
+            "score": 0.88
+          },
+          {
+            "kind": "placeholder",
+            "value": "[placeholder=\"Describe the issue\"]",
+            "score": 0.82
+          },
+          {
+            "kind": "id",
+            "value": "#title-input",
+            "score": 0.78
+          },
+          {
+            "kind": "css",
+            "value": "#title-input",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[2]/input[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 6,
+      "timestampIso": "2026-12-22T05:05:16.023Z",
+      "elapsedMs": 752,
+      "type": "click",
+      "pageUrl": "http://127.0.0.1:51816/",
+      "pageTitle": "KittenTracker Demo App",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-006-before.png",
+      "afterFrame": "frames/step-006-after.png",
+      "element": {
+        "tag": "button",
+        "role": "button",
+        "accessibleName": "Create Issue",
+        "textPreview": "Create Issue",
+        "attributes": {
+          "data-testid": "issue-submit",
+          "type": "button",
+          "id": "create-btn"
+        },
+        "boundingBox": {
+          "x": 680,
+          "y": 201,
+          "width": 103,
+          "height": 32
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"issue-submit\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=button[name=\"Create Issue\"]",
+            "score": 0.92,
+            "roleName": "button",
+            "accessibleName": "Create Issue"
+          },
+          {
+            "kind": "id",
+            "value": "#create-btn",
+            "score": 0.78
+          },
+          {
+            "kind": "text",
+            "value": "text=\"Create Issue\"",
+            "score": 0.7
+          },
+          {
+            "kind": "css",
+            "value": "#create-btn",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[2]/button[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    }
+  ],
+  "network": [
+    {
+      "requestId": "req-0001",
+      "timestampIso": "2026-12-22T05:05:15.382Z",
+      "elapsedMs": 111,
+      "resourceType": "document",
+      "method": "GET",
+      "url": "http://127.0.0.1:51816/",
+      "status": 200,
+      "durationMs": 4,
+      "requestHeaders": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "connection": "keep-alive",
+        "host": "127.0.0.1:51816",
+        "sec-fetch-dest": "document",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-site": "none",
+        "sec-fetch-user": "?1",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\""
+      },
+      "responseHeaders": {
+        "connection": "keep-alive",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 22 Dec 2026 05:05:15 GMT",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "redactedFieldCount": 0
+    },
+    {
+      "requestId": "req-0002",
+      "timestampIso": "2026-12-22T05:05:15.611Z",
+      "elapsedMs": 340,
+      "resourceType": "fetch",
+      "method": "POST",
+      "url": "http://127.0.0.1:51816/api/login",
+      "status": 200,
+      "durationMs": 7,
+      "requestHeaders": {
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "connection": "keep-alive",
+        "content-length": "73",
+        "content-type": "application/json",
+        "host": "127.0.0.1:51816",
+        "origin": "http://127.0.0.1:51816",
+        "referer": "http://127.0.0.1:51816/",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "x-api-key": "[REDACTED:cfe27d7b]",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\""
+      },
+      "responseHeaders": {
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "date": "Tue, 22 Dec 2026 05:05:15 GMT",
+        "keep-alive": "timeout=5",
+        "set-cookie": "[REDACTED:1fa11a33]",
+        "transfer-encoding": "chunked"
+      },
+      "requestBodyRedacted": {
+        "email": "builder@kittenlabs.dev",
+        "password": "[REDACTED:87e7236e]"
+      },
+      "requestBodySchema": {
+        "email": "string",
+        "password": "redacted_string"
+      },
+      "responseBodyRedacted": {
+        "ok": true,
+        "access_token": "[REDACTED:fb6a3b24]",
+        "user": {
+          "email": "builder@kittenlabs.dev"
+        }
+      },
+      "responseBodySchema": {
+        "ok": "boolean",
+        "access_token": "redacted_string",
+        "user": {
+          "email": "string"
+        }
+      },
+      "redactedFieldCount": 4,
+      "relatedStepIndex": 3
+    },
+    {
+      "requestId": "req-0003",
+      "timestampIso": "2026-12-22T05:05:15.613Z",
+      "elapsedMs": 342,
+      "resourceType": "fetch",
+      "method": "GET",
+      "url": "http://127.0.0.1:51816/api/issues",
+      "status": 200,
+      "durationMs": 2,
+      "requestHeaders": {
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "authorization": "[REDACTED:2ea5bad9]",
+        "connection": "keep-alive",
+        "cookie": "[REDACTED:2a367ea9]",
+        "host": "127.0.0.1:51816",
+        "referer": "http://127.0.0.1:51816/",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\""
+      },
+      "responseHeaders": {
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "date": "Tue, 22 Dec 2026 05:05:15 GMT",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "responseBodyRedacted": {
+        "items": [
+          {
+            "id": "ISS-1",
+            "title": "Seeded sample issue",
+            "priority": "low"
+          }
+        ]
+      },
+      "responseBodySchema": {
+        "items": [
+          {
+            "id": "string",
+            "title": "string",
+            "priority": "string"
+          }
+        ]
+      },
+      "redactedFieldCount": 2,
+      "relatedStepIndex": 3
+    },
+    {
+      "requestId": "req-0004",
+      "timestampIso": "2026-12-22T05:05:15.710Z",
+      "elapsedMs": 439,
+      "resourceType": "fetch",
+      "method": "POST",
+      "url": "http://127.0.0.1:51816/api/issues",
+      "status": 201,
+      "durationMs": 9,
+      "requestHeaders": {
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "authorization": "[REDACTED:2ea5bad9]",
+        "connection": "keep-alive",
+        "content-length": "52",
+        "content-type": "application/json",
+        "cookie": "[REDACTED:2a367ea9]",
+        "host": "127.0.0.1:51816",
+        "origin": "http://127.0.0.1:51816",
+        "referer": "http://127.0.0.1:51816/",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\""
+      },
+      "responseHeaders": {
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "date": "Tue, 22 Dec 2026 05:05:15 GMT",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "requestBodyRedacted": {
+        "title": "Original captured issue",
+        "priority": "low"
+      },
+      "requestBodySchema": {
+        "title": "string",
+        "priority": "string"
+      },
+      "responseBodyRedacted": {
+        "id": "ISS-2",
+        "title": "Original captured issue",
+        "priority": "low"
+      },
+      "responseBodySchema": {
+        "id": "string",
+        "title": "string",
+        "priority": "string"
+      },
+      "redactedFieldCount": 2,
+      "relatedStepIndex": 6
+    },
+    {
+      "requestId": "req-0005",
+      "timestampIso": "2026-12-22T05:05:15.710Z",
+      "elapsedMs": 439,
+      "resourceType": "fetch",
+      "method": "GET",
+      "url": "http://127.0.0.1:51816/api/issues",
+      "status": 200,
+      "durationMs": 1,
+      "requestHeaders": {
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "authorization": "[REDACTED:2ea5bad9]",
+        "connection": "keep-alive",
+        "cookie": "[REDACTED:2a367ea9]",
+        "host": "127.0.0.1:51816",
+        "referer": "http://127.0.0.1:51816/",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\""
+      },
+      "responseHeaders": {
+        "connection": "keep-alive",
+        "content-type": "application/json",
+        "date": "Tue, 22 Dec 2026 05:05:15 GMT",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "responseBodyRedacted": {
+        "items": [
+          {
+            "id": "ISS-1",
+            "title": "Seeded sample issue",
+            "priority": "low"
+          },
+          {
+            "id": "ISS-2",
+            "title": "Original captured issue",
+            "priority": "low"
+          }
+        ]
+      },
+      "responseBodySchema": {
+        "items": [
+          {
+            "id": "string",
+            "title": "string",
+            "priority": "string"
+          }
+        ]
+      },
+      "redactedFieldCount": 2,
+      "relatedStepIndex": 6
+    }
+  ],
+  "apiIr": {
+    "version": "1.0",
+    "skillName": "kittentracker-create-issue",
+    "description": "Create a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.",
+    "sourcePackId": "kittentracker-issue",
+    "verificationStatus": "verified",
+    "parameters": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Captured request body field \"title\"",
+        "exampleValue": "Original captured issue",
+        "sourceStepIndex": 6
+      },
+      {
+        "name": "priority",
+        "type": "string",
+        "required": true,
+        "description": "Captured request body field \"priority\"",
+        "exampleValue": "low",
+        "sourceStepIndex": 6
+      }
+    ],
+    "steps": [
+      {
+        "id": "api-step-1",
+        "order": 1,
+        "title": "POST /api/issues",
+        "intent": "Execute captured POST call against /api/issues",
+        "bindingStatus": "bound_api",
+        "unboundReasons": [],
+        "sourceStepIndices": [
+          6
+        ],
+        "sourceFrameFiles": [
+          "frames/step-001-before.png",
+          "frames/step-003-after.png"
+        ],
+        "selectorFallbacks": [],
+        "apiContract": {
+          "method": "POST",
+          "urlTemplate": "http://127.0.0.1:51816/api/issues",
+          "headersTemplate": {
+            "Content-Type": "application/json"
+          },
+          "bodySchema": {
+            "title": "{{title}}",
+            "priority": "{{priority}}"
+          },
+          "expectedStatus": [
+            201
+          ],
+          "responseExtractors": {}
+        },
+        "assertions": [
+          {
+            "id": "assert-status-1",
+            "kind": "http_status",
+            "description": "Expect HTTP 201 from /api/issues",
+            "target": "status",
+            "expected": 201
+          },
+          {
+            "id": "assert-independent-readback",
+            "kind": "independent_readback",
+            "description": "Verify persisted state via GET /api/issues",
+            "target": "http://127.0.0.1:51816/api/issues",
+            "expected": {
+              "containsParam": "title"
+            }
+          }
+        ],
+        "healingRules": {
+          "selectorFallbacks": [],
+          "apiMigrationHints": [
+            "Re-check OpenAPI spec if /api/issues returns 404 or 410"
+          ]
+        }
+      }
+    ]
+  },
+  "chaosIr": {
+    "version": "1.0",
+    "skillName": "kittentracker-create-issue-ui",
+    "description": "UI-bound create issue workflow demonstrating Chaos DOM self-healing.",
+    "sourcePackId": "kittentracker-issue",
+    "verificationStatus": "verified",
+    "parameters": [
+      {
+        "name": "priority",
+        "type": "string",
+        "required": true,
+        "description": "Input value for Priority",
+        "exampleValue": "low",
+        "sourceStepIndex": 4
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Input value for Title",
+        "exampleValue": "Original captured issue",
+        "sourceStepIndex": 5
+      }
+    ],
+    "steps": [
+      {
+        "id": "ui-step-4",
+        "order": 1,
+        "title": "change Priority",
+        "intent": "Perform change on combobox \"Priority\"",
+        "bindingStatus": "bound_ui",
+        "unboundReasons": [],
+        "sourceStepIndices": [
+          4
+        ],
+        "sourceFrameFiles": [
+          "frames/step-004-after.png"
+        ],
+        "selectorFallbacks": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"issue-priority\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=combobox[name=\"Priority\"]",
+            "score": 0.92,
+            "roleName": "combobox",
+            "accessibleName": "Priority"
+          },
+          {
+            "kind": "label",
+            "value": "label=\"Priority\"",
+            "score": 0.88
+          },
+          {
+            "kind": "id",
+            "value": "#priority-select",
+            "score": 0.78
+          },
+          {
+            "kind": "css",
+            "value": "#priority-select",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[2]/select[1]",
+            "score": 0.4
+          }
+        ],
+        "assertions": [],
+        "healingRules": {
+          "selectorFallbacks": [
+            {
+              "kind": "data-testid",
+              "value": "[data-testid=\"issue-priority\"]",
+              "score": 1
+            },
+            {
+              "kind": "role",
+              "value": "role=combobox[name=\"Priority\"]",
+              "score": 0.92,
+              "roleName": "combobox",
+              "accessibleName": "Priority"
+            },
+            {
+              "kind": "label",
+              "value": "label=\"Priority\"",
+              "score": 0.88
+            },
+            {
+              "kind": "id",
+              "value": "#priority-select",
+              "score": 0.78
+            },
+            {
+              "kind": "css",
+              "value": "#priority-select",
+              "score": 0.55
+            },
+            {
+              "kind": "xpath",
+              "value": "//html[1]/body[1]/section[2]/select[1]",
+              "score": 0.4
+            }
+          ],
+          "apiMigrationHints": []
+        }
+      },
+      {
+        "id": "ui-step-5",
+        "order": 2,
+        "title": "change Title",
+        "intent": "Perform change on textbox \"Title\"",
+        "bindingStatus": "bound_ui",
+        "unboundReasons": [],
+        "sourceStepIndices": [
+          5
+        ],
+        "sourceFrameFiles": [
+          "frames/step-005-after.png"
+        ],
+        "selectorFallbacks": [
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"issue-title\"]",
+            "score": 1
+          },
+          {
+            "kind": "role",
+            "value": "role=textbox[name=\"Title\"]",
+            "score": 0.92,
+            "roleName": "textbox",
+            "accessibleName": "Title"
+          },
+          {
+            "kind": "label",
+            "value": "label=\"Title\"",
+            "score": 0.88
+          },
+          {
+            "kind": "placeholder",
+            "value": "[placeholder=\"Describe the issue\"]",
+            "score": 0.82
+          },
+          {
+            "kind": "id",
+            "value": "#title-input",
+            "score": 0.78
+          },
+          {
+            "kind": "css",
+            "value": "#title-input",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[2]/input[1]",
+            "score": 0.4
+          }
+        ],
+        "assertions": [],
+        "healingRules": {
+          "selectorFallbacks": [
+            {
+              "kind": "data-testid",
+              "value": "[data-testid=\"issue-title\"]",
+              "score": 1
+            },
+            {
+              "kind": "role",
+              "value": "role=textbox[name=\"Title\"]",
+              "score": 0.92,
+              "roleName": "textbox",
+              "accessibleName": "Title"
+            },
+            {
+              "kind": "label",
+              "value": "label=\"Title\"",
+              "score": 0.88
+            },
+            {
+              "kind": "placeholder",
+              "value": "[placeholder=\"Describe the issue\"]",
+              "score": 0.82
+            },
+            {
+              "kind": "id",
+              "value": "#title-input",
+              "score": 0.78
+            },
+            {
+              "kind": "css",
+              "value": "#title-input",
+              "score": 0.55
+            },
+            {
+              "kind": "xpath",
+              "value": "//html[1]/body[1]/section[2]/input[1]",
+              "score": 0.4
+            }
+          ],
+          "apiMigrationHints": []
+        }
+      },
+      {
+        "id": "ui-step-6",
+        "order": 3,
+        "title": "click Create Issue",
+        "intent": "Perform click on button \"Create Issue\"",
+        "bindingStatus": "bound_ui",
+        "unboundReasons": [],
+        "sourceStepIndices": [
+          6
+        ],
+        "sourceFrameFiles": [
+          "frames/step-006-after.png"
+        ],
+        "selectorFallbacks": [
+          {
+            "kind": "role",
+            "value": "role=button[name=\"Create Issue\"]",
+            "score": 0.92,
+            "roleName": "button",
+            "accessibleName": "Create Issue"
+          },
+          {
+            "kind": "data-testid",
+            "value": "[data-testid=\"issue-submit\"]",
+            "score": 1
+          },
+          {
+            "kind": "id",
+            "value": "#create-btn",
+            "score": 0.78
+          },
+          {
+            "kind": "text",
+            "value": "text=\"Create Issue\"",
+            "score": 0.7
+          },
+          {
+            "kind": "css",
+            "value": "#create-btn",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//html[1]/body[1]/section[2]/button[1]",
+            "score": 0.4
+          }
+        ],
+        "assertions": [
+          {
+            "id": "assert-independent-readback",
+            "kind": "independent_readback",
+            "description": "Verify persisted state via GET /api/issues",
+            "target": "http://127.0.0.1:51816/api/issues",
+            "expected": {
+              "containsParam": "title"
+            }
+          }
+        ],
+        "healingRules": {
+          "selectorFallbacks": [
+            {
+              "kind": "role",
+              "value": "role=button[name=\"Create Issue\"]",
+              "score": 0.92,
+              "roleName": "button",
+              "accessibleName": "Create Issue"
+            },
+            {
+              "kind": "data-testid",
+              "value": "[data-testid=\"issue-submit\"]",
+              "score": 1
+            },
+            {
+              "kind": "id",
+              "value": "#create-btn",
+              "score": 0.78
+            },
+            {
+              "kind": "text",
+              "value": "text=\"Create Issue\"",
+              "score": 0.7
+            },
+            {
+              "kind": "css",
+              "value": "#create-btn",
+              "score": 0.55
+            },
+            {
+              "kind": "xpath",
+              "value": "//html[1]/body[1]/section[2]/button[1]",
+              "score": 0.4
+            }
+          ],
+          "apiMigrationHints": []
+        }
+      }
+    ]
+  },
+  "gate1Report": {
+    "verified": true,
+    "eligibilityReasons": [],
+    "updatedIr": {
+      "version": "1.0",
+      "skillName": "kittentracker-create-issue",
+      "description": "Create a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.",
+      "sourcePackId": "kittentracker-issue",
+      "verificationStatus": "verified",
+      "parameters": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Captured request body field \"title\"",
+          "exampleValue": "Original captured issue",
+          "sourceStepIndex": 6
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "required": true,
+          "description": "Captured request body field \"priority\"",
+          "exampleValue": "low",
+          "sourceStepIndex": 6
+        }
+      ],
+      "steps": [
+        {
+          "id": "api-step-1",
+          "order": 1,
+          "title": "POST /api/issues",
+          "intent": "Execute captured POST call against /api/issues",
+          "bindingStatus": "bound_api",
+          "unboundReasons": [],
+          "sourceStepIndices": [
+            6
+          ],
+          "sourceFrameFiles": [
+            "frames/step-001-before.png",
+            "frames/step-003-after.png"
+          ],
+          "selectorFallbacks": [],
+          "apiContract": {
+            "method": "POST",
+            "urlTemplate": "http://127.0.0.1:51816/api/issues",
+            "headersTemplate": {
+              "Content-Type": "application/json"
+            },
+            "bodySchema": {
+              "title": "{{title}}",
+              "priority": "{{priority}}"
+            },
+            "expectedStatus": [
+              201
+            ],
+            "responseExtractors": {}
+          },
+          "assertions": [
+            {
+              "id": "assert-status-1",
+              "kind": "http_status",
+              "description": "Expect HTTP 201 from /api/issues",
+              "target": "status",
+              "expected": 201
+            },
+            {
+              "id": "assert-independent-readback",
+              "kind": "independent_readback",
+              "description": "Verify persisted state via GET /api/issues",
+              "target": "http://127.0.0.1:51816/api/issues",
+              "expected": {
+                "containsParam": "title"
+              }
+            }
+          ],
+          "healingRules": {
+            "selectorFallbacks": [],
+            "apiMigrationHints": [
+              "Re-check OpenAPI spec if /api/issues returns 404 or 410"
+            ]
+          }
+        }
+      ]
+    },
+    "runs": [
+      {
+        "params": {
+          "title": "Audit billing webhook timeout",
+          "priority": "high"
+        },
+        "passed": true,
+        "runtimeMs": 11,
+        "steps": [
+          {
+            "stepId": "api-step-1",
+            "bindingStatus": "bound_api",
+            "ok": true,
+            "latencyMs": 11,
+            "httpStatus": 201,
+            "detail": "POST /api/issues -> HTTP 201",
+            "assertions": [
+              {
+                "assertionId": "assert-status-1",
+                "kind": "http_status",
+                "passed": true,
+                "detail": "HTTP 201"
+              },
+              {
+                "assertionId": "assert-independent-readback",
+                "kind": "independent_readback",
+                "passed": true,
+                "detail": "Read-back confirmed persisted value \"Audit billing webhook timeout\""
+              }
+            ]
+          }
+        ],
+        "healingEvents": []
+      },
+      {
+        "params": {
+          "title": "Migrate legacy search index",
+          "priority": "low"
+        },
+        "passed": true,
+        "runtimeMs": 2,
+        "steps": [
+          {
+            "stepId": "api-step-1",
+            "bindingStatus": "bound_api",
+            "ok": true,
+            "latencyMs": 2,
+            "httpStatus": 201,
+            "detail": "POST /api/issues -> HTTP 201",
+            "assertions": [
+              {
+                "assertionId": "assert-status-1",
+                "kind": "http_status",
+                "passed": true,
+                "detail": "HTTP 201"
+              },
+              {
+                "assertionId": "assert-independent-readback",
+                "kind": "independent_readback",
+                "passed": true,
+                "detail": "Read-back confirmed persisted value \"Migrate legacy search index\""
+              }
+            ]
+          }
+        ],
+        "healingEvents": []
+      }
+    ],
+    "healingEvents": [],
+    "totalRuntimeMs": 13,
+    "totalRuntimeCostUsd": 0
+  },
+  "gate2Report": {
+    "verified": true,
+    "eligibilityReasons": [],
+    "updatedIr": {
+      "version": "1.0",
+      "skillName": "kittentracker-create-issue-ui",
+      "description": "UI-bound create issue workflow demonstrating Chaos DOM self-healing.",
+      "sourcePackId": "kittentracker-issue",
+      "verificationStatus": "verified",
+      "parameters": [
+        {
+          "name": "priority",
+          "type": "string",
+          "required": true,
+          "description": "Input value for Priority",
+          "exampleValue": "low",
+          "sourceStepIndex": 4
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Input value for Title",
+          "exampleValue": "Original captured issue",
+          "sourceStepIndex": 5
+        }
+      ],
+      "steps": [
+        {
+          "id": "ui-step-4",
+          "order": 1,
+          "title": "change Priority",
+          "intent": "Perform change on combobox \"Priority\"",
+          "bindingStatus": "bound_ui",
+          "unboundReasons": [],
+          "sourceStepIndices": [
+            4
+          ],
+          "sourceFrameFiles": [
+            "frames/step-004-after.png"
+          ],
+          "selectorFallbacks": [
+            {
+              "kind": "data-testid",
+              "value": "[data-testid=\"issue-priority\"]",
+              "score": 1
+            },
+            {
+              "kind": "role",
+              "value": "role=combobox[name=\"Priority\"]",
+              "score": 0.92,
+              "roleName": "combobox",
+              "accessibleName": "Priority"
+            },
+            {
+              "kind": "label",
+              "value": "label=\"Priority\"",
+              "score": 0.88
+            },
+            {
+              "kind": "id",
+              "value": "#priority-select",
+              "score": 0.78
+            },
+            {
+              "kind": "css",
+              "value": "#priority-select",
+              "score": 0.55
+            },
+            {
+              "kind": "xpath",
+              "value": "//html[1]/body[1]/section[2]/select[1]",
+              "score": 0.4
+            }
+          ],
+          "assertions": [],
+          "healingRules": {
+            "selectorFallbacks": [
+              {
+                "kind": "data-testid",
+                "value": "[data-testid=\"issue-priority\"]",
+                "score": 1
+              },
+              {
+                "kind": "role",
+                "value": "role=combobox[name=\"Priority\"]",
+                "score": 0.92,
+                "roleName": "combobox",
+                "accessibleName": "Priority"
+              },
+              {
+                "kind": "label",
+                "value": "label=\"Priority\"",
+                "score": 0.88
+              },
+              {
+                "kind": "id",
+                "value": "#priority-select",
+                "score": 0.78
+              },
+              {
+                "kind": "css",
+                "value": "#priority-select",
+                "score": 0.55
+              },
+              {
+                "kind": "xpath",
+                "value": "//html[1]/body[1]/section[2]/select[1]",
+                "score": 0.4
+              }
+            ],
+            "apiMigrationHints": []
+          }
+        },
+        {
+          "id": "ui-step-5",
+          "order": 2,
+          "title": "change Title",
+          "intent": "Perform change on textbox \"Title\"",
+          "bindingStatus": "bound_ui",
+          "unboundReasons": [],
+          "sourceStepIndices": [
+            5
+          ],
+          "sourceFrameFiles": [
+            "frames/step-005-after.png"
+          ],
+          "selectorFallbacks": [
+            {
+              "kind": "data-testid",
+              "value": "[data-testid=\"issue-title\"]",
+              "score": 1
+            },
+            {
+              "kind": "role",
+              "value": "role=textbox[name=\"Title\"]",
+              "score": 0.92,
+              "roleName": "textbox",
+              "accessibleName": "Title"
+            },
+            {
+              "kind": "label",
+              "value": "label=\"Title\"",
+              "score": 0.88
+            },
+            {
+              "kind": "placeholder",
+              "value": "[placeholder=\"Describe the issue\"]",
+              "score": 0.82
+            },
+            {
+              "kind": "id",
+              "value": "#title-input",
+              "score": 0.78
+            },
+            {
+              "kind": "css",
+              "value": "#title-input",
+              "score": 0.55
+            },
+            {
+              "kind": "xpath",
+              "value": "//html[1]/body[1]/section[2]/input[1]",
+              "score": 0.4
+            }
+          ],
+          "assertions": [],
+          "healingRules": {
+            "selectorFallbacks": [
+              {
+                "kind": "data-testid",
+                "value": "[data-testid=\"issue-title\"]",
+                "score": 1
+              },
+              {
+                "kind": "role",
+                "value": "role=textbox[name=\"Title\"]",
+                "score": 0.92,
+                "roleName": "textbox",
+                "accessibleName": "Title"
+              },
+              {
+                "kind": "label",
+                "value": "label=\"Title\"",
+                "score": 0.88
+              },
+              {
+                "kind": "placeholder",
+                "value": "[placeholder=\"Describe the issue\"]",
+                "score": 0.82
+              },
+              {
+                "kind": "id",
+                "value": "#title-input",
+                "score": 0.78
+              },
+              {
+                "kind": "css",
+                "value": "#title-input",
+                "score": 0.55
+              },
+              {
+                "kind": "xpath",
+                "value": "//html[1]/body[1]/section[2]/input[1]",
+                "score": 0.4
+              }
+            ],
+            "apiMigrationHints": []
+          }
+        },
+        {
+          "id": "ui-step-6",
+          "order": 3,
+          "title": "click Create Issue",
+          "intent": "Perform click on button \"Create Issue\"",
+          "bindingStatus": "bound_ui",
+          "unboundReasons": [],
+          "sourceStepIndices": [
+            6
+          ],
+          "sourceFrameFiles": [
+            "frames/step-006-after.png"
+          ],
+          "selectorFallbacks": [
+            {
+              "kind": "role",
+              "value": "role=button[name=\"Create Issue\"]",
+              "score": 0.92,
+              "roleName": "button",
+              "accessibleName": "Create Issue"
+            },
+            {
+              "kind": "data-testid",
+              "value": "[data-testid=\"issue-submit\"]",
+              "score": 1
+            },
+            {
+              "kind": "id",
+              "value": "#create-btn",
+              "score": 0.78
+            },
+            {
+              "kind": "text",
+              "value": "text=\"Create Issue\"",
+              "score": 0.7
+            },
+            {
+              "kind": "css",
+              "value": "#create-btn",
+              "score": 0.55
+            },
+            {
+              "kind": "xpath",
+              "value": "//html[1]/body[1]/section[2]/button[1]",
+              "score": 0.4
+            }
+          ],
+          "assertions": [
+            {
+              "id": "assert-independent-readback",
+              "kind": "independent_readback",
+              "description": "Verify persisted state via GET /api/issues",
+              "target": "http://127.0.0.1:51816/api/issues",
+              "expected": {
+                "containsParam": "title"
+              }
+            }
+          ],
+          "healingRules": {
+            "selectorFallbacks": [
+              {
+                "kind": "role",
+                "value": "role=button[name=\"Create Issue\"]",
+                "score": 0.92,
+                "roleName": "button",
+                "accessibleName": "Create Issue"
+              },
+              {
+                "kind": "data-testid",
+                "value": "[data-testid=\"issue-submit\"]",
+                "score": 1
+              },
+              {
+                "kind": "id",
+                "value": "#create-btn",
+                "score": 0.78
+              },
+              {
+                "kind": "text",
+                "value": "text=\"Create Issue\"",
+                "score": 0.7
+              },
+              {
+                "kind": "css",
+                "value": "#create-btn",
+                "score": 0.55
+              },
+              {
+                "kind": "xpath",
+                "value": "//html[1]/body[1]/section[2]/button[1]",
+                "score": 0.4
+              }
+            ],
+            "apiMigrationHints": []
+          }
+        }
+      ]
+    },
+    "runs": [
+      {
+        "params": {
+          "title": "Verify chaos self-healing",
+          "priority": "high"
+        },
+        "passed": true,
+        "runtimeMs": 1257,
+        "steps": [
+          {
+            "stepId": "ui-step-4",
+            "bindingStatus": "bound_ui",
+            "ok": true,
+            "latencyMs": 9,
+            "detail": "Selected \"high\" on data-testid:[data-testid=\"issue-priority\"]",
+            "assertions": []
+          },
+          {
+            "stepId": "ui-step-5",
+            "bindingStatus": "bound_ui",
+            "ok": true,
+            "latencyMs": 7,
+            "detail": "Filled \"Verify chaos self-healing\" on data-testid:[data-testid=\"issue-title\"]",
+            "assertions": []
+          },
+          {
+            "stepId": "ui-step-6",
+            "bindingStatus": "bound_ui",
+            "ok": true,
+            "latencyMs": 1241,
+            "detail": "Clicked role:role=button[name=\"Create Issue\"]",
+            "assertions": [
+              {
+                "assertionId": "assert-independent-readback",
+                "kind": "independent_readback",
+                "passed": true,
+                "detail": "Read-back confirmed persisted value \"Verify chaos self-healing\""
+              }
+            ],
+            "healingEvent": {
+              "stepId": "ui-step-6",
+              "tier": 0,
+              "failedSelectors": [
+                "data-testid:[data-testid=\"issue-submit\"]"
+              ],
+              "healedSelector": {
+                "kind": "role",
+                "value": "role=button[name=\"Create Issue\"]",
+                "score": 0.92,
+                "roleName": "button",
+                "accessibleName": "Create Issue"
+              },
+              "latencyMs": 1218,
+              "costUsd": 0,
+              "reason": "Primary selector failed; deterministic fallback [role] matched and was promoted."
+            }
+          }
+        ],
+        "healingEvents": [
+          {
+            "stepId": "ui-step-6",
+            "tier": 0,
+            "failedSelectors": [
+              "data-testid:[data-testid=\"issue-submit\"]"
+            ],
+            "healedSelector": {
+              "kind": "role",
+              "value": "role=button[name=\"Create Issue\"]",
+              "score": 0.92,
+              "roleName": "button",
+              "accessibleName": "Create Issue"
+            },
+            "latencyMs": 1218,
+            "costUsd": 0,
+            "reason": "Primary selector failed; deterministic fallback [role] matched and was promoted."
+          }
+        ]
+      }
+    ],
+    "healingEvents": [
+      {
+        "stepId": "ui-step-6",
+        "tier": 0,
+        "failedSelectors": [
+          "data-testid:[data-testid=\"issue-submit\"]"
+        ],
+        "healedSelector": {
+          "kind": "role",
+          "value": "role=button[name=\"Create Issue\"]",
+          "score": 0.92,
+          "roleName": "button",
+          "accessibleName": "Create Issue"
+        },
+        "latencyMs": 1218,
+        "costUsd": 0,
+        "reason": "Primary selector failed; deterministic fallback [role] matched and was promoted."
+      }
+    ],
+    "totalRuntimeMs": 1257,
+    "totalRuntimeCostUsd": 0
+  },
+  "mcpServerSource": "// Auto-generated by SkillForge-VL (Observable Multimodal Skill Compiler).\n// Zero-VLM deterministic stdio MCP Server (JSON-RPC 2.0).\n// Runtime authentication is read from SKILLFORGE_AUTH_TOKEN env var.\n\nimport readline from \"node:readline\";\nimport { readFileSync } from \"node:fs\";\nimport path from \"node:path\";\nimport { fileURLToPath } from \"node:url\";\n\nconst __dirname = path.dirname(fileURLToPath(import.meta.url));\nconst ir = JSON.parse(readFileSync(path.join(__dirname, \"skill.ir.json\"), \"utf8\"));\n\nconst TOOL_DEF = {\n  name: \"kittentracker_create_issue\",\n  description: \"Create a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.\",\n  inputSchema: {\n    type: \"object\",\n    properties: {\n    \"title\": {\n        \"type\": \"string\",\n        \"description\": \"Captured request body field \\\"title\\\"\"\n    },\n    \"priority\": {\n        \"type\": \"string\",\n        \"description\": \"Captured request body field \\\"priority\\\"\"\n    }\n},\n    required: [\"title\",\"priority\"]\n  }\n};\n\nfunction interpolate(value, params) {\n  if (typeof value === \"string\") {\n    return value.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_, k) =>\n      params[k] !== undefined ? String(params[k]) : \"\"\n    );\n  }\n  if (Array.isArray(value)) return value.map((item) => interpolate(item, params));\n  if (value && typeof value === \"object\") {\n    const out = {};\n    for (const [k, v] of Object.entries(value)) {\n      out[k] = interpolate(v, params);\n    }\n    return out;\n  }\n  return value;\n}\n\nasync function runTool(args) {\n  const authToken = process.env.SKILLFORGE_AUTH_TOKEN;\n  const baseUrlOverride = process.env.SKILLFORGE_BASE_URL;\n  const results = [];\n\n  for (const step of ir.steps) {\n    if (step.bindingStatus !== \"bound_api\" || !step.apiContract) {\n      results.push({ stepId: step.id, skipped: true, reason: \"Requires browser runner (\" + step.bindingStatus + \")\" });\n      continue;\n    }\n    let url = interpolate(step.apiContract.urlTemplate, args);\n    if (baseUrlOverride) {\n      const parsed = new URL(url);\n      url = baseUrlOverride.replace(/\\/+$/, \"\") + parsed.pathname + parsed.search;\n    }\n    const headers = { ...(step.apiContract.headersTemplate || {}) };\n    if (authToken) {\n      headers.Authorization = authToken.startsWith(\"Bearer \") ? authToken : \"Bearer \" + authToken;\n    }\n    const bodyObj = step.apiContract.bodySchema ? interpolate(step.apiContract.bodySchema, args) : undefined;\n    const res = await fetch(url, {\n      method: step.apiContract.method,\n      headers,\n      body: bodyObj !== undefined && step.apiContract.method !== \"GET\" ? JSON.stringify(bodyObj) : undefined\n    });\n    const text = await res.text();\n    results.push({ stepId: step.id, status: res.status, body: text.slice(0, 1000) });\n    if (!step.apiContract.expectedStatus.includes(res.status)) {\n      throw new Error(\"Step \" + step.id + \" returned unexpected HTTP \" + res.status);\n    }\n  }\n  return results;\n}\n\nfunction send(msg) {\n  process.stdout.write(JSON.stringify(msg) + \"\\n\");\n}\n\nconst rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });\nrl.on(\"line\", async (line) => {\n  const trimmed = line.trim();\n  if (!trimmed) return;\n  let req;\n  try {\n    req = JSON.parse(trimmed);\n  } catch {\n    return;\n  }\n\n  if (req.method === \"initialize\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: {\n        protocolVersion: \"2024-11-05\",\n        capabilities: { tools: {} },\n        serverInfo: { name: \"skillforge-\" + \"kittentracker_create_issue\", version: \"0.1.0\" }\n      }\n    });\n    return;\n  }\n\n  if (req.method === \"notifications/initialized\") {\n    return;\n  }\n\n  if (req.method === \"tools/list\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: { tools: [TOOL_DEF] }\n    });\n    return;\n  }\n\n  if (req.method === \"tools/call\") {\n    try {\n      const data = await runTool((req.params && req.params.arguments) || {});\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { content: [{ type: \"text\", text: JSON.stringify(data, null, 2) }] }\n      });\n    } catch (err) {\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { isError: true, content: [{ type: \"text\", text: String(err) }] }\n      });\n    }\n    return;\n  }\n\n  if (req.id !== undefined) {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      error: { code: -32601, message: \"Method not found: \" + req.method }\n    });\n  }\n});\n",
+  "readmeSource": "# kittentracker-create-issue\n\nCreate a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.\n\n- **Verification Status:** `ready_for_verification`\n- **Source Pack:** `kittentracker-issue`\n- **Bindings:** 1 API-first, 0 UI-bound, 0 unbound\n\n## Parameters\n\n- `title` (`string`, required): Captured request body field \"title\"\n- `priority` (`string`, required): Captured request body field \"priority\"\n\n## Running the MCP Server\n\n```bash\nSKILLFORGE_AUTH_TOKEN=\"<your-runtime-token>\" npx tsx mcp-server.ts\n```\n\nCredentials are always supplied at runtime via environment variables and are never baked into compiled artifacts.\n"
+}

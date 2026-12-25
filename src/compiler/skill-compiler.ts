@@ -1,0 +1,490 @@
+import {
+  DEFAULT_LIGHTNING_MODEL,
+  DEFAULT_SUPER_VL_MODEL,
+  imageFileToDataUrl,
+  type ChatCompletionTelemetry,
+  type ChatContentPart,
+  type NebiusTokenFactoryClient,
+} from "../nebius/client.js";
+import type { LoadedSkillPack, SelectorCandidate } from "../schema/skillpack.js";
+import {
+  WorkflowIRSchema,
+  evaluateVerificationEligibility,
+  type CompiledStep,
+  type WorkflowIR,
+  type WorkflowParameter,
+} from "../schema/workflow-ir.js";
+import {
+  apiSignature,
+  normalizeSkillPack,
+  selectorKey,
+  type NormalizedEvidenceBundle,
+} from "./pack-normalizer.js";
+
+export interface EnforceOptions {
+  allowedOpenApiSignatures?: Set<string>;
+}
+
+/**
+ * Deterministic anti-hallucination guardrail:
+ * - bound_ui steps may ONLY keep selectors actually observed in Layer 1 capture
+ * - bound_api steps must match a real captured network event (or provided OpenAPI spec)
+ * - ineligible IRs are forced to "draft_unbound"
+ */
+export function enforceEvidenceBindings(
+  ir: WorkflowIR,
+  pack: LoadedSkillPack,
+  options: EnforceOptions = {}
+): WorkflowIR {
+  const bundle = normalizeSkillPack(pack);
+  const allowedApis = new Set<string>([
+    ...bundle.capturedApiSignatures,
+    ...(options.allowedOpenApiSignatures ?? []),
+  ]);
+
+  const sanitizedSteps: CompiledStep[] = ir.steps.map((step) => {
+    const reasons = [...step.unboundReasons];
+
+    if (step.bindingStatus === "bound_ui") {
+      // Keep only selectors actually present in Layer 1 capture.
+      let validSelectors = step.selectorFallbacks.filter((s) =>
+        bundle.capturedSelectorKeys.has(selectorKey(s))
+      );
+
+      // If model omitted/garbled selectors, backfill real selectors from sourceStepIndices.
+      if (validSelectors.length === 0) {
+        const backfilled: SelectorCandidate[] = [];
+        for (const idx of step.sourceStepIndices) {
+          const list = bundle.capturedSelectorsByStep.get(idx) ?? [];
+          for (const sel of list) {
+            if (!backfilled.some((b) => selectorKey(b) === selectorKey(sel))) {
+              backfilled.push(sel);
+            }
+          }
+        }
+        validSelectors = backfilled;
+      }
+
+      if (validSelectors.length === 0) {
+        reasons.push("No Layer-1 captured selectors matched this UI step");
+        return {
+          ...step,
+          bindingStatus: "unbound",
+          unboundReasons: reasons,
+          selectorFallbacks: [],
+          healingRules: {
+            ...step.healingRules,
+            selectorFallbacks: [],
+          },
+        };
+      }
+
+      return {
+        ...step,
+        selectorFallbacks: validSelectors,
+        healingRules: {
+          ...step.healingRules,
+          selectorFallbacks:
+            step.healingRules.selectorFallbacks.length > 0
+              ? step.healingRules.selectorFallbacks.filter((s) =>
+                  bundle.capturedSelectorKeys.has(selectorKey(s))
+                )
+              : validSelectors,
+        },
+      };
+    }
+
+    if (step.bindingStatus === "bound_api") {
+      if (!step.apiContract) {
+        reasons.push("Missing apiContract for bound_api step");
+        return {
+          ...step,
+          bindingStatus: "unbound",
+          unboundReasons: reasons,
+        };
+      }
+      const sig = apiSignature(step.apiContract.method, step.apiContract.urlTemplate);
+      const pathname = (() => {
+        try {
+          return new URL(step.apiContract.urlTemplate).pathname;
+        } catch {
+          return step.apiContract.urlTemplate.split("?")[0] ?? "";
+        }
+      })();
+      const matched =
+        allowedApis.has(sig) ||
+        [...allowedApis].some((a) => {
+          const [m, p] = a.split(" ");
+          return m === step.apiContract?.method.toUpperCase() && p === pathname;
+        });
+
+      if (!matched) {
+        reasons.push(`API signature "${sig}" was not observed in Layer-1 HAR or OpenAPI spec`);
+        return {
+          ...step,
+          bindingStatus: "unbound",
+          unboundReasons: reasons,
+        };
+      }
+    }
+
+    return step;
+  });
+
+  const candidateIr: WorkflowIR = {
+    ...ir,
+    steps: sanitizedSteps,
+  };
+  const eligibility = evaluateVerificationEligibility(candidateIr);
+  return {
+    ...candidateIr,
+    verificationStatus: eligibility.eligible ? "ready_for_verification" : "draft_unbound",
+  };
+}
+
+export interface OfflineCompileOptions {
+  skillName?: string;
+  description?: string;
+  forceUiSteps?: boolean;
+}
+
+function inferParamType(value: unknown): WorkflowParameter["type"] {
+  if (typeof value === "number") return "number";
+  if (typeof value === "boolean") return "boolean";
+  if (Array.isArray(value)) return "array";
+  if (value !== null && typeof value === "object") return "object";
+  return "string";
+}
+
+function isAuthEndpoint(urlStr: string): boolean {
+  return /\/(login|signin|auth|token|logout|refresh)\b/i.test(urlStr);
+}
+
+/**
+ * Deterministic zero-API-cost compiler for local verification and offline tests.
+ * Prefers bound_api steps when mutating REST/JSON calls were captured, unless
+ * forceUiSteps is true (used to test Gate 2 Chaos DOM self-healing).
+ */
+export function compileSkillPackOffline(
+  pack: LoadedSkillPack,
+  options: OfflineCompileOptions = {}
+): WorkflowIR {
+  const bundle = normalizeSkillPack(pack);
+  const steps: CompiledStep[] = [];
+  const parameters: WorkflowParameter[] = [];
+  const seenParams = new Set<string>();
+
+  const mutatingApis = bundle.allApiEvents.filter(
+    (ev) =>
+      ["POST", "PUT", "PATCH", "DELETE"].includes(ev.method.toUpperCase()) &&
+      !isAuthEndpoint(ev.url)
+  );
+  const readApis = bundle.allApiEvents.filter((ev) => ev.method.toUpperCase() === "GET");
+
+  if (!options.forceUiSteps && mutatingApis.length > 0) {
+    mutatingApis.forEach((ev, idx) => {
+      const bodyObj =
+        ev.requestBodyRedacted &&
+        typeof ev.requestBodyRedacted === "object" &&
+        !Array.isArray(ev.requestBodyRedacted)
+          ? (ev.requestBodyRedacted as Record<string, unknown>)
+          : undefined;
+
+      if (bodyObj) {
+        for (const [k, v] of Object.entries(bodyObj)) {
+          if (typeof v === "string" && v.startsWith("[REDACTED:")) continue;
+          if (!seenParams.has(k)) {
+            seenParams.add(k);
+            parameters.push({
+              name: k,
+              type: inferParamType(v),
+              required: true,
+              description: `Captured request body field "${k}"`,
+              exampleValue: v,
+              sourceStepIndex: ev.relatedStepIndex,
+            });
+          }
+        }
+      }
+
+      const bodyTemplate = bodyObj
+        ? Object.fromEntries(
+            Object.entries(bodyObj).map(([k, v]) => [
+              k,
+              typeof v === "string" && v.startsWith("[REDACTED:") ? v : `{{${k}}}`,
+            ])
+          )
+        : undefined;
+
+      const sourceStepIndices = ev.relatedStepIndex
+        ? [ev.relatedStepIndex]
+        : [bundle.interactions[bundle.interactions.length - 1]?.stepIndex ?? 1];
+
+      const pathname = (() => {
+        try {
+          return new URL(ev.url).pathname;
+        } catch {
+          return ev.url;
+        }
+      })();
+
+      steps.push({
+        id: `api-step-${idx + 1}`,
+        order: idx + 1,
+        title: `${ev.method} ${pathname}`,
+        intent: `Execute captured ${ev.method} call against ${pathname}`,
+        bindingStatus: "bound_api",
+        unboundReasons: [],
+        sourceStepIndices,
+        sourceFrameFiles: bundle.selectedFrameRelNames.slice(0, 2),
+        selectorFallbacks: [],
+        apiContract: {
+          method: ev.method.toUpperCase() as "POST" | "PUT" | "PATCH" | "DELETE",
+          urlTemplate: ev.url,
+          headersTemplate: { "Content-Type": "application/json" },
+          bodySchema: bodyTemplate,
+          expectedStatus: ev.status ? [ev.status] : [200, 201],
+          responseExtractors: {},
+        },
+        assertions: [
+          {
+            id: `assert-status-${idx + 1}`,
+            kind: "http_status",
+            description: `Expect HTTP ${ev.status ?? 200} from ${pathname}`,
+            target: "status",
+            expected: ev.status ?? 200,
+          },
+        ],
+        healingRules: {
+          selectorFallbacks: [],
+          apiMigrationHints: [`Re-check OpenAPI spec if ${pathname} returns 404 or 410`],
+        },
+      });
+    });
+  } else {
+    // Compile UI-bound steps strictly from real Layer-1 captured selectors.
+    const uiActions = bundle.interactions.filter(
+      (i) => i.elementSummary && i.elementSummary.selectors.length > 0
+    );
+    uiActions.forEach((inter, idx) => {
+      const el = inter.elementSummary!;
+      const fieldName = el.attributes["name"] ?? el.attributes["id"];
+      if (inter.type === "change" && fieldName && !inter.inputRedacted && !seenParams.has(fieldName)) {
+        seenParams.add(fieldName);
+        parameters.push({
+          name: fieldName,
+          type: "string",
+          required: true,
+          description: `Input value for ${el.accessibleName ?? fieldName}`,
+          exampleValue: inter.inputValue,
+          sourceStepIndex: inter.stepIndex,
+        });
+      }
+
+      steps.push({
+        id: `ui-step-${idx + 1}`,
+        order: idx + 1,
+        title: `${inter.type} ${el.accessibleName ?? el.tag}`,
+        intent: `Perform ${inter.type} on ${el.role ?? el.tag} "${el.accessibleName ?? el.tag}"`,
+        bindingStatus: "bound_ui",
+        unboundReasons: [],
+        sourceStepIndices: [inter.stepIndex],
+        sourceFrameFiles: inter.frameFile ? [inter.frameFile] : [],
+        selectorFallbacks: el.selectors,
+        assertions: [],
+        healingRules: {
+          selectorFallbacks: el.selectors,
+          apiMigrationHints: [],
+        },
+      });
+    });
+  }
+
+  // Attach an independent read-back assertion using the latest captured GET API if present.
+  const latestRead = readApis[readApis.length - 1];
+  const lastStep = steps[steps.length - 1];
+  if (latestRead && lastStep) {
+    const readPath = (() => {
+      try {
+        return new URL(latestRead.url).pathname;
+      } catch {
+        return latestRead.url;
+      }
+    })();
+    const titleParam = parameters.find((p) => p.name === "title") ?? parameters[0];
+    lastStep.assertions.push({
+      id: "assert-independent-readback",
+      kind: "independent_readback",
+      description: `Verify persisted state via GET ${readPath}`,
+      target: latestRead.url,
+      expected: titleParam
+        ? { containsParam: titleParam.name }
+        : { status: 200 },
+    });
+  }
+
+  const rawIr = WorkflowIRSchema.parse({
+    version: "1.0",
+    skillName: options.skillName ?? pack.manifest.packId,
+    description:
+      options.description ?? `Compiled observable skill from ${pack.manifest.packId}`,
+    sourcePackId: pack.manifest.packId,
+    verificationStatus: "draft_unbound",
+    parameters,
+    steps,
+  });
+
+  return enforceEvidenceBindings(rawIr, pack);
+}
+
+export interface NebiusCompileOptions {
+  skillName?: string;
+  openApiDoc?: string;
+  ablationMode?: "multimodal" | "text_only";
+  useLightningTriage?: boolean;
+  superVlModel?: string;
+  lightningModel?: string;
+  allowedOpenApiSignatures?: Set<string>;
+}
+
+export interface NebiusCompileResult {
+  ir: WorkflowIR;
+  telemetry: {
+    superVl: ChatCompletionTelemetry;
+    lightning?: ChatCompletionTelemetry;
+    ablationMode: "multimodal" | "text_only";
+    frameCountSent: number;
+  };
+}
+
+function buildCompactEvidenceJson(bundle: NormalizedEvidenceBundle): string {
+  return JSON.stringify(
+    {
+      packId: bundle.packId,
+      startUrl: bundle.startUrl,
+      interactions: bundle.interactions.map((i) => ({
+        stepIndex: i.stepIndex,
+        type: i.type,
+        pageUrl: i.pageUrl,
+        inputValue: i.inputValue,
+        inputRedacted: i.inputRedacted,
+        element: i.elementSummary
+          ? {
+              tag: i.elementSummary.tag,
+              role: i.elementSummary.role,
+              accessibleName: i.elementSummary.accessibleName,
+              selectors: i.elementSummary.selectors,
+            }
+          : undefined,
+        frameFile: i.frameFile,
+        correlatedRequests: i.correlatedRequests,
+      })),
+    },
+    null,
+    2
+  );
+}
+
+/**
+ * Live compiler calling Nebius Token Factory directly.
+ * Supports Tier-1 Lightning pre-triage + Tier-2 Super VL multimodal alignment
+ * and an ablationMode switch ("multimodal" vs "text_only") for Gate 3 evaluation.
+ */
+export async function compileSkillPackWithNebius(
+  pack: LoadedSkillPack,
+  client: NebiusTokenFactoryClient,
+  options: NebiusCompileOptions = {}
+): Promise<NebiusCompileResult> {
+  const ablationMode = options.ablationMode ?? "multimodal";
+  const bundle = normalizeSkillPack(pack);
+  const evidenceJson = buildCompactEvidenceJson(bundle);
+
+  let lightningTelemetry: ChatCompletionTelemetry | undefined;
+  let triageHint = "";
+
+  if (options.useLightningTriage) {
+    const lightningRes = await client.chatCompletion({
+      model: options.lightningModel ?? DEFAULT_LIGHTNING_MODEL,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a fast workflow pre-filter. Identify the core business action(s), input parameters, and independent read-back GET endpoint from the JSON trace. Be concise.",
+        },
+        { role: "user", content: evidenceJson },
+      ],
+      max_tokens: 350,
+      temperature: 0,
+    });
+    lightningTelemetry = lightningRes.telemetry;
+    triageHint = lightningRes.content;
+  }
+
+  const systemPrompt = [
+    "You are SkillForge-VL, an observable multimodal skill compiler.",
+    "Compile the user's captured .skillpack trace into strict JSON matching WorkflowIR v1.0.",
+    "Rules:",
+    "1. Prefer bound_api whenever a captured REST/JSON endpoint implements the action.",
+    "2. For bound_ui steps, copy ONLY selectors that appear verbatim in the captured evidence.",
+    "3. Never fabricate endpoints, credentials, or selectors. Mark missing bindings as \"unbound\".",
+    "4. Include at least one assertion with kind=\"independent_readback\" referencing a GET endpoint.",
+    "5. Use {{paramName}} placeholders for reusable user inputs in apiContract.bodySchema.",
+    "Output JSON only with keys: version, skillName, description, sourcePackId, verificationStatus, parameters, steps.",
+  ].join("\n");
+
+  const textParts: string[] = [
+    `skillName: ${options.skillName ?? pack.manifest.packId}`,
+    `sourcePackId: ${pack.manifest.packId}`,
+    triageHint ? `Lightning triage notes:\n${triageHint}` : "",
+    options.openApiDoc ? `OpenAPI documentation:\n${options.openApiDoc.slice(0, 12000)}` : "",
+    `Observed evidence JSON:\n${evidenceJson}`,
+  ].filter(Boolean);
+
+  const userContent: ChatContentPart[] = [{ type: "text", text: textParts.join("\n\n") }];
+  let frameCountSent = 0;
+
+  if (ablationMode === "multimodal") {
+    for (const absFramePath of bundle.selectedFramePaths) {
+      const dataUrl = await imageFileToDataUrl(absFramePath);
+      userContent.push({ type: "image_url", image_url: { url: dataUrl } });
+      frameCountSent += 1;
+    }
+  }
+
+  const superVlRes = await client.chatCompletion({
+    model: options.superVlModel ?? DEFAULT_SUPER_VL_MODEL,
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userContent },
+    ],
+    max_tokens: 2400,
+    temperature: 0,
+    response_format: { type: "json_object" },
+  });
+
+  const parsedRaw = JSON.parse(superVlRes.content);
+  const parsedIr = WorkflowIRSchema.parse({
+    ...parsedRaw,
+    telemetry: {
+      compilerModel: superVlRes.telemetry.model,
+      inputTokens: superVlRes.telemetry.inputTokens,
+      outputTokens: superVlRes.telemetry.outputTokens,
+      compileLatencyMs: superVlRes.telemetry.latencyMs,
+      estimatedCostUsd: superVlRes.telemetry.estimatedCostUsd,
+    },
+  });
+
+  const enforced = enforceEvidenceBindings(parsedIr, pack, {
+    allowedOpenApiSignatures: options.allowedOpenApiSignatures,
+  });
+
+  return {
+    ir: enforced,
+    telemetry: {
+      superVl: superVlRes.telemetry,
+      lightning: lightningTelemetry,
+      ablationMode,
+      frameCountSent,
+    },
+  };
+}

@@ -1,0 +1,28 @@
+{
+  "name": "skillforge-vl",
+  "version": "0.1.0",
+  "description": "Observable multimodal skill compiler powered directly by Nebius Token Factory and NVIDIA Nemotron 3.5 Super VL.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "capture": "tsx src/cli/capture.ts",
+    "demo:capture-local": "tsx src/cli/demo-capture-local.ts",
+    "demo:e2e-local": "tsx src/cli/demo-e2e-local.ts",
+    "build:flagship": "tsx src/cli/build-flagship-assets.ts",
+    "dev:web": "wrangler dev",
+    "smoke:nebius": "tsx src/cli/smoke-nebius.ts"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "wrangler": "^4.176.2"
+  }
+}

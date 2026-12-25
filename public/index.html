@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillForge-VL: Observable Multimodal Skill Compiler</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark">SF</div>
+        <div>
+          <h1>SkillForge-VL</h1>
+          <p class="subtitle">Observable Multimodal Skill Compiler</p>
+        </div>
+      </div>
+
+      <div class="status-cluster">
+        <span class="pill pill-accent" id="endpoint-pill">Direct Nebius Token Factory</span>
+        <span class="pill" id="model-pill">Nemotron 3.5 Super VL + Lightning</span>
+        <span class="pill pill-muted" id="health-pill">Checking API...</span>
+        <button class="btn btn-ghost" id="toggle-byok-btn" type="button">BYOK Key</button>
+      </div>
+    </header>
+
+    <div class="byok-drawer hidden" id="byok-drawer">
+      <label for="byok-input">Nebius Token Factory API Key (kept in browser memory only):</label>
+      <input
+        id="byok-input"
+        type="password"
+        placeholder="Paste your Nebius API key for unlimited live compiles"
+        autocomplete="off"
+      />
+      <span class="hint" id="quota-hint"></span>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="flagship" type="button">
+        1. Flagship Observable Timeline ($0 Instant Replay)
+      </button>
+      <button class="tab" data-tab="sandbox" type="button">
+        2. Live Compile Sandbox (Bring Your Own Recording)
+      </button>
+    </nav>
+
+    <main>
+      <section class="panel-view active" id="view-flagship">
+        <div class="hero-strip">
+          <div>
+            <h2 id="flagship-title">Loading flagship bundle...</h2>
+            <p id="flagship-summary">Reading real headless-Chrome capture and Gate 1/2 verification proofs.</p>
+          </div>
+          <div class="badge-row">
+            <span class="badge badge-ok" id="secret-badge">0 plaintext secrets</span>
+            <span class="badge badge-ok" id="gate1-badge">Gate 1: Verified</span>
+            <span class="badge badge-warn" id="gate2-badge">Gate 2: Tier-0 Self-Healed</span>
+            <button class="btn btn-primary" id="download-flagship-mcp" type="button">
+              Download mcp-server.ts
+            </button>
+          </div>
+        </div>
+
+        <div class="timeline-bar" id="timeline-bar"></div>
+
+        <div class="ide-grid">
+          <div class="card card-frame">
+            <div class="card-head">
+              <h3>1. Visual Frame + Grounding BBox</h3>
+              <div class="toggle-group">
+                <button class="mini-btn active" id="btn-frame-after" type="button">After</button>
+                <button class="mini-btn" id="btn-frame-before" type="button">Before</button>
+              </div>
+            </div>
+            <div class="frame-stage" id="frame-stage">
+              <img id="frame-img" alt="Captured step screenshot" />
+              <svg id="frame-overlay" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+            <div class="frame-meta" id="frame-meta"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>2. Layer-1 Ranked DOM / A11y Selectors</h3>
+              <span class="tiny-tag" id="shadow-tag">Light DOM</span>
+            </div>
+            <div class="selector-list" id="selector-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>3. Redacted Network &amp; Schema</h3>
+              <span class="tiny-tag tag-safe" id="redaction-count-tag">0 redacted</span>
+            </div>
+            <div class="network-list" id="network-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>4. Compiled Workflow IR &amp; MCP Code</h3>
+              <div class="toggle-group">
+                <button class="mini-btn active" id="btn-code-ir" type="button">IR JSON</button>
+                <button class="mini-btn" id="btn-code-mcp" type="button">mcp-server.ts</button>
+              </div>
+            </div>
+            <pre class="code-box" id="code-box"></pre>
+          </div>
+        </div>
+
+        <div class="proof-grid">
+          <div class="card proof-card">
+            <div class="card-head">
+              <h3>Gate 1: Swapped-Parameter Independent Read-Back</h3>
+              <span class="badge badge-ok" id="gate1-status">PASS</span>
+            </div>
+            <div id="gate1-body" class="proof-body"></div>
+          </div>
+          <div class="card proof-card">
+            <div class="card-head">
+              <h3>Gate 2: Chaos DOM Mutation Self-Healing</h3>
+              <span class="badge badge-ok" id="gate2-status">PASS</span>
+            </div>
+            <div id="gate2-body" class="proof-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-view" id="view-sandbox">
+        <div class="sandbox-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Input Source (Zero GPU Video Server)</h3>
+            </div>
+
+            <div class="input-actions">
+              <button class="btn btn-primary" id="btn-record-screen" type="button">
+                Record Screen (up to 15s)
+              </button>
+              <label class="btn btn-secondary file-label">
+                Upload MP4 / WebM
+                <input id="input-video-file" type="file" accept="video/mp4,video/webm" hidden />
+              </label>
+              <label class="btn btn-secondary file-label">
+                Upload .skillpack JSON
+                <input id="input-pack-file" type="file" accept="application/json" hidden />
+              </label>
+            </div>
+
+            <p class="hint" id="sandbox-source-status">
+              No input loaded yet. Raw video produces an honest <code>draft_unbound</code> workflow until DOM/HAR evidence is attached.
+            </p>
+
+            <div class="thumb-strip" id="thumb-strip"></div>
+
+            <div class="form-grid">
+              <label>
+                <span>Skill Name</span>
+                <input id="sandbox-skill-name" type="text" value="custom-workflow" />
+              </label>
+              <label>
+                <span>Ablation Mode (Gate 3)</span>
+                <select id="sandbox-ablation">
+                  <option value="multimodal">Multimodal (Super VL + Keyframes)</option>
+                  <option value="text_only">Text-Only Baseline (0 Frames)</option>
+                </select>
+              </label>
+              <label class="checkbox-row">
+                <input id="sandbox-lightning" type="checkbox" checked />
+                <span>Enable Nemotron 3.5 Lightning pre-triage</span>
+              </label>
+              <label>
+                <span>Optional OpenAPI Lookup Query (Tavily)</span>
+                <input
+                  id="sandbox-openapi-query"
+                  type="text"
+                  placeholder="e.g. GitHub Issues REST API POST /repos/{owner}/{repo}/issues"
+                />
+              </label>
+            </div>
+
+            <button class="btn btn-primary btn-wide" id="btn-run-compile" type="button">
+              Compile Directly on Nebius Token Factory
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Compiled Output &amp; Live Telemetry</h3>
+              <button class="btn btn-ghost" id="btn-download-sandbox-mcp" type="button" disabled>
+                Download mcp-server.ts
+              </button>
+            </div>
+            <div class="telemetry-grid" id="sandbox-telemetry">
+              <div class="metric"><span>Endpoint</span><strong>-</strong></div>
+              <div class="metric"><span>Frames Sent</span><strong>0</strong></div>
+              <div class="metric"><span>Tokens (In/Out)</span><strong>-</strong></div>
+              <div class="metric"><span>Latency / Cost</span><strong>-</strong></div>
+            </div>
+            <div id="sandbox-warning" class="warning-banner hidden"></div>
+            <pre class="code-box" id="sandbox-output">Run a compile to inspect the typed WorkflowIR JSON and real Nebius Token Factory telemetry.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

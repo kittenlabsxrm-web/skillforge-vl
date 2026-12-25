@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+.dev.vars
+.wrangler/
+.skillpacks/
+HANDOVER.md
+PLAN.md
+HQ_INBOX_SYNC.md
+*.log
+.DS_Store

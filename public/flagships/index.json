@@ -1,0 +1,14 @@
+{
+  "flagships": [
+    {
+      "id": "kittentracker-issue",
+      "title": "KittenTracker: Login + Create Issue",
+      "summary": "Real headless-Chrome observable capture compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
+      "bundleUrl": "/flagships/kittentracker-issue/bundle.json",
+      "interactions": 6,
+      "networkEvents": 5,
+      "redactedFields": 11,
+      "verified": true
+    }
+  ]
+}
