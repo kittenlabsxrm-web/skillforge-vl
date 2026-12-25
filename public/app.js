@@ -115,11 +115,33 @@ function renderAblationPanel() {
         </tr>`
       )
       .join("");
+    const visualRows = (report.visualDisambiguationRuns || [])
+      .map(
+        (v) => `
+        <tr>
+          <td>${esc(v.id)}</td>
+          <td>${esc(v.mode)}</td>
+          <td><strong>${v.score.totalScore}/${v.score.maxScore}</strong></td>
+          <td>${v.frameCountSent}</td>
+          <td>${esc(v.answer.action)} / ${esc(v.answer.orderId)} / ${esc(v.answer.iconColor)}</td>
+        </tr>`
+      )
+      .join("");
     tableHost.innerHTML = `
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">Track A: Full .skillpack Compilation (Direct Nebius Super VL)</div>
       <table class="ablation-table">
         <thead><tr><th>Pack</th><th>Mode</th><th>Score</th><th>Frames</th><th>Cost</th></tr></thead>
         <tbody>${rows}</tbody>
-      </table>`;
+      </table>
+      ${
+        visualRows
+          ? `<div style="font-size:11.5px;color:var(--muted);margin:10px 0 4px;">Track B: Pre-API Unlabeled Icon Disambiguation (Step #4 Only, No HAR)</div>
+             <table class="ablation-table">
+               <thead><tr><th>Target</th><th>Mode</th><th>Score</th><th>Frames</th><th>Answer (action / order / color)</th></tr></thead>
+               <tbody>${visualRows}</tbody>
+             </table>`
+          : ""
+      }`;
   } else {
     badge.textContent = "Awaiting live Nebius credit";
     badge.className = "badge badge-warn";

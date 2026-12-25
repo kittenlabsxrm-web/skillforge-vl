@@ -202,3 +202,54 @@ test("compileSkillPackOffline produces API-first ready_for_verification IR with 
   assert.ok(ir.parameters.some((p) => p.name === "title"));
   assert.ok(ir.steps[0]?.assertions.some((a) => a.kind === "independent_readback"));
 });
+
+test("enforceEvidenceBindings accepts {{param}} path templates matching captured concrete APIs", () => {
+  const pack = makeSamplePack();
+  pack.network.push({
+    requestId: "req-refund",
+    timestampIso: "2026-12-22T00:00:03.000Z",
+    elapsedMs: 900,
+    resourceType: "fetch",
+    method: "POST",
+    url: "http://127.0.0.1:9999/api/orders/ORD-8802/refund",
+    status: 200,
+    durationMs: 10,
+    requestHeaders: {},
+    responseHeaders: { "content-type": "application/json" },
+    redactedFieldCount: 0,
+  });
+
+  const templatedIr = WorkflowIRSchema.parse({
+    version: "1.0",
+    skillName: "refund-templated",
+    description: "Refund order with templated path",
+    sourcePackId: "sample-pack",
+    verificationStatus: "ready_for_verification",
+    steps: [
+      {
+        id: "s1",
+        order: 1,
+        title: "Refund order",
+        intent: "POST refund endpoint",
+        bindingStatus: "bound_api",
+        sourceStepIndices: [3],
+        apiContract: {
+          method: "POST",
+          urlTemplate: "http://127.0.0.1:9999/api/orders/{{orderId}}/refund",
+        },
+        assertions: [
+          {
+            id: "rb",
+            kind: "independent_readback",
+            description: "GET issues",
+            target: "http://127.0.0.1:9999/api/issues",
+          },
+        ],
+      },
+    ],
+  });
+
+  const enforced = enforceEvidenceBindings(templatedIr, pack);
+  assert.equal(enforced.steps[0]?.bindingStatus, "bound_api");
+  assert.equal(enforced.verificationStatus, "ready_for_verification");
+});

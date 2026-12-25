@@ -134,3 +134,52 @@ export function scoreAblationCandidate(ir: WorkflowIR, rubric: AblationRubric): 
     maxScore,
   };
 }
+
+export interface VisualDisambiguationAnswer {
+  action?: string;
+  orderId?: string;
+  rowStatus?: string;
+  iconColor?: string;
+}
+
+export interface VisualDisambiguationRubric {
+  expectedAction: string;
+  expectedOrderId: string;
+  expectedRowStatus: string;
+  expectedIconColor: string;
+}
+
+export interface VisualDisambiguationScore {
+  actionMatched: boolean;
+  orderIdMatched: boolean;
+  rowStatusMatched: boolean;
+  iconColorMatched: boolean;
+  totalScore: number;
+  maxScore: number;
+}
+
+export function scoreVisualDisambiguation(
+  answer: VisualDisambiguationAnswer,
+  rubric: VisualDisambiguationRubric
+): VisualDisambiguationScore {
+  const norm = (v: unknown) => String(v ?? "").trim().toLowerCase();
+  const actionMatched = norm(answer.action).includes(rubric.expectedAction.toLowerCase());
+  const orderIdMatched = norm(answer.orderId) === rubric.expectedOrderId.toLowerCase();
+  const rowStatusMatched = norm(answer.rowStatus).includes(rubric.expectedRowStatus.toLowerCase());
+  const iconColorMatched = norm(answer.iconColor).includes(rubric.expectedIconColor.toLowerCase());
+
+  const totalScore =
+    (actionMatched ? 1 : 0) +
+    (orderIdMatched ? 1 : 0) +
+    (rowStatusMatched ? 1 : 0) +
+    (iconColorMatched ? 1 : 0);
+
+  return {
+    actionMatched,
+    orderIdMatched,
+    rowStatusMatched,
+    iconColorMatched,
+    totalScore,
+    maxScore: 4,
+  };
+}

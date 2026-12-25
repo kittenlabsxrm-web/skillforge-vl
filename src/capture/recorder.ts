@@ -173,6 +173,8 @@ export class SkillPackRecorder {
   private async recordInteraction(payload: BrowserEventPayload): Promise<CapturedInteraction> {
     this.stepCounter += 1;
     const idx = this.stepCounter;
+    const eventTimestampIso = new Date().toISOString();
+    const eventElapsedMs = Date.now() - this.startedAtMs;
     const padded = String(idx).padStart(3, "0");
     const page = this.currentPage;
 
@@ -220,8 +222,8 @@ export class SkillPackRecorder {
 
     const entry: CapturedInteraction = {
       stepIndex: idx,
-      timestampIso: new Date().toISOString(),
-      elapsedMs: Date.now() - this.startedAtMs,
+      timestampIso: eventTimestampIso,
+      elapsedMs: eventElapsedMs,
       type: payload.type,
       pageUrl: payload.pageUrl,
       pageTitle: payload.pageTitle,

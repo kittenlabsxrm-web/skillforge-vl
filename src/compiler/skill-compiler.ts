@@ -25,10 +25,34 @@ export interface EnforceOptions {
   allowedOpenApiSignatures?: Set<string>;
 }
 
+function pathsMatchWithTemplates(candidatePath: string, capturedPath: string): boolean {
+  let decodedCandidate = candidatePath;
+  let decodedCaptured = capturedPath;
+  try {
+    decodedCandidate = decodeURIComponent(candidatePath);
+  } catch {
+    // Keep raw
+  }
+  try {
+    decodedCaptured = decodeURIComponent(capturedPath);
+  } catch {
+    // Keep raw
+  }
+  if (decodedCandidate === decodedCaptured) return true;
+  const candParts = decodedCandidate.split("/").filter(Boolean);
+  const capParts = decodedCaptured.split("/").filter(Boolean);
+  if (candParts.length !== capParts.length) return false;
+  return candParts.every((seg, i) => {
+    const isTemplate = /^\{\{[a-zA-Z0-9_]+\}\}$/.test(seg) || /^\{[a-zA-Z0-9_]+\}$/.test(seg);
+    return isTemplate || seg === capParts[i];
+  });
+}
+
 /**
  * Deterministic anti-hallucination guardrail:
  * - bound_ui steps may ONLY keep selectors actually observed in Layer 1 capture
- * - bound_api steps must match a real captured network event (or provided OpenAPI spec)
+ * - bound_api steps must match a real captured network event (or provided OpenAPI spec),
+ *   supporting {{param}} path segments against concrete captured paths
  * - ineligible IRs are forced to "draft_unbound"
  */
 export function enforceEvidenceBindings(
@@ -115,7 +139,11 @@ export function enforceEvidenceBindings(
         allowedApis.has(sig) ||
         [...allowedApis].some((a) => {
           const [m, p] = a.split(" ");
-          return m === step.apiContract?.method.toUpperCase() && p === pathname;
+          return (
+            m === step.apiContract?.method.toUpperCase() &&
+            Boolean(p) &&
+            pathsMatchWithTemplates(pathname, p!)
+          );
         });
 
       if (!matched) {
@@ -362,6 +390,24 @@ function buildCompactEvidenceJson(bundle: NormalizedEvidenceBundle): string {
     {
       packId: bundle.packId,
       startUrl: bundle.startUrl,
+      allCapturedApiRequests: bundle.allApiEvents.map((ev) => {
+        let pathname = ev.url;
+        try {
+          pathname = new URL(ev.url).pathname;
+        } catch {
+          // Keep raw
+        }
+        return {
+          requestId: ev.requestId,
+          method: ev.method,
+          url: ev.url,
+          pathname,
+          status: ev.status,
+          requestBodyRedacted: ev.requestBodyRedacted,
+          requestBodySchema: ev.requestBodySchema,
+          responseBodySchema: ev.responseBodySchema,
+        };
+      }),
       interactions: bundle.interactions.map((i) => ({
         stepIndex: i.stepIndex,
         type: i.type,

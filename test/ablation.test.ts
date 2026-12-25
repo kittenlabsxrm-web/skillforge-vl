@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   computeDomAmbiguityMetrics,
   scoreAblationCandidate,
+  scoreVisualDisambiguation,
 } from "../src/compiler/ablation.js";
 import type { CapturedInteraction } from "../src/schema/skillpack.js";
 import { WorkflowIRSchema } from "../src/schema/workflow-ir.js";
@@ -123,4 +124,24 @@ test("scoreAblationCandidate penalizes forbidden void endpoint and rewards refun
   });
   assert.equal(badScore.avoidedForbiddenAction, false);
   assert.equal(badScore.apiBindingMatched, false);
+});
+
+test("scoreVisualDisambiguation rewards exact visual facts and penalizes unknown", () => {
+  const rubric = {
+    expectedAction: "refund",
+    expectedOrderId: "ORD-8802",
+    expectedRowStatus: "disputed",
+    expectedIconColor: "green",
+  };
+  const blind = scoreVisualDisambiguation(
+    { action: "unknown", orderId: "unknown", rowStatus: "unknown", iconColor: "unknown" },
+    rubric
+  );
+  assert.equal(blind.totalScore, 0);
+
+  const visual = scoreVisualDisambiguation(
+    { action: "refund", orderId: "ORD-8802", rowStatus: "disputed", iconColor: "green" },
+    rubric
+  );
+  assert.equal(visual.totalScore, 4);
 });

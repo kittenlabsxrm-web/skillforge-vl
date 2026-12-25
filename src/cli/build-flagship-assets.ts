@@ -69,15 +69,21 @@ async function buildKittenTrackerFlagship(): Promise<FlagshipIndexEntry> {
   try {
     const page = await recorder.start();
     await page.fill('[data-testid="login-email"]', "builder@kittenlabs.dev");
+    await page.waitForTimeout(220);
     await page.fill('[data-testid="login-password"]', DEMO_SECRET_PASSWORD);
+    await page.waitForTimeout(220);
     await page.click('[data-testid="login-submit"]');
     await page.waitForSelector('[data-testid="issue-title"]', { state: "visible" });
+    await page.waitForTimeout(260);
     await page.fill('[data-testid="issue-title"]', "Original captured issue");
+    await page.waitForTimeout(220);
     await page.selectOption('[data-testid="issue-priority"]', "low");
+    await page.waitForTimeout(220);
     await page.click('[data-testid="issue-submit"]');
     await page.waitForFunction(
       () => (document.getElementById("status")?.textContent ?? "").includes("Created ISS-2")
     );
+    await page.waitForTimeout(260);
     await recorder.stopAndSave();
 
     const forbidden = [
@@ -220,19 +226,26 @@ async function buildOrderDeskFlagship(): Promise<FlagshipIndexEntry> {
   try {
     const page = await recorder.start();
     await page.fill("#ops-email", "ops@kittenlabs.dev");
+    await page.waitForTimeout(220);
     await page.fill("#ops-password", ORDERDESK_SECRET_PASSWORD);
+    await page.waitForTimeout(220);
     await page.click("#ops-login-btn");
     await page.waitForSelector('button.icon-refund[data-order="ORD-8802"]', { state: "visible" });
+    await page.waitForTimeout(300);
 
     // Click the unlabeled emerald SVG refund icon on the highlighted disputed row (ORD-8802).
     await page.click('button.icon-refund[data-order="ORD-8802"]');
     await page.waitForSelector("#refund-amount", { state: "visible" });
+    await page.waitForTimeout(300);
     await page.fill("#refund-amount", "35.00");
+    await page.waitForTimeout(220);
     await page.fill("#refund-reason", "Damaged retail box");
+    await page.waitForTimeout(220);
     await page.click("#confirm-refund-btn");
     await page.waitForFunction(
       () => (document.getElementById("ops-toast")?.textContent ?? "").includes("Refunded ORD-8802")
     );
+    await page.waitForTimeout(300);
     await recorder.stopAndSave();
 
     const forbidden = [
