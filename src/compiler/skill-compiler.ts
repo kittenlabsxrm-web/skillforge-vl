@@ -415,6 +415,7 @@ export async function compileSkillPackWithNebius(
       ],
       max_tokens: 350,
       temperature: 0,
+      chat_template_kwargs: { enable_thinking: false },
     });
     lightningTelemetry = lightningRes.telemetry;
     triageHint = lightningRes.content;
@@ -429,7 +430,53 @@ export async function compileSkillPackWithNebius(
     "3. Never fabricate endpoints, credentials, or selectors. Mark missing bindings as \"unbound\".",
     "4. Include at least one assertion with kind=\"independent_readback\" referencing a GET endpoint.",
     "5. Use {{paramName}} placeholders for reusable user inputs in apiContract.bodySchema.",
-    "Output JSON only with keys: version, skillName, description, sourcePackId, verificationStatus, parameters, steps.",
+    "6. Match this EXACT JSON schema (all required field names must match verbatim):",
+    JSON.stringify({
+      version: "1.0",
+      skillName: "string",
+      description: "string",
+      sourcePackId: "string",
+      verificationStatus: "ready_for_verification | draft_unbound",
+      parameters: [
+        {
+          name: "paramName",
+          type: "string | number | boolean | object | array",
+          required: true,
+          description: "string",
+          exampleValue: "optional",
+        },
+      ],
+      steps: [
+        {
+          id: "step-1",
+          order: 1,
+          title: "Short title",
+          intent: "What this step does",
+          bindingStatus: "bound_api | bound_ui | unbound",
+          sourceStepIndices: [1],
+          selectorFallbacks: [
+            { kind: "data-testid | role | label | placeholder | id | text | css | xpath", value: "verbatim selector", score: 1.0 },
+          ],
+          apiContract: {
+            method: "POST",
+            urlTemplate: "http://exact-captured-url",
+            headersTemplate: { "Content-Type": "application/json" },
+            bodySchema: { paramName: "{{paramName}}" },
+            expectedStatus: [200, 201],
+          },
+          assertions: [
+            {
+              id: "assert-1",
+              kind: "http_status | json_field_equals | dom_visible | independent_readback",
+              description: "Verify persisted state",
+              target: "http://exact-get-url",
+              expected: { containsParam: "paramName" },
+            },
+          ],
+        },
+      ],
+    }),
+    "Output JSON only with no markdown fences. Omit apiContract on bound_ui steps and keep selectorFallbacks empty [] on bound_api steps.",
   ].join("\n");
 
   const textParts: string[] = [
@@ -457,14 +504,42 @@ export async function compileSkillPackWithNebius(
       { role: "system", content: systemPrompt },
       { role: "user", content: userContent },
     ],
-    max_tokens: 2400,
+    max_tokens: 4096,
     temperature: 0,
+    chat_template_kwargs: { enable_thinking: false },
     response_format: { type: "json_object" },
   });
 
-  const parsedRaw = JSON.parse(superVlRes.content);
-  const parsedIr = WorkflowIRSchema.parse({
+  const cleanedJson = superVlRes.content
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  const parsedRaw = JSON.parse(cleanedJson) as {
+    parameters?: Array<Record<string, unknown>>;
+    steps?: Array<Record<string, unknown>>;
+    [k: string]: unknown;
+  };
+  const sanitizedRaw = {
     ...parsedRaw,
+    parameters: Array.isArray(parsedRaw.parameters)
+      ? parsedRaw.parameters.map((p) => ({
+          ...p,
+          sourceStepIndex: p["sourceStepIndex"] === null ? undefined : p["sourceStepIndex"],
+        }))
+      : [],
+    steps: Array.isArray(parsedRaw.steps)
+      ? parsedRaw.steps.map((s) => ({
+          ...s,
+          apiContract: s["apiContract"] === null ? undefined : s["apiContract"],
+          selectorFallbacks: s["selectorFallbacks"] === null ? [] : s["selectorFallbacks"],
+          assertions: s["assertions"] === null ? [] : s["assertions"],
+          unboundReasons: s["unboundReasons"] === null ? [] : s["unboundReasons"],
+          healingRules: s["healingRules"] === null ? undefined : s["healingRules"],
+        }))
+      : [],
+  };
+  const parsedIr = WorkflowIRSchema.parse({
+    ...sanitizedRaw,
     telemetry: {
       compilerModel: superVlRes.telemetry.model,
       inputTokens: superVlRes.telemetry.inputTokens,

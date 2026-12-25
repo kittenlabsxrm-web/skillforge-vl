@@ -139,6 +139,7 @@ async function callNebiusChat(params: {
     messages: params.messages,
     max_tokens: params.maxTokens,
     temperature: 0,
+    chat_template_kwargs: { enable_thinking: false },
   };
   if (params.jsonMode) {
     payload.response_format = { type: "json_object" };
@@ -336,10 +337,11 @@ export default {
 
         const systemPrompt = [
           "You are SkillForge-VL, an observable multimodal skill compiler.",
-          "Return strict JSON matching WorkflowIR v1.0 with keys: version (\"1.0\"), skillName, description, sourcePackId, verificationStatus, parameters, steps.",
+          "Return strict JSON matching WorkflowIR v1.0 with exact keys:",
+          '{"version":"1.0","skillName":"...","description":"...","sourcePackId":"...","verificationStatus":"ready_for_verification|draft_unbound","parameters":[{"name":"...","type":"string|number|boolean|object|array","required":true,"description":"..."}],"steps":[{"id":"step-1","order":1,"title":"...","intent":"...","bindingStatus":"bound_api|bound_ui|unbound","unboundReasons":[],"sourceStepIndices":[1],"selectorFallbacks":[{"kind":"data-testid|role|label|placeholder|id|text|css|xpath","value":"...","score":1}],"apiContract":{"method":"POST","urlTemplate":"...","headersTemplate":{},"bodySchema":{},"expectedStatus":[200,201]},"assertions":[{"id":"a1","kind":"http_status|independent_readback","description":"...","target":"...","expected":{}}]}]}',
           mode === "mp4_draft"
-            ? "Input is video-only without DOM or HAR. Set verificationStatus to \"draft_unbound\" and every step bindingStatus to \"unbound\" with explicit unboundReasons."
-            : "Prefer bound_api when a captured REST/JSON endpoint exists. For bound_ui, use ONLY selectors present in the evidence JSON. Mark missing bindings as \"unbound\".",
+            ? "Input is video-only without DOM or HAR. Set verificationStatus to \"draft_unbound\" and every step bindingStatus to \"unbound\" with explicit unboundReasons, omitting apiContract and selectorFallbacks."
+            : "Prefer bound_api when a captured REST/JSON endpoint exists (omit selectorFallbacks). For bound_ui, use ONLY selectors present in the evidence JSON (omit apiContract). Mark missing bindings as \"unbound\".",
         ].join("\n");
 
         const userParts: ChatContentPart[] = [
@@ -377,8 +379,32 @@ export default {
           jsonMode: true,
         });
 
+        const rawCompiled = JSON.parse(superVlResult.content) as {
+          parameters?: Array<Record<string, unknown>>;
+          steps?: Array<Record<string, unknown>>;
+          [k: string]: unknown;
+        };
+        const sanitizedCompiled = {
+          ...rawCompiled,
+          parameters: Array.isArray(rawCompiled.parameters)
+            ? rawCompiled.parameters.map((p) => ({
+                ...p,
+                sourceStepIndex: p["sourceStepIndex"] === null ? undefined : p["sourceStepIndex"],
+              }))
+            : [],
+          steps: Array.isArray(rawCompiled.steps)
+            ? rawCompiled.steps.map((s) => ({
+                ...s,
+                apiContract: s["apiContract"] === null ? undefined : s["apiContract"],
+                selectorFallbacks: s["selectorFallbacks"] === null ? [] : s["selectorFallbacks"],
+                assertions: s["assertions"] === null ? [] : s["assertions"],
+                unboundReasons: s["unboundReasons"] === null ? [] : s["unboundReasons"],
+                healingRules: s["healingRules"] === null ? undefined : s["healingRules"],
+              }))
+            : [],
+        };
         let parsedIr = WorkflowIRSchema.parse({
-          ...JSON.parse(superVlResult.content),
+          ...sanitizedCompiled,
           version: "1.0",
           skillName,
           sourcePackId: mode === "mp4_draft" ? "browser-video-draft" : "uploaded-skillpack",

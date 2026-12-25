@@ -3,7 +3,7 @@ import path from "node:path";
 
 export const DEFAULT_NEBIUS_BASE_URL = "https://api.tokenfactory.nebius.com/v1";
 export const DEFAULT_SUPER_VL_MODEL = "nvidia/Nemotron-3.5-Super-VL";
-export const DEFAULT_LIGHTNING_MODEL = "nvidia/nemotron-3.5-lightning";
+export const DEFAULT_LIGHTNING_MODEL = "nvidia/Nemotron-3_5-Lightning";
 
 export interface ModelPricingUsdPer1M {
   input: number;
@@ -13,6 +13,11 @@ export interface ModelPricingUsdPer1M {
 export const SUPER_VL_PRICING_USD_PER_1M: ModelPricingUsdPer1M = {
   input: 0.3,
   output: 0.9,
+};
+
+export const LIGHTNING_PRICING_USD_PER_1M: ModelPricingUsdPer1M = {
+  input: 0.06,
+  output: 0.24,
 };
 
 export type ChatContentPart =
@@ -30,12 +35,14 @@ export interface ChatCompletionRequest {
   temperature?: number;
   max_tokens?: number;
   response_format?: { type: "json_object" };
+  chat_template_kwargs?: { enable_thinking?: boolean };
 }
 
 export interface ChatCompletionTelemetry {
   model: string;
   inputTokens: number;
   outputTokens: number;
+  reasoningTokens?: number;
   totalTokens: number;
   latencyMs: number;
   estimatedCostUsd: number;
@@ -150,12 +157,18 @@ export class NebiusTokenFactoryClient {
 
     const raw = (await res.json()) as {
       model?: string;
-      choices?: Array<{ message?: { content?: string } }>;
-      usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+      choices?: Array<{ message?: { content?: string; reasoning_content?: string } }>;
+      usage?: {
+        prompt_tokens?: number;
+        completion_tokens?: number;
+        total_tokens?: number;
+        completion_tokens_details?: { reasoning_tokens?: number };
+      };
     };
     const content = raw.choices?.[0]?.message?.content ?? "";
     const inputTokens = raw.usage?.prompt_tokens ?? 0;
     const outputTokens = raw.usage?.completion_tokens ?? 0;
+    const reasoningTokens = raw.usage?.completion_tokens_details?.reasoning_tokens;
     const totalTokens = raw.usage?.total_tokens ?? inputTokens + outputTokens;
 
     return {
@@ -165,6 +178,7 @@ export class NebiusTokenFactoryClient {
         model: raw.model ?? req.model,
         inputTokens,
         outputTokens,
+        reasoningTokens,
         totalTokens,
         latencyMs,
         estimatedCostUsd: estimateCostUsd(inputTokens, outputTokens, this.pricing),

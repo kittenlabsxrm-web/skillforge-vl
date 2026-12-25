@@ -37,8 +37,10 @@ async function main(): Promise<void> {
     const r1 = await client.chatCompletion({
       model: lightningModel,
       messages: [{ role: "user", content: 'Reply strictly with JSON: {"ok": true, "tier": "lightning"}' }],
-      max_tokens: 64,
+      max_tokens: 120,
       temperature: 0,
+      chat_template_kwargs: { enable_thinking: false },
+      response_format: { type: "json_object" },
     });
     console.log("  content:", r1.content.trim());
     console.log("  telemetry:", r1.telemetry);
@@ -61,8 +63,9 @@ async function main(): Promise<void> {
         ],
       },
     ],
-    max_tokens: 80,
+    max_tokens: 120,
     temperature: 0,
+    chat_template_kwargs: { enable_thinking: false },
     response_format: { type: "json_object" },
   });
   console.log("  content:", r2.content.trim());

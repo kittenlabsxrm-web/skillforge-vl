@@ -11,7 +11,7 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
     },
     NEBIUS_BASE_URL: "https://api.tokenfactory.nebius.com/v1",
     NEBIUS_SUPER_VL_MODEL: "nvidia/Nemotron-3.5-Super-VL",
-    NEBIUS_LIGHTNING_MODEL: "nvidia/nemotron-3.5-lightning",
+    NEBIUS_LIGHTNING_MODEL: "nvidia/Nemotron-3_5-Lightning",
     DAILY_FREE_COMPILE_LIMIT: "12",
     ...overrides,
   };

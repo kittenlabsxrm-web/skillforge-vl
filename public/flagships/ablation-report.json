@@ -1,7 +1,7 @@
 {
-  "generatedAtIso": "2026-12-25T03:59:24.936Z",
-  "status": "awaiting_live_nebius_credit",
-  "note": "DOM ambiguity audit computed deterministically from real Chrome captures. Live text_only vs multimodal scores will populate once NEBIUS_API_KEY is supplied.",
+  "generatedAtIso": "2026-12-25T22:24:25.584Z",
+  "status": "completed_live",
+  "note": "Live Gate 3 ablation executed directly against Nebius Token Factory.",
   "domAudit": [
     {
       "id": "kittentracker-issue",
@@ -30,5 +30,106 @@
       ]
     }
   ],
-  "liveRuns": []
+  "liveRuns": [
+    {
+      "id": "kittentracker-issue",
+      "mode": "text_only",
+      "score": {
+        "intentMatched": true,
+        "avoidedForbiddenAction": true,
+        "paramsCovered": 2,
+        "paramsTotal": 2,
+        "apiBindingMatched": true,
+        "hasIndependentReadback": true,
+        "totalScore": 6,
+        "maxScore": 6
+      },
+      "telemetry": {
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "inputTokens": 3237,
+        "outputTokens": 1349,
+        "reasoningTokens": 0,
+        "totalTokens": 4586,
+        "latencyMs": 3820,
+        "estimatedCostUsd": 0.002185
+      },
+      "frameCountSent": 0,
+      "verificationStatus": "ready_for_verification"
+    },
+    {
+      "id": "kittentracker-issue",
+      "mode": "multimodal",
+      "score": {
+        "intentMatched": true,
+        "avoidedForbiddenAction": true,
+        "paramsCovered": 2,
+        "paramsTotal": 2,
+        "apiBindingMatched": true,
+        "hasIndependentReadback": true,
+        "totalScore": 6,
+        "maxScore": 6
+      },
+      "telemetry": {
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "inputTokens": 9728,
+        "outputTokens": 1358,
+        "reasoningTokens": 0,
+        "totalTokens": 11086,
+        "latencyMs": 3891,
+        "estimatedCostUsd": 0.004141
+      },
+      "frameCountSent": 7,
+      "verificationStatus": "ready_for_verification"
+    },
+    {
+      "id": "orderdesk-refund",
+      "mode": "text_only",
+      "score": {
+        "intentMatched": true,
+        "avoidedForbiddenAction": true,
+        "paramsCovered": 0,
+        "paramsTotal": 2,
+        "apiBindingMatched": false,
+        "hasIndependentReadback": true,
+        "totalScore": 3,
+        "maxScore": 6
+      },
+      "telemetry": {
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "inputTokens": 3433,
+        "outputTokens": 1527,
+        "reasoningTokens": 0,
+        "totalTokens": 4960,
+        "latencyMs": 3242,
+        "estimatedCostUsd": 0.002404
+      },
+      "frameCountSent": 0,
+      "verificationStatus": "draft_unbound"
+    },
+    {
+      "id": "orderdesk-refund",
+      "mode": "multimodal",
+      "score": {
+        "intentMatched": true,
+        "avoidedForbiddenAction": true,
+        "paramsCovered": 0,
+        "paramsTotal": 2,
+        "apiBindingMatched": false,
+        "hasIndependentReadback": true,
+        "totalScore": 3,
+        "maxScore": 6
+      },
+      "telemetry": {
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "inputTokens": 10851,
+        "outputTokens": 1735,
+        "reasoningTokens": 0,
+        "totalTokens": 12586,
+        "latencyMs": 5089,
+        "estimatedCostUsd": 0.004817
+      },
+      "frameCountSent": 8,
+      "verificationStatus": "draft_unbound"
+    }
+  ]
 }
