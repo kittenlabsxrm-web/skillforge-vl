@@ -11,6 +11,7 @@
     "demo:capture-local": "tsx src/cli/demo-capture-local.ts",
     "demo:e2e-local": "tsx src/cli/demo-e2e-local.ts",
     "build:flagship": "tsx src/cli/build-flagship-assets.ts",
+    "bench:ablation": "tsx src/cli/bench-ablation.ts",
     "dev:web": "wrangler dev",
     "smoke:nebius": "tsx src/cli/smoke-nebius.ts"
   },

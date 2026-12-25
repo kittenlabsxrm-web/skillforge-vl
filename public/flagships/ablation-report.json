@@ -1,0 +1,34 @@
+{
+  "generatedAtIso": "2026-12-25T03:59:24.936Z",
+  "status": "awaiting_live_nebius_credit",
+  "note": "DOM ambiguity audit computed deterministically from real Chrome captures. Live text_only vs multimodal scores will populate once NEBIUS_API_KEY is supplied.",
+  "domAudit": [
+    {
+      "id": "kittentracker-issue",
+      "title": "KittenTracker: Login + Create Issue",
+      "badge": "Clean DOM Control",
+      "totalInteractions": 6,
+      "unlabeledOrIconOnlyCount": 0,
+      "missingTestIdCount": 0,
+      "positionalSelectorOnlyCount": 0,
+      "ambiguityRatio": 0,
+      "visualGroundingRecommended": false,
+      "ambiguousStepIndices": []
+    },
+    {
+      "id": "orderdesk-refund",
+      "title": "OrderDesk: Visually Ambiguous Refund",
+      "badge": "High Visual Ambiguity",
+      "totalInteractions": 7,
+      "unlabeledOrIconOnlyCount": 1,
+      "missingTestIdCount": 6,
+      "positionalSelectorOnlyCount": 0,
+      "ambiguityRatio": 0.36,
+      "visualGroundingRecommended": true,
+      "ambiguousStepIndices": [
+        4
+      ]
+    }
+  ],
+  "liveRuns": []
+}

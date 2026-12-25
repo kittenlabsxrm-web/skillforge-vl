@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SkillForge-VL: Observable Multimodal Skill Compiler</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%2306101b'%3ESF%3C/text%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -46,6 +51,8 @@
 
     <main>
       <section class="panel-view active" id="view-flagship">
+        <div class="flagship-switcher" id="flagship-switcher"></div>
+
         <div class="hero-strip">
           <div>
             <h2 id="flagship-title">Loading flagship bundle...</h2>
@@ -121,6 +128,17 @@
               <span class="badge badge-ok" id="gate2-status">PASS</span>
             </div>
             <div id="gate2-body" class="proof-body"></div>
+          </div>
+        </div>
+
+        <div class="card ablation-card">
+          <div class="card-head">
+            <h3>Gate 3: DOM Ambiguity Audit &amp; NVIDIA Super VL Ablation</h3>
+            <span class="badge badge-warn" id="ablation-status-badge">Awaiting live Nebius credit</span>
+          </div>
+          <div class="ablation-grid">
+            <div id="ambiguity-audit-body" class="proof-body"></div>
+            <div id="ablation-table-body" class="proof-body"></div>
           </div>
         </div>
       </section>

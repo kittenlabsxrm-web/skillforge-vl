@@ -1,13 +1,31 @@
 {
   "flagships": [
     {
+      "id": "orderdesk-refund",
+      "title": "OrderDesk: Visually Ambiguous Refund",
+      "badge": "High Visual Ambiguity",
+      "summary": "Unlabeled green SVG refund icon beside a red void icon on a highlighted disputed row. Requires visual grounding from Nemotron 3.5 Super VL.",
+      "bundleUrl": "/flagships/orderdesk-refund/bundle.json",
+      "interactions": 7,
+      "networkEvents": 5,
+      "redactedFields": 11,
+      "ambiguityRatio": 0.36,
+      "unlabeledIconSteps": 1,
+      "visualGroundingRecommended": true,
+      "verified": true
+    },
+    {
       "id": "kittentracker-issue",
       "title": "KittenTracker: Login + Create Issue",
-      "summary": "Real headless-Chrome observable capture compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
+      "badge": "Clean DOM Control",
+      "summary": "Semantic data-testid control case compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
       "bundleUrl": "/flagships/kittentracker-issue/bundle.json",
       "interactions": 6,
       "networkEvents": 5,
       "redactedFields": 11,
+      "ambiguityRatio": 0,
+      "unlabeledIconSteps": 0,
+      "visualGroundingRecommended": false,
       "verified": true
     }
   ]

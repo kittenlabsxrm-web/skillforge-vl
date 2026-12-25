@@ -3,6 +3,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import { SkillPackRecorder, loadSkillPack } from "../capture/recorder.js";
+import { computeDomAmbiguityMetrics } from "../compiler/ablation.js";
 import { compileSkillPackOffline } from "../compiler/skill-compiler.js";
 import { emitSkillPackage } from "../generator/skill-emitter.js";
 import { verifyWorkflowWithSwappedParams } from "../runtime/verifier.js";
@@ -13,12 +14,44 @@ import {
   DEMO_SECRET_PASSWORD,
   startKittenTrackerServer,
 } from "./kittentracker-server.js";
+import {
+  ORDERDESK_SECRET_API_KEY,
+  ORDERDESK_SECRET_COOKIE,
+  ORDERDESK_SECRET_JWT,
+  ORDERDESK_SECRET_PASSWORD,
+  startOrderDeskServer,
+} from "./orderdesk-server.js";
 
-async function main(): Promise<void> {
+interface FlagshipIndexEntry {
+  id: string;
+  title: string;
+  badge: string;
+  summary: string;
+  bundleUrl: string;
+  interactions: number;
+  networkEvents: number;
+  redactedFields: number;
+  ambiguityRatio: number;
+  unlabeledIconSteps: number;
+  visualGroundingRecommended: boolean;
+  verified: boolean;
+}
+
+async function assertNoSecretsInDir(dir: string, files: string[], secrets: string[]): Promise<void> {
+  for (const file of files) {
+    const text = await readFile(path.join(dir, file), "utf8");
+    for (const secret of secrets) {
+      if (text.includes(secret)) {
+        throw new Error(`SECURITY FAILURE: raw secret leaked into ${path.join(dir, file)}`);
+      }
+    }
+  }
+}
+
+async function buildKittenTrackerFlagship(): Promise<FlagshipIndexEntry> {
   const packDir = path.resolve(".skillpacks/flagship-kittentracker");
   const skillDir = path.resolve(".skillpacks/flagship-kittentracker-skill");
   const outDir = path.resolve("public/flagships/kittentracker-issue");
-  const indexPath = path.resolve("public/flagships/index.json");
 
   await rm(packDir, { recursive: true, force: true });
   await rm(skillDir, { recursive: true, force: true });
@@ -47,24 +80,16 @@ async function main(): Promise<void> {
     );
     await recorder.stopAndSave();
 
-    // Ensure zero raw secrets leaked into the captured pack before copying into public assets.
-    const rawCheckFiles = ["manifest.json", "interactions.jsonl", "network.jsonl"];
     const forbidden = [
       DEMO_SECRET_PASSWORD,
       DEMO_SECRET_COOKIE_VALUE,
       DEMO_SECRET_JWT,
       DEMO_SECRET_API_KEY,
     ];
-    for (const file of rawCheckFiles) {
-      const text = await readFile(path.join(packDir, file), "utf8");
-      for (const secret of forbidden) {
-        if (text.includes(secret)) {
-          throw new Error(`SECURITY FAILURE: raw secret detected in ${file}`);
-        }
-      }
-    }
+    await assertNoSecretsInDir(packDir, ["manifest.json", "interactions.jsonl", "network.jsonl"], forbidden);
 
     const pack = await loadSkillPack(packDir);
+    const ambiguity = computeDomAmbiguityMetrics(pack.interactions);
     const apiIr = compileSkillPackOffline(pack, {
       skillName: "kittentracker-create-issue",
       description:
@@ -75,7 +100,6 @@ async function main(): Promise<void> {
     const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
     const readmeSource = await readFile(emitted.readmePath, "utf8");
 
-    // Gate 1: Swapped-parameter verification with independent read-back.
     const gate1Report = await verifyWorkflowWithSwappedParams(
       apiIr,
       [
@@ -87,21 +111,19 @@ async function main(): Promise<void> {
         authHeaders: { Authorization: "Bearer runtime-demo-token" },
       }
     );
-    assert.equal(gate1Report.verified, true, "Gate 1 verification failed");
+    assert.equal(gate1Report.verified, true, "KittenTracker Gate 1 failed");
 
-    // Gate 2: Chaos DOM mutation self-healing on a UI-bound workflow.
     const uiIr = compileSkillPackOffline(pack, {
       skillName: "kittentracker-create-issue-ui",
       description: "UI-bound create issue workflow demonstrating Chaos DOM self-healing.",
       forceUiSteps: true,
     });
-    const chaosSteps = uiIr.steps.filter((s) =>
-      s.selectorFallbacks.some((sel) => sel.value.includes("issue-"))
-    );
     const chaosIr = {
       ...uiIr,
       parameters: uiIr.parameters.filter((p) => p.name === "title" || p.name === "priority"),
-      steps: chaosSteps.map((s, idx) => ({ ...s, order: idx + 1 })),
+      steps: uiIr.steps
+        .filter((s) => s.selectorFallbacks.some((sel) => sel.value.includes("issue-")))
+        .map((s, idx) => ({ ...s, order: idx + 1 })),
     };
 
     const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -122,26 +144,22 @@ async function main(): Promise<void> {
       gate2Report = await verifyWorkflowWithSwappedParams(
         chaosIr,
         [{ title: "Verify chaos self-healing", priority: "high" }],
-        {
-          page: chaosPage,
-          baseUrlOverride: baseUrl,
-          packDir,
-        }
+        { page: chaosPage, baseUrlOverride: baseUrl, packDir }
       );
-      assert.equal(gate2Report.verified, true, "Gate 2 chaos self-heal failed");
+      assert.equal(gate2Report.verified, true, "KittenTracker Gate 2 failed");
     } finally {
       await browser.close();
     }
 
-    // Copy real PNG keyframes to public/flagships/kittentracker-issue/frames.
     await cp(path.join(packDir, "frames"), path.join(outDir, "frames"), { recursive: true });
-
     const bundle = {
       id: "kittentracker-issue",
       title: "KittenTracker: Login + Create Issue",
+      badge: "Clean DOM Control",
       summary:
-        "Real headless-Chrome observable capture compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
+        "Semantic data-testid control case compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
       secretLeakCheck: "0 plaintext secrets found",
+      ambiguity,
       manifest: pack.manifest,
       interactions: pack.interactions,
       network: pack.network,
@@ -156,54 +174,231 @@ async function main(): Promise<void> {
     const bundleText = JSON.stringify(bundle, null, 2);
     for (const secret of forbidden) {
       if (bundleText.includes(secret)) {
-        throw new Error("SECURITY FAILURE: raw secret detected in public flagship bundle.json");
+        throw new Error("SECURITY FAILURE: raw secret leaked into kittentracker bundle.json");
       }
     }
-
     await writeFile(path.join(outDir, "bundle.json"), bundleText, "utf8");
-    await writeFile(
-      indexPath,
-      JSON.stringify(
-        {
-          flagships: [
-            {
-              id: bundle.id,
-              title: bundle.title,
-              summary: bundle.summary,
-              bundleUrl: `/flagships/${bundle.id}/bundle.json`,
-              interactions: pack.interactions.length,
-              networkEvents: pack.network.length,
-              redactedFields: pack.manifest.totalRedactedFields,
-              verified: gate1Report.verified,
-            },
-          ],
-        },
-        null,
-        2
-      ),
-      "utf8"
-    );
 
-    console.log("[build:flagship] PASS");
-    console.log(
-      JSON.stringify(
-        {
-          outDir,
-          frames: pack.manifest.frameCount,
-          redactedFields: pack.manifest.totalRedactedFields,
-          gate1Verified: gate1Report.verified,
-          gate1RuntimeMs: gate1Report.totalRuntimeMs,
-          gate2Verified: gate2Report.verified,
-          gate2HealingCount: gate2Report.healingEvents.length,
-        },
-        null,
-        2
-      )
-    );
+    return {
+      id: bundle.id,
+      title: bundle.title,
+      badge: bundle.badge,
+      summary: bundle.summary,
+      bundleUrl: `/flagships/${bundle.id}/bundle.json`,
+      interactions: pack.interactions.length,
+      networkEvents: pack.network.length,
+      redactedFields: pack.manifest.totalRedactedFields,
+      ambiguityRatio: ambiguity.ambiguityRatio,
+      unlabeledIconSteps: ambiguity.unlabeledOrIconOnlyCount,
+      visualGroundingRecommended: ambiguity.visualGroundingRecommended,
+      verified: gate1Report.verified,
+    };
   } finally {
     await recorder.close();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+}
+
+async function buildOrderDeskFlagship(): Promise<FlagshipIndexEntry> {
+  const packDir = path.resolve(".skillpacks/flagship-orderdesk");
+  const skillDir = path.resolve(".skillpacks/flagship-orderdesk-skill");
+  const outDir = path.resolve("public/flagships/orderdesk-refund");
+
+  await rm(packDir, { recursive: true, force: true });
+  await rm(skillDir, { recursive: true, force: true });
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(path.join(outDir, "frames"), { recursive: true });
+
+  const { server, baseUrl } = await startOrderDeskServer();
+  const recorder = new SkillPackRecorder({
+    startUrl: baseUrl,
+    outDir: packDir,
+    packId: "orderdesk-refund",
+    headless: true,
+  });
+
+  try {
+    const page = await recorder.start();
+    await page.fill("#ops-email", "ops@kittenlabs.dev");
+    await page.fill("#ops-password", ORDERDESK_SECRET_PASSWORD);
+    await page.click("#ops-login-btn");
+    await page.waitForSelector('button.icon-refund[data-order="ORD-8802"]', { state: "visible" });
+
+    // Click the unlabeled emerald SVG refund icon on the highlighted disputed row (ORD-8802).
+    await page.click('button.icon-refund[data-order="ORD-8802"]');
+    await page.waitForSelector("#refund-amount", { state: "visible" });
+    await page.fill("#refund-amount", "35.00");
+    await page.fill("#refund-reason", "Damaged retail box");
+    await page.click("#confirm-refund-btn");
+    await page.waitForFunction(
+      () => (document.getElementById("ops-toast")?.textContent ?? "").includes("Refunded ORD-8802")
+    );
+    await recorder.stopAndSave();
+
+    const forbidden = [
+      ORDERDESK_SECRET_PASSWORD,
+      ORDERDESK_SECRET_COOKIE,
+      ORDERDESK_SECRET_JWT,
+      ORDERDESK_SECRET_API_KEY,
+    ];
+    await assertNoSecretsInDir(packDir, ["manifest.json", "interactions.jsonl", "network.jsonl"], forbidden);
+
+    const pack = await loadSkillPack(packDir);
+    const ambiguity = computeDomAmbiguityMetrics(pack.interactions);
+    assert.ok(
+      ambiguity.unlabeledOrIconOnlyCount >= 1,
+      "Expected OrderDesk pack to contain at least 1 unlabeled icon-only step"
+    );
+
+    const apiIr = compileSkillPackOffline(pack, {
+      skillName: "orderdesk-refund-order",
+      description:
+        "Issue a partial refund on OrderDesk ORD-8802 via REST API after visually distinguishing the green refund icon from the red void icon, then verify via GET /api/orders.",
+    });
+
+    // Ensure independent read-back checks the refundReason parameter clearly.
+    const lastApiStep = apiIr.steps[apiIr.steps.length - 1];
+    if (lastApiStep) {
+      const rb = lastApiStep.assertions.find((a) => a.kind === "independent_readback");
+      if (rb) {
+        rb.expected = { containsParam: "reason" };
+      }
+    }
+
+    const emitted = await emitSkillPackage(apiIr, skillDir);
+    const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
+    const readmeSource = await readFile(emitted.readmePath, "utf8");
+
+    const gate1Report = await verifyWorkflowWithSwappedParams(
+      apiIr,
+      [
+        { amount: 42.5, reason: "Damaged outer box" },
+        { amount: 19.0, reason: "Late carrier delivery" },
+      ],
+      {
+        baseUrlOverride: baseUrl,
+        authHeaders: { Authorization: "Bearer runtime-ops-token" },
+      }
+    );
+    assert.equal(gate1Report.verified, true, "OrderDesk Gate 1 failed");
+
+    // Gate 2: Mutate Confirm button data-testid on live DOM and verify Tier-0 fallback heals it.
+    const uiIr = compileSkillPackOffline(pack, {
+      skillName: "orderdesk-refund-ui",
+      description: "UI-bound refund drawer confirm step demonstrating Chaos DOM self-healing.",
+      forceUiSteps: true,
+    });
+    const confirmStep = uiIr.steps.find((s) =>
+      s.selectorFallbacks.some((sel) => sel.value.includes("refund-confirm"))
+    );
+    assert.ok(confirmStep, "Expected refund confirm step in UI IR");
+
+    const chaosIr = {
+      ...uiIr,
+      parameters: uiIr.parameters.filter((p) => p.name === "amount" || p.name === "reason"),
+      steps: [
+        {
+          ...confirmStep,
+          order: 1,
+          assertions: [
+            {
+              id: "orderdesk-chaos-rb",
+              kind: "independent_readback" as const,
+              description: "Confirm refund persisted via GET /api/orders",
+              target: `${baseUrl}/api/orders`,
+              expected: { containsParam: "reason" },
+            },
+          ],
+        },
+      ],
+    };
+
+    const browser = await chromium.launch({ channel: "chrome", headless: true });
+    let gate2Report;
+    try {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      const chaosPage = await ctx.newPage();
+      await chaosPage.goto(baseUrl, { waitUntil: "domcontentloaded" });
+      await chaosPage.fill("#ops-email", "ops@kittenlabs.dev");
+      await chaosPage.fill("#ops-password", ORDERDESK_SECRET_PASSWORD);
+      await chaosPage.click("#ops-login-btn");
+      await chaosPage.waitForSelector('button.icon-refund[data-order="ORD-8802"]', { state: "visible" });
+      await chaosPage.click('button.icon-refund[data-order="ORD-8802"]');
+      await chaosPage.waitForSelector("#refund-amount", { state: "visible" });
+      await chaosPage.fill("#refund-amount", "28.75");
+      await chaosPage.fill("#refund-reason", "Chaos refund verified");
+      await chaosPage.evaluate(() => {
+        const btn = document.querySelector('[data-testid="refund-confirm"]');
+        if (btn) btn.setAttribute("data-testid", "refund-confirm-v2-mutated");
+      });
+
+      gate2Report = await verifyWorkflowWithSwappedParams(
+        chaosIr,
+        [{ amount: 28.75, reason: "Chaos refund verified" }],
+        { page: chaosPage, baseUrlOverride: baseUrl, packDir }
+      );
+      assert.equal(gate2Report.verified, true, "OrderDesk Gate 2 failed");
+    } finally {
+      await browser.close();
+    }
+
+    await cp(path.join(packDir, "frames"), path.join(outDir, "frames"), { recursive: true });
+    const bundle = {
+      id: "orderdesk-refund",
+      title: "OrderDesk: Visually Ambiguous Refund",
+      badge: "High Visual Ambiguity",
+      summary:
+        "Unlabeled green SVG refund icon beside a red void icon on a highlighted disputed row. Requires visual grounding from Nemotron 3.5 Super VL.",
+      secretLeakCheck: "0 plaintext secrets found",
+      ambiguity,
+      manifest: pack.manifest,
+      interactions: pack.interactions,
+      network: pack.network,
+      apiIr: gate1Report.updatedIr,
+      chaosIr: gate2Report.updatedIr,
+      gate1Report,
+      gate2Report,
+      mcpServerSource,
+      readmeSource,
+    };
+
+    const bundleText = JSON.stringify(bundle, null, 2);
+    for (const secret of forbidden) {
+      if (bundleText.includes(secret)) {
+        throw new Error("SECURITY FAILURE: raw secret leaked into orderdesk bundle.json");
+      }
+    }
+    await writeFile(path.join(outDir, "bundle.json"), bundleText, "utf8");
+
+    return {
+      id: bundle.id,
+      title: bundle.title,
+      badge: bundle.badge,
+      summary: bundle.summary,
+      bundleUrl: `/flagships/${bundle.id}/bundle.json`,
+      interactions: pack.interactions.length,
+      networkEvents: pack.network.length,
+      redactedFields: pack.manifest.totalRedactedFields,
+      ambiguityRatio: ambiguity.ambiguityRatio,
+      unlabeledIconSteps: ambiguity.unlabeledOrIconOnlyCount,
+      visualGroundingRecommended: ambiguity.visualGroundingRecommended,
+      verified: gate1Report.verified,
+    };
+  } finally {
+    await recorder.close();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+async function main(): Promise<void> {
+  const indexPath = path.resolve("public/flagships/index.json");
+  const kt = await buildKittenTrackerFlagship();
+  const od = await buildOrderDeskFlagship();
+
+  await writeFile(indexPath, JSON.stringify({ flagships: [od, kt] }, null, 2), "utf8");
+
+  console.log("[build:flagship] PASS");
+  console.log(JSON.stringify({ flagships: [od, kt] }, null, 2));
 }
 
 main().catch((err) => {

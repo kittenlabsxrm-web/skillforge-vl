@@ -1,5 +1,8 @@
 const state = {
+  flagships: [],
+  activeFlagshipId: null,
   bundle: null,
+  ablationReport: null,
   activeStepIdx: 0,
   frameMode: "after",
   codeMode: "ir",
@@ -46,6 +49,112 @@ async function checkHealth() {
   }
 }
 
+function renderFlagshipSwitcher() {
+  const host = document.getElementById("flagship-switcher");
+  if (!host || state.flagships.length === 0) return;
+  host.innerHTML = state.flagships
+    .map(
+      (f) => `
+      <button type="button" class="flagship-card-btn${f.id === state.activeFlagshipId ? " active" : ""}" data-id="${esc(f.id)}">
+        <div class="flagship-card-top">
+          <strong>${esc(f.title)}</strong>
+          <span class="tiny-tag${f.visualGroundingRecommended ? " tag-warn" : ""}">${esc(f.badge)}</span>
+        </div>
+        <span class="flagship-card-meta">ambiguity=${f.ambiguityRatio} | icon-only=${f.unlabeledIconSteps} | redacted=${f.redactedFields}</span>
+      </button>`
+    )
+    .join("");
+
+  host.querySelectorAll(".flagship-card-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.id;
+      if (!id || id === state.activeFlagshipId) return;
+      await loadFlagshipById(id);
+    });
+  });
+}
+
+function renderAblationPanel() {
+  const report = state.ablationReport;
+  const badge = document.getElementById("ablation-status-badge");
+  const auditHost = document.getElementById("ambiguity-audit-body");
+  const tableHost = document.getElementById("ablation-table-body");
+  if (!auditHost || !tableHost) return;
+
+  const amb = state.bundle?.ambiguity;
+  if (amb) {
+    auditHost.innerHTML = `
+      <div class="proof-row">
+        <strong>Active Pack DOM Ambiguity (${esc(state.bundle.id)})</strong><br />
+        Unlabeled / icon-only controls: ${amb.unlabeledOrIconOnlyCount} / ${amb.totalInteractions}<br />
+        Missing data-testid: ${amb.missingTestIdCount} | Ambiguity ratio: ${amb.ambiguityRatio}<br />
+        Visual grounding recommended: <strong>${amb.visualGroundingRecommended ? "YES (Super VL required)" : "NO (clean semantic DOM control)"}</strong>
+        ${amb.ambiguousStepIndices?.length ? `<br />Ambiguous step(s): #${amb.ambiguousStepIndices.join(", #")}` : ""}
+      </div>`;
+  } else {
+    auditHost.innerHTML = `<div class="proof-row">No DOM ambiguity metrics available.</div>`;
+  }
+
+  if (!report) {
+    tableHost.innerHTML = `<div class="proof-row">Run <code>npm run bench:ablation</code> to generate ablation report.</div>`;
+    return;
+  }
+
+  if (report.status === "completed_live" && report.liveRuns.length > 0) {
+    badge.textContent = "Live Nebius Ablation Complete";
+    badge.className = "badge badge-ok";
+    const rows = report.liveRuns
+      .map(
+        (r) => `
+        <tr>
+          <td>${esc(r.id)}</td>
+          <td>${esc(r.mode)}</td>
+          <td>${r.score.totalScore}/${r.score.maxScore}</td>
+          <td>${r.frameCountSent}</td>
+          <td>$${r.telemetry.estimatedCostUsd}</td>
+        </tr>`
+      )
+      .join("");
+    tableHost.innerHTML = `
+      <table class="ablation-table">
+        <thead><tr><th>Pack</th><th>Mode</th><th>Score</th><th>Frames</th><th>Cost</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  } else {
+    badge.textContent = "Awaiting live Nebius credit";
+    badge.className = "badge badge-warn";
+    const rows = (report.domAudit || [])
+      .map(
+        (d) => `
+        <tr>
+          <td>${esc(d.id)}</td>
+          <td>${d.unlabeledOrIconOnlyCount}</td>
+          <td>${d.ambiguityRatio}</td>
+          <td>${d.visualGroundingRecommended ? "Super VL" : "Control"}</td>
+        </tr>`
+      )
+      .join("");
+    tableHost.innerHTML = `
+      <table class="ablation-table">
+        <thead><tr><th>Flagship Pack</th><th>Icon-Only</th><th>Ambiguity</th><th>Needs Vision</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="hint" style="margin:6px 0 0;">Live <code>text_only</code> vs <code>multimodal</code> scores will populate once Nebius re-issues the $25 promo code and <code>npm run bench:ablation</code> runs.</p>`;
+  }
+}
+
+async function loadFlagshipById(id) {
+  const entry = state.flagships.find((f) => f.id === id);
+  const url = entry ? entry.bundleUrl : `/flagships/${id}/bundle.json`;
+  const res = await fetch(url);
+  state.bundle = await res.json();
+  state.activeFlagshipId = state.bundle.id;
+  state.activeStepIdx = 0;
+  renderFlagshipSwitcher();
+  renderFlagship();
+  renderAblationPanel();
+}
+
 function renderFlagship() {
   const b = state.bundle;
   if (!b) return;
@@ -59,14 +168,16 @@ function renderFlagship() {
   document.getElementById("gate2-badge").textContent =
     `Gate 2: ${healCount} Tier-0 Self-Heal ($0)`;
 
+  const ambiguousSet = new Set(b.ambiguity?.ambiguousStepIndices ?? []);
   const bar = document.getElementById("timeline-bar");
   bar.innerHTML = "";
   b.interactions.forEach((inter, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `step-chip${idx === state.activeStepIdx ? " active" : ""}`;
+    const isAmbiguous = ambiguousSet.has(inter.stepIndex);
+    btn.className = `step-chip${idx === state.activeStepIdx ? " active" : ""}${isAmbiguous ? " step-chip-ambiguous" : ""}`;
     const label = inter.element?.accessibleName || inter.element?.tag || inter.type;
-    btn.textContent = `#${inter.stepIndex} ${inter.type}: ${label}`;
+    btn.textContent = `#${inter.stepIndex} ${inter.type}: ${label}${isAmbiguous ? " [icon-only]" : ""}`;
     btn.addEventListener("click", () => {
       state.activeStepIdx = idx;
       renderFlagship();
@@ -85,12 +196,17 @@ function renderFlagship() {
   const overlay = document.getElementById("frame-overlay");
   const bbox = active.element?.boundingBox;
   if (bbox && bbox.width > 0 && bbox.height > 0) {
+    const labelText = `#${active.stepIndex} ${active.type} (${active.element.tag})`;
+    const pillWidth = Math.max(150, labelText.length * 11 + 18);
+    const pillX = Math.min(1272 - pillWidth, Math.max(8, bbox.x));
+    const pillY = Math.max(8, bbox.y - 34);
     overlay.innerHTML = `
       <rect x="${bbox.x}" y="${bbox.y}" width="${bbox.width}" height="${bbox.height}"
-            fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="4" rx="6" />
-      <text x="${bbox.x}" y="${Math.max(22, bbox.y - 8)}"
-            fill="#38bdf8" font-size="20" font-family="monospace" font-weight="bold">
-        #${active.stepIndex} ${esc(active.type)} (${esc(active.element.tag)})
+            fill="rgba(56,189,248,0.18)" stroke="#0284c7" stroke-width="4" rx="6" />
+      <rect x="${pillX}" y="${pillY}" width="${pillWidth}" height="26" rx="5" fill="rgba(11,15,23,0.9)" />
+      <text x="${pillX + 9}" y="${pillY + 18}"
+            fill="#38bdf8" font-size="16" font-family="monospace" font-weight="bold">
+        ${esc(labelText)}
       </text>`;
   } else {
     overlay.innerHTML = "";
@@ -123,6 +239,16 @@ function renderFlagship() {
   const totalRedacted = relatedNet.reduce((acc, n) => acc + n.redactedFieldCount, 0);
   document.getElementById("redaction-count-tag").textContent = `${totalRedacted} redacted`;
 
+  const interestingHeaderKeys = new Set([
+    "authorization",
+    "cookie",
+    "set-cookie",
+    "x-api-key",
+    "x-ops-token",
+    "x-auth-token",
+    "x-csrf-token",
+    "content-type",
+  ]);
   netList.innerHTML = relatedNet
     .map((n) => {
       const pathOnly = (() => {
@@ -132,13 +258,17 @@ function renderFlagship() {
           return n.url;
         }
       })();
+      const filteredHeaders = {};
+      for (const [k, v] of Object.entries(n.requestHeaders || {})) {
+        if (interestingHeaderKeys.has(k.toLowerCase())) filteredHeaders[k] = v;
+      }
       return `
         <div class="net-item">
           <div class="selector-top">
             <span class="sel-kind">${esc(n.method)} ${esc(pathOnly)}</span>
             <span class="sel-score">HTTP ${n.status ?? "-"}</span>
           </div>
-          <div>Headers: ${highlightRedacted(JSON.stringify(n.requestHeaders))}</div>
+          <div>Headers: ${highlightRedacted(JSON.stringify(filteredHeaders))}</div>
           ${n.requestBodyRedacted ? `<div>Req: ${highlightRedacted(JSON.stringify(n.requestBodyRedacted))}</div>` : ""}
           ${n.responseBodySchema ? `<div>Schema: ${esc(JSON.stringify(n.responseBodySchema))}</div>` : ""}
         </div>`;
@@ -269,7 +399,7 @@ function wireEvents() {
 
   document.getElementById("download-flagship-mcp").addEventListener("click", () => {
     if (!state.bundle) return;
-    downloadText("kittentracker-mcp-server.ts", state.bundle.mcpServerSource);
+    downloadText(`${state.bundle.id}-mcp-server.ts`, state.bundle.mcpServerSource);
   });
 
   document.getElementById("btn-record-screen").addEventListener("click", async () => {
@@ -405,9 +535,21 @@ function wireEvents() {
 async function init() {
   wireEvents();
   checkHealth();
-  const res = await fetch("/flagships/kittentracker-issue/bundle.json");
-  state.bundle = await res.json();
-  renderFlagship();
+  try {
+    const idxRes = await fetch("/flagships/index.json");
+    const idxData = await idxRes.json();
+    state.flagships = idxData.flagships || [];
+  } catch {
+    state.flagships = [];
+  }
+  try {
+    const abRes = await fetch("/flagships/ablation-report.json");
+    if (abRes.ok) state.ablationReport = await abRes.json();
+  } catch {
+    state.ablationReport = null;
+  }
+  const initialId = state.flagships[0]?.id || "kittentracker-issue";
+  await loadFlagshipById(initialId);
 }
 
 init().catch((err) => {
