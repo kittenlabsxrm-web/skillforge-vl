@@ -8,6 +8,7 @@ test("Chrome extension manifest is valid MV3 with minimal permissions and valid 
   const manifestPath = path.resolve("extension/manifest.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
     manifest_version: number;
+    description: string;
     permissions: string[];
     host_permissions?: string[];
     icons: Record<string, string>;
@@ -15,6 +16,10 @@ test("Chrome extension manifest is valid MV3 with minimal permissions and valid 
   };
 
   assert.equal(manifest.manifest_version, 3);
+  assert.ok(
+    manifest.description.length > 0 && manifest.description.length <= 132,
+    `Manifest description must be 1-132 chars for Chrome Web Store (got ${manifest.description.length})`
+  );
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.permissions.includes("<all_urls>"), false);
   assert.ok(manifest.permissions.includes("activeTab"));

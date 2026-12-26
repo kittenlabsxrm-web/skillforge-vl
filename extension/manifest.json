@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SkillForge-VL: Observable Skill Recorder",
   "version": "0.1.0",
-  "description": "Record real browser workflows locally with DOM selector chains, redacted network traces, and keyframes as a .skillpack JSON for SkillForge-VL.",
+  "description": "Record browser workflows with local secret redaction and export .skillpack bundles for SkillForge-VL.",
   "permissions": ["activeTab", "scripting", "storage", "downloads"],
   "background": {
     "service_worker": "background.js"
