@@ -27,7 +27,7 @@ const SENSITIVE_HEADER_NAMES = new Set([
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 const SENSITIVE_QUERY_PARAM_RE =
-  /^(token|key|api[_-]?key|secret|passw(or)?d|access[_-]?token|refresh[_-]?token|id[_-]?token|client[_-]?secret|oauth[_-]?token|csrf[_-]?token|jwt|code|session|sid|sig|signature|auth|credential|x-amz-signature|x-amz-credential|x-amz-security-token)$/i;
+  /^(?:code|(?:.*[-_])?(?:token|key|api[_-]?key|apikey|secret|passw(or)?d|access[_-]?token|refresh[_-]?token|id[_-]?token|client[_-]?secret|oauth[_-]?token|csrf[_-]?token|jwt|session|sid|sig|signature|auth|credential|x-amz-signature|x-amz-credential|x-amz-security-token))$/i;
 
 const SENSITIVE_KEY_RE =
   /(passw(or)?d|secret|token|api[_-]?key|apikey|authorization|cookie|csrf|xsrf|session[_-]?id|session|private[_-]?key|client[_-]?secret|credit[_-]?card|card[_-]?number|bank[_-]?account|iban|cvv|ssn|access[_-]?key|webhook|credential|auth[_-]?code)|(?:^|[^a-zA-Z0-9])(pan|pin|otp|totp|mfa|sid)(?:[^a-zA-Z0-9]|$)/i;

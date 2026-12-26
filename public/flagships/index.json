@@ -15,6 +15,20 @@
       "verified": true
     },
     {
+      "id": "hn-algolia-research-search",
+      "title": "HN Algolia: Tech Intelligence Search",
+      "badge": "Real Public to-B",
+      "summary": "Real public HN Algolia capture (vision language model) compiled live by Nebius Lightning + Super VL into a verified MCP Server and replayed with swapped B2B R&D queries (NVIDIA Nemotron, Model Context Protocol).",
+      "bundleUrl": "/flagships/hn-algolia-research-search/bundle.json",
+      "interactions": 1,
+      "networkEvents": 14,
+      "redactedFields": 8,
+      "ambiguityRatio": 0.25,
+      "unlabeledIconSteps": 0,
+      "visualGroundingRecommended": false,
+      "verified": true
+    },
+    {
       "id": "orderdesk-refund",
       "title": "OrderDesk: Visually Ambiguous Refund",
       "badge": "to-B Chaos & Security Lab",

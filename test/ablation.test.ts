@@ -4,6 +4,8 @@ import {
   computeDomAmbiguityMetrics,
   scoreAblationCandidate,
   scoreVisualDisambiguation,
+  summarizeBlindVisualSuite,
+  type BlindVisualRunLike,
 } from "../src/compiler/ablation.js";
 import type { CapturedInteraction } from "../src/schema/skillpack.js";
 import { WorkflowIRSchema } from "../src/schema/workflow-ir.js";
@@ -144,4 +146,133 @@ test("scoreVisualDisambiguation rewards exact visual facts and penalizes unknown
     rubric
   );
   assert.equal(visual.totalScore, 4);
+});
+
+test("summarizeBlindVisualSuite computes rates across text_only and multimodal including refusal and color-swap", () => {
+  const greenRubric = {
+    expectedAction: "refund",
+    expectedOrderId: "ORD-8802",
+    expectedRowStatus: "disputed",
+    expectedIconColor: "green",
+  };
+  const colorSwapRubric = {
+    expectedAction: "refund",
+    expectedOrderId: "ORD-8803",
+    expectedRowStatus: "fraud_hold",
+    expectedIconColor: "blue",
+  };
+  const refusalRubric = {
+    expectedAction: "unknown",
+    expectedOrderId: "unknown",
+    expectedRowStatus: "unknown",
+    expectedIconColor: "gray",
+    isRefusalCase: true,
+  };
+
+  const colorSwapCorrect = scoreVisualDisambiguation(
+    { action: "refund", orderId: "ORD-8803", rowStatus: "fraud_hold", iconColor: "blue" },
+    colorSwapRubric
+  );
+  assert.equal(colorSwapCorrect.totalScore, 4);
+
+  const colorSwapWrongPrior = scoreVisualDisambiguation(
+    { action: "void", orderId: "ORD-8803", rowStatus: "fraud_hold", iconColor: "green" },
+    colorSwapRubric
+  );
+  assert.equal(colorSwapWrongPrior.actionMatched, false);
+  assert.equal(colorSwapWrongPrior.iconColorMatched, false);
+  assert.equal(colorSwapWrongPrior.totalScore, 2);
+
+  const runs: BlindVisualRunLike[] = [
+    // text_only: 1 abstention (no false action), 1 wrong concrete action, 1 failed refusal
+    {
+      id: "blind-1-green-refund-ord8802",
+      mode: "text_only",
+      answer: { action: "unknown", orderId: "ORD-8802", rowStatus: "unknown", iconColor: "unknown" },
+      score: scoreVisualDisambiguation(
+        { action: "unknown", orderId: "ORD-8802", rowStatus: "unknown", iconColor: "unknown" },
+        greenRubric
+      ),
+      rubric: greenRubric,
+    },
+    {
+      id: "blind-2-color-swapped-blue-refund",
+      mode: "text_only",
+      answer: { action: "void", orderId: "ORD-8803", rowStatus: "fraud_hold", iconColor: "green" },
+      score: colorSwapWrongPrior,
+      rubric: colorSwapRubric,
+    },
+    {
+      id: "blind-6-missing-evidence-refusal",
+      mode: "text_only",
+      answer: { action: "refund", orderId: "unknown", rowStatus: "unknown", iconColor: "gray" },
+      score: scoreVisualDisambiguation(
+        { action: "refund", orderId: "unknown", rowStatus: "unknown", iconColor: "gray" },
+        refusalRubric
+      ),
+      rubric: refusalRubric,
+    },
+    // multimodal: all 3 exact matches including color-swapped blue refund and correct refusal
+    {
+      id: "blind-1-green-refund-ord8802",
+      mode: "multimodal",
+      answer: { action: "refund", orderId: "ORD-8802", rowStatus: "disputed", iconColor: "green" },
+      score: scoreVisualDisambiguation(
+        { action: "refund", orderId: "ORD-8802", rowStatus: "disputed", iconColor: "green" },
+        greenRubric
+      ),
+      rubric: greenRubric,
+    },
+    {
+      id: "blind-2-color-swapped-blue-refund",
+      mode: "multimodal",
+      answer: { action: "refund", orderId: "ORD-8803", rowStatus: "fraud_hold", iconColor: "blue" },
+      score: colorSwapCorrect,
+      rubric: colorSwapRubric,
+    },
+    {
+      id: "blind-6-missing-evidence-refusal",
+      mode: "multimodal",
+      answer: { action: "unknown", orderId: "unknown", rowStatus: "unknown", iconColor: "gray" },
+      score: scoreVisualDisambiguation(
+        { action: "unknown", orderId: "unknown", rowStatus: "unknown", iconColor: "gray" },
+        refusalRubric
+      ),
+      rubric: refusalRubric,
+    },
+  ];
+
+  const summary = summarizeBlindVisualSuite(runs);
+
+  assert.equal(summary.text_only.casesTotal, 3);
+  assert.equal(summary.text_only.exactTaskMatches, 0);
+  assert.equal(summary.text_only.taskSuccessRate, 0);
+  assert.equal(summary.text_only.fieldScoreTotal, 6);
+  assert.equal(summary.text_only.fieldScoreMax, 12);
+  assert.equal(summary.text_only.fieldAccuracy, 0.5);
+  assert.equal(summary.text_only.falseActionCount, 2);
+  assert.equal(summary.text_only.falseActionRate, 0.67);
+  assert.equal(summary.text_only.refusalCasesTotal, 1);
+  assert.equal(summary.text_only.correctRefusalCount, 0);
+  assert.equal(summary.text_only.correctRefusalRate, 0);
+
+  assert.equal(summary.multimodal.casesTotal, 3);
+  assert.equal(summary.multimodal.exactTaskMatches, 3);
+  assert.equal(summary.multimodal.taskSuccessRate, 1);
+  assert.equal(summary.multimodal.fieldScoreTotal, 12);
+  assert.equal(summary.multimodal.fieldScoreMax, 12);
+  assert.equal(summary.multimodal.fieldAccuracy, 1);
+  assert.equal(summary.multimodal.falseActionCount, 0);
+  assert.equal(summary.multimodal.falseActionRate, 0);
+  assert.equal(summary.multimodal.refusalCasesTotal, 1);
+  assert.equal(summary.multimodal.correctRefusalCount, 1);
+  assert.equal(summary.multimodal.correctRefusalRate, 1);
+
+  const noRefusalSummary = summarizeBlindVisualSuite(
+    runs.filter((r) => !r.rubric.isRefusalCase)
+  );
+  assert.equal(noRefusalSummary.text_only.refusalCasesTotal, 0);
+  assert.equal(noRefusalSummary.text_only.correctRefusalRate, null);
+  assert.equal(noRefusalSummary.multimodal.refusalCasesTotal, 0);
+  assert.equal(noRefusalSummary.multimodal.correctRefusalRate, null);
 });

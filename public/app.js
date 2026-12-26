@@ -164,6 +164,75 @@ function renderAblationPanel() {
         </tr>`
       )
       .join("");
+    const blindRuns = Array.isArray(report.blindVisualSuiteRuns) ? report.blindVisualSuiteRuns : [];
+    const blindSummary = report.blindSuiteSummary;
+    let blindHtml = "";
+    if (blindSummary && blindRuns.length > 0) {
+      const fmtPct = (v) =>
+        v === null || v === undefined || !Number.isFinite(Number(v))
+          ? "n/a"
+          : `${Math.round(Number(v) * 100)}%`;
+      const metricClass = (v, invert = false) => {
+        if (v === null || v === undefined || !Number.isFinite(Number(v))) return "";
+        const n = Number(v);
+        if (invert) return n === 0 ? "metric-good" : "metric-bad";
+        return n >= 0.8 ? "metric-good" : n < 0.5 ? "metric-bad" : "";
+      };
+      const getModeSummary = (mode) => {
+        if (Array.isArray(blindSummary)) return blindSummary.find((s) => s?.mode === mode) || null;
+        if (typeof blindSummary === "object") {
+          return blindSummary[mode] || (mode === "text_only" ? blindSummary.textOnly : null) || null;
+        }
+        return null;
+      };
+      const summaryRows = ["text_only", "multimodal"]
+        .map((mode) => {
+          const s = getModeSummary(mode) || {};
+          const taskSuccess = s.taskSuccessRate ?? null;
+          const fieldAcc = s.fieldAccuracyRate ?? s.fieldAccuracy ?? null;
+          const falseAction = s.falseActionRate ?? null;
+          const correctRefusal = s.correctRefusalRate ?? s.refusalAccuracy ?? null;
+          return `
+            <tr>
+              <td>${esc(mode)}</td>
+              <td class="${metricClass(taskSuccess)}"><strong>${fmtPct(taskSuccess)}</strong></td>
+              <td class="${metricClass(fieldAcc)}">${fmtPct(fieldAcc)}</td>
+              <td class="${metricClass(falseAction, true)}">${fmtPct(falseAction)}</td>
+              <td class="${metricClass(correctRefusal)}">${fmtPct(correctRefusal)}</td>
+            </tr>`;
+        })
+        .join("");
+      const blindCaseRows = blindRuns
+        .map((r) => {
+          const ans = r.answer || {};
+          const sc = r.score || {};
+          return `
+            <tr>
+              <td>${esc(r.id || r.caseId || "-")}</td>
+              <td>${esc(r.mode)}</td>
+              <td><strong>${sc.totalScore ?? 0}/${sc.maxScore ?? 4}</strong></td>
+              <td>${esc(ans.action ?? "-")} / ${esc(ans.orderId ?? "-")} / ${esc(ans.rowStatus ?? "-")} / ${esc(ans.iconColor ?? "-")}</td>
+            </tr>`;
+        })
+        .join("");
+      blindHtml = `
+        <div style="font-size:11.5px;color:var(--muted);margin:10px 0 4px;">Track B Blind Stress Suite (6 Cases: Color-Swap, 4-Icon Toolbar, Reordered Columns &amp; Refusal)</div>
+        <div class="table-scroll">
+          <table class="ablation-table">
+            <thead><tr><th>Mode</th><th>Task Success</th><th>Field Accuracy</th><th>False Action Rate</th><th>Correct Refusal</th></tr></thead>
+            <tbody>${summaryRows}</tbody>
+          </table>
+        </div>
+        <details class="blind-details">
+          <summary>Inspect all ${blindRuns.length} blind suite runs</summary>
+          <div class="table-scroll">
+            <table class="ablation-table">
+              <thead><tr><th>Case</th><th>Mode</th><th>Score</th><th>Answer (action / order / status / color)</th></tr></thead>
+              <tbody>${blindCaseRows}</tbody>
+            </table>
+          </div>
+        </details>`;
+    }
     tableHost.innerHTML = `
       <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">Track A: Full .skillpack Compilation (Direct Nebius Super VL)</div>
       <div class="table-scroll">
@@ -182,7 +251,8 @@ function renderAblationPanel() {
                </table>
              </div>`
           : ""
-      }`;
+      }
+      ${blindHtml}`;
   } else {
     badge.textContent = "Awaiting live Nebius credit";
     badge.className = "badge badge-warn";
@@ -276,6 +346,8 @@ function renderFlagship() {
   const isReadOnlyPublic = healEvents.some(
     (h) =>
       h.stepId === "osm-policy-note" ||
+      h.stepId === "openalex-policy-note" ||
+      h.stepId === "hn-algolia-policy-note" ||
       (h.failedSelectors || []).some((f) => String(f).includes("not mutated"))
   );
   const gate2Badge = document.getElementById("gate2-badge");
@@ -390,6 +462,8 @@ function renderFlagship() {
   const isPrimaryApi = (n) =>
     n.url.includes("/api/") ||
     n.url.includes("/search") ||
+    n.url.includes("api.openalex.org") ||
+    n.url.includes("algolia") ||
     String(n.responseHeaders?.["content-type"] || "").includes("json");
   const relatedNet = b.network.filter(
     (n) => n.relatedStepIndex === active.stepIndex || isPrimaryApi(n)

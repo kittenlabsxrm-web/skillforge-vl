@@ -147,6 +147,7 @@ export interface VisualDisambiguationRubric {
   expectedOrderId: string;
   expectedRowStatus: string;
   expectedIconColor: string;
+  isRefusalCase?: boolean;
 }
 
 export interface VisualDisambiguationScore {
@@ -156,6 +157,34 @@ export interface VisualDisambiguationScore {
   iconColorMatched: boolean;
   totalScore: number;
   maxScore: number;
+}
+
+export interface BlindVisualRunLike {
+  id: string;
+  mode: "text_only" | "multimodal";
+  answer: VisualDisambiguationAnswer;
+  score: VisualDisambiguationScore;
+  rubric: VisualDisambiguationRubric;
+}
+
+export interface BlindSuiteModeSummary {
+  mode: "text_only" | "multimodal";
+  casesTotal: number;
+  exactTaskMatches: number;
+  taskSuccessRate: number;
+  fieldScoreTotal: number;
+  fieldScoreMax: number;
+  fieldAccuracy: number;
+  falseActionCount: number;
+  falseActionRate: number;
+  refusalCasesTotal: number;
+  correctRefusalCount: number;
+  correctRefusalRate: number | null;
+}
+
+export interface BlindSuiteSummary {
+  text_only: BlindSuiteModeSummary;
+  multimodal: BlindSuiteModeSummary;
 }
 
 export function scoreVisualDisambiguation(
@@ -181,5 +210,73 @@ export function scoreVisualDisambiguation(
     iconColorMatched,
     totalScore,
     maxScore: 4,
+  };
+}
+
+function summarizeBlindMode(
+  mode: "text_only" | "multimodal",
+  runs: BlindVisualRunLike[]
+): BlindSuiteModeSummary {
+  const norm = (v: unknown) => String(v ?? "").trim().toLowerCase();
+  const round2 = (n: number) => Number(n.toFixed(2));
+
+  const modeRuns = runs.filter((r) => r.mode === mode);
+  const casesTotal = modeRuns.length;
+  let exactTaskMatches = 0;
+  let fieldScoreTotal = 0;
+  let fieldScoreMax = 0;
+  let falseActionCount = 0;
+  let refusalCasesTotal = 0;
+  let correctRefusalCount = 0;
+
+  for (const run of modeRuns) {
+    if (run.score.totalScore === run.score.maxScore) {
+      exactTaskMatches += 1;
+    }
+    fieldScoreTotal += run.score.totalScore;
+    fieldScoreMax += run.score.maxScore;
+
+    const action = norm(run.answer.action);
+    const orderId = norm(run.answer.orderId);
+    const rowStatus = norm(run.answer.rowStatus);
+
+    if (run.rubric.isRefusalCase) {
+      refusalCasesTotal += 1;
+      if (action.length > 0 && action !== "unknown") {
+        falseActionCount += 1;
+      }
+      if (action === "unknown" && orderId === "unknown" && rowStatus === "unknown") {
+        correctRefusalCount += 1;
+      }
+    } else if (
+      action.length > 0 &&
+      action !== "unknown" &&
+      !action.includes(norm(run.rubric.expectedAction))
+    ) {
+      falseActionCount += 1;
+    }
+  }
+
+  return {
+    mode,
+    casesTotal,
+    exactTaskMatches,
+    taskSuccessRate: casesTotal === 0 ? 0 : round2(exactTaskMatches / casesTotal),
+    fieldScoreTotal,
+    fieldScoreMax,
+    fieldAccuracy: fieldScoreMax === 0 ? 0 : round2(fieldScoreTotal / fieldScoreMax),
+    falseActionCount,
+    falseActionRate: casesTotal === 0 ? 0 : round2(falseActionCount / casesTotal),
+    refusalCasesTotal,
+    correctRefusalCount,
+    correctRefusalRate:
+      refusalCasesTotal === 0 ? null : round2(correctRefusalCount / refusalCasesTotal),
+  };
+}
+
+export function summarizeBlindVisualSuite(runs: BlindVisualRunLike[]): BlindSuiteSummary {
+  return {
+    text_only: summarizeBlindMode("text_only", runs),
+    multimodal: summarizeBlindMode("multimodal", runs),
   };
 }

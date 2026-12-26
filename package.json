@@ -12,6 +12,7 @@
     "demo:e2e-local": "tsx src/cli/demo-e2e-local.ts",
     "build:flagship": "tsx src/cli/build-flagship-assets.ts",
     "build:osm-flagship": "tsx src/cli/capture-openstreetmap.ts",
+    "build:openalex-flagship": "tsx src/cli/capture-openalex.ts",
     "demo:heal-tier2": "tsx src/cli/demo-heal-tier2.ts",
     "bench:ablation": "tsx src/cli/bench-ablation.ts",
     "dev:web": "wrangler dev",
