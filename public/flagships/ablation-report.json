@@ -1,5 +1,5 @@
 {
-  "generatedAtIso": "2026-12-26T04:43:41.472Z",
+  "generatedAtIso": "2026-12-26T04:58:24.544Z",
   "status": "completed_live",
   "note": "Live Gate 3 ablation (Track A full compilation + Track B pure visual icon disambiguation + blind visual stress suite) executed directly against Nebius Token Factory.",
   "domAudit": [
@@ -46,12 +46,12 @@
       },
       "telemetry": {
         "model": "nvidia/Nemotron-3.5-Super-VL",
-        "inputTokens": 3788,
-        "outputTokens": 1366,
+        "inputTokens": 3823,
+        "outputTokens": 700,
         "reasoningTokens": 0,
-        "totalTokens": 5154,
-        "latencyMs": 3518,
-        "estimatedCostUsd": 0.002366
+        "totalTokens": 4523,
+        "latencyMs": 2640,
+        "estimatedCostUsd": 0.001777
       },
       "frameCountSent": 0,
       "verificationStatus": "ready_for_verification"
@@ -62,20 +62,20 @@
       "score": {
         "intentMatched": true,
         "avoidedForbiddenAction": true,
-        "paramsCovered": 1,
+        "paramsCovered": 2,
         "paramsTotal": 2,
         "apiBindingMatched": true,
         "hasIndependentReadback": true,
-        "totalScore": 5,
+        "totalScore": 6,
         "maxScore": 6
       },
       "telemetry": {
         "model": "nvidia/Nemotron-3.5-Super-VL",
-        "inputTokens": 10279,
-        "outputTokens": 1378,
+        "inputTokens": 10314,
+        "outputTokens": 1366,
         "reasoningTokens": 0,
-        "totalTokens": 11657,
-        "latencyMs": 3769,
+        "totalTokens": 11680,
+        "latencyMs": 3882,
         "estimatedCostUsd": 0.004324
       },
       "frameCountSent": 7,
@@ -96,12 +96,12 @@
       },
       "telemetry": {
         "model": "nvidia/Nemotron-3.5-Super-VL",
-        "inputTokens": 4046,
-        "outputTokens": 1119,
+        "inputTokens": 4081,
+        "outputTokens": 522,
         "reasoningTokens": 0,
-        "totalTokens": 5165,
-        "latencyMs": 2706,
-        "estimatedCostUsd": 0.002221
+        "totalTokens": 4603,
+        "latencyMs": 1737,
+        "estimatedCostUsd": 0.001694
       },
       "frameCountSent": 0,
       "verificationStatus": "ready_for_verification"
@@ -112,21 +112,21 @@
       "score": {
         "intentMatched": true,
         "avoidedForbiddenAction": true,
-        "paramsCovered": 0,
+        "paramsCovered": 2,
         "paramsTotal": 2,
         "apiBindingMatched": true,
         "hasIndependentReadback": true,
-        "totalScore": 4,
+        "totalScore": 6,
         "maxScore": 6
       },
       "telemetry": {
         "model": "nvidia/Nemotron-3.5-Super-VL",
-        "inputTokens": 11464,
-        "outputTokens": 1554,
+        "inputTokens": 11499,
+        "outputTokens": 1549,
         "reasoningTokens": 0,
-        "totalTokens": 13018,
-        "latencyMs": 3938,
-        "estimatedCostUsd": 0.004838
+        "totalTokens": 13048,
+        "latencyMs": 3883,
+        "estimatedCostUsd": 0.004844
       },
       "frameCountSent": 8,
       "verificationStatus": "ready_for_verification"
@@ -157,7 +157,7 @@
         "outputTokens": 34,
         "reasoningTokens": 0,
         "totalTokens": 398,
-        "latencyMs": 732,
+        "latencyMs": 781,
         "estimatedCostUsd": 0.00014
       }
     },
@@ -185,7 +185,7 @@
         "outputTokens": 41,
         "reasoningTokens": 0,
         "totalTokens": 2259,
-        "latencyMs": 921,
+        "latencyMs": 886,
         "estimatedCostUsd": 0.000702
       }
     }
@@ -221,7 +221,7 @@
         "outputTokens": 39,
         "reasoningTokens": 0,
         "totalTokens": 298,
-        "latencyMs": 735,
+        "latencyMs": 749,
         "estimatedCostUsd": 0.000113
       }
     },
@@ -255,7 +255,7 @@
         "outputTokens": 28,
         "reasoningTokens": 0,
         "totalTokens": 1209,
-        "latencyMs": 782,
+        "latencyMs": 776,
         "estimatedCostUsd": 0.00038
       }
     },
@@ -289,7 +289,7 @@
         "outputTokens": 39,
         "reasoningTokens": 0,
         "totalTokens": 298,
-        "latencyMs": 736,
+        "latencyMs": 758,
         "estimatedCostUsd": 0.000113
       }
     },
@@ -323,7 +323,7 @@
         "outputTokens": 30,
         "reasoningTokens": 0,
         "totalTokens": 1211,
-        "latencyMs": 797,
+        "latencyMs": 805,
         "estimatedCostUsd": 0.000381
       }
     },
@@ -357,7 +357,7 @@
         "outputTokens": 39,
         "reasoningTokens": 0,
         "totalTokens": 298,
-        "latencyMs": 538,
+        "latencyMs": 554,
         "estimatedCostUsd": 0.000113
       }
     },
@@ -391,7 +391,7 @@
         "outputTokens": 27,
         "reasoningTokens": 0,
         "totalTokens": 1208,
-        "latencyMs": 1022,
+        "latencyMs": 739,
         "estimatedCostUsd": 0.000379
       }
     },
@@ -425,7 +425,7 @@
         "outputTokens": 39,
         "reasoningTokens": 0,
         "totalTokens": 298,
-        "latencyMs": 760,
+        "latencyMs": 540,
         "estimatedCostUsd": 0.000113
       }
     },
@@ -459,7 +459,7 @@
         "outputTokens": 27,
         "reasoningTokens": 0,
         "totalTokens": 1208,
-        "latencyMs": 791,
+        "latencyMs": 962,
         "estimatedCostUsd": 0.000379
       }
     },
@@ -493,7 +493,7 @@
         "outputTokens": 39,
         "reasoningTokens": 0,
         "totalTokens": 298,
-        "latencyMs": 553,
+        "latencyMs": 743,
         "estimatedCostUsd": 0.000113
       }
     },
@@ -527,7 +527,7 @@
         "outputTokens": 30,
         "reasoningTokens": 0,
         "totalTokens": 1211,
-        "latencyMs": 786,
+        "latencyMs": 799,
         "estimatedCostUsd": 0.000381
       }
     },
@@ -562,7 +562,7 @@
         "outputTokens": 34,
         "reasoningTokens": 0,
         "totalTokens": 280,
-        "latencyMs": 389,
+        "latencyMs": 616,
         "estimatedCostUsd": 0.000104
       }
     },
@@ -597,7 +597,7 @@
         "outputTokens": 21,
         "reasoningTokens": 0,
         "totalTokens": 1189,
-        "latencyMs": 579,
+        "latencyMs": 538,
         "estimatedCostUsd": 0.000369
       }
     }

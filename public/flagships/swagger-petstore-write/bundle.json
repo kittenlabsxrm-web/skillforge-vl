@@ -1,0 +1,2687 @@
+{
+  "id": "swagger-petstore-write",
+  "title": "Swagger Petstore: Live Record Write",
+  "badge": "Real Public to-B Write",
+  "attribution": "Public OpenAPI 3.0 Sandbox (Swagger Petstore v3)",
+  "summary": "Real public Swagger Petstore v3 POST /api/v3/pet capture compiled live by Nebius Lightning + Super VL into a verified MCP Server and replayed with two swapped external writes verified via independent GET /api/v3/pet/{id} read-backs.",
+  "secretLeakCheck": "0 plaintext secrets found (public sandbox)",
+  "ambiguity": {
+    "totalInteractions": 4,
+    "unlabeledOrIconOnlyCount": 0,
+    "missingTestIdCount": 4,
+    "positionalSelectorOnlyCount": 1,
+    "ambiguityRatio": 0.38,
+    "visualGroundingRecommended": true,
+    "ambiguousStepIndices": [
+      1
+    ]
+  },
+  "compileTelemetry": {
+    "lightning": {
+      "model": "nvidia/Nemotron-3_5-Lightning",
+      "inputTokens": 3790,
+      "outputTokens": 108,
+      "reasoningTokens": 0,
+      "totalTokens": 3898,
+      "latencyMs": 1259,
+      "estimatedCostUsd": 0.001234
+    },
+    "superVl": {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "inputTokens": 9002,
+      "outputTokens": 962,
+      "reasoningTokens": 0,
+      "totalTokens": 9964,
+      "latencyMs": 3548,
+      "estimatedCostUsd": 0.003566
+    },
+    "totalInputTokens": 12792,
+    "totalOutputTokens": 1070,
+    "totalLatencyMs": 4807,
+    "totalEstimatedCostUsd": 0.0048
+  },
+  "manifest": {
+    "version": "1.0",
+    "packId": "swagger-petstore-write",
+    "createdAtIso": "2026-12-26T04:57:54.489Z",
+    "startUrl": "https://petstore3.swagger.io/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "browserChannel": "chrome",
+    "interactionCount": 4,
+    "networkEventCount": 7,
+    "frameCount": 8,
+    "totalRedactedFields": 5,
+    "files": {
+      "interactions": "interactions.jsonl",
+      "network": "network.jsonl",
+      "framesDir": "frames"
+    }
+  },
+  "interactions": [
+    {
+      "stepIndex": 1,
+      "timestampIso": "2026-12-26T04:57:50.446Z",
+      "elapsedMs": 1828,
+      "type": "click",
+      "pageUrl": "https://petstore3.swagger.io/",
+      "pageTitle": "Swagger UI",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-001-before.png",
+      "afterFrame": "frames/step-001-after.png",
+      "element": {
+        "tag": "div",
+        "accessibleName": "/pet Add a new pet to the store.",
+        "textPreview": "/pet Add a new pet to the store.",
+        "attributes": {},
+        "boundingBox": {
+          "x": 106,
+          "y": 351,
+          "width": 1086,
+          "height": 19
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "css",
+            "value": "#operations-pet-addPet > div > button:nth-of-type(1) > div",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//span[2]/div[1]/div[1]/button[1]/div[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 2,
+      "timestampIso": "2026-12-26T04:57:50.910Z",
+      "elapsedMs": 2292,
+      "type": "click",
+      "pageUrl": "https://petstore3.swagger.io/#/pet/addPet",
+      "pageTitle": "Swagger UI",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-002-before.png",
+      "afterFrame": "frames/step-002-after.png",
+      "element": {
+        "tag": "button",
+        "role": "button",
+        "accessibleName": "Try it out",
+        "textPreview": "Try it out",
+        "attributes": {},
+        "boundingBox": {
+          "x": 1130,
+          "y": 469,
+          "width": 109,
+          "height": 30
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "role",
+            "value": "role=button[name=\"Try it out\"]",
+            "score": 0.92,
+            "roleName": "button",
+            "accessibleName": "Try it out"
+          },
+          {
+            "kind": "text",
+            "value": "text=\"Try it out\"",
+            "score": 0.7
+          },
+          {
+            "kind": "css",
+            "value": "div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > button",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//div[1]/div[2]/div[1]/div[2]/button[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 3,
+      "timestampIso": "2026-12-26T04:57:51.692Z",
+      "elapsedMs": 3074,
+      "type": "change",
+      "pageUrl": "https://petstore3.swagger.io/#/pet/addPet",
+      "pageTitle": "Swagger UI",
+      "inputValue": "{\n  \"id\": 912340,\n  \"name\": \"SkillForge-Captured-Unit\",\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"devices\"\n  },\n  \"photoUrls\": [\n    \"https://skillforge.kittenlabs.dev/icon.png\"\n  ],\n  \"tags\": [\n    {\n      \"id\": 1,\n      \"name\": \"nebius\"\n    }\n  ],\n  \"status\": \"available\"\n}",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-003-before.png",
+      "afterFrame": "frames/step-003-after.png",
+      "element": {
+        "tag": "textarea",
+        "role": "textbox",
+        "accessibleName": "{ \"id\": 912340, \"name\": \"SkillForge-Captured-Unit\", \"category\": { \"id\": 1, \"name",
+        "textPreview": "{ \"id\": 912340, \"name\": \"SkillForge-Captured-Unit\", \"category\": { \"id\": 1, \"name",
+        "attributes": {},
+        "boundingBox": {
+          "x": 41,
+          "y": 14,
+          "width": 1198,
+          "height": 280
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "role",
+            "value": "role=textbox[name=\"{ \\\"id\\\": 912340, \\\"name\\\": \\\"SkillForge-Captured-Unit\\\", \\\"category\\\": { \\\"id\\\": 1, \\\"name\"]",
+            "score": 0.92,
+            "roleName": "textbox",
+            "accessibleName": "{ \"id\": 912340, \"name\": \"SkillForge-Captured-Unit\", \"category\": { \"id\": 1, \"name"
+          },
+          {
+            "kind": "css",
+            "value": "#AaYkefA\\= > div > textarea",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//div[1]/div[2]/div[1]/div[1]/textarea[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "stepIndex": 4,
+      "timestampIso": "2026-12-26T04:57:51.693Z",
+      "elapsedMs": 3075,
+      "type": "click",
+      "pageUrl": "https://petstore3.swagger.io/#/pet/addPet",
+      "pageTitle": "Swagger UI",
+      "inputRedacted": false,
+      "beforeFrame": "frames/step-004-before.png",
+      "afterFrame": "frames/step-004-after.png",
+      "element": {
+        "tag": "button",
+        "role": "button",
+        "accessibleName": "Execute",
+        "textPreview": "Execute",
+        "attributes": {},
+        "boundingBox": {
+          "x": 41,
+          "y": 342,
+          "width": 1198,
+          "height": 36
+        },
+        "inShadowDom": false,
+        "selectors": [
+          {
+            "kind": "role",
+            "value": "role=button[name=\"Execute\"]",
+            "score": 0.92,
+            "roleName": "button",
+            "accessibleName": "Execute"
+          },
+          {
+            "kind": "text",
+            "value": "text=\"Execute\"",
+            "score": 0.7
+          },
+          {
+            "kind": "css",
+            "value": "#operations-pet-addPet > div:nth-of-type(2) > div > div:nth-of-type(3) > button",
+            "score": 0.55
+          },
+          {
+            "kind": "xpath",
+            "value": "//div[1]/div[2]/div[1]/div[3]/button[1]",
+            "score": 0.4
+          }
+        ]
+      }
+    }
+  ],
+  "network": [
+    {
+      "requestId": "req-0001",
+      "timestampIso": "2026-12-26T04:57:49.130Z",
+      "elapsedMs": 512,
+      "resourceType": "document",
+      "method": "GET",
+      "url": "https://petstore3.swagger.io/",
+      "status": 200,
+      "durationMs": 421,
+      "requestHeaders": {
+        ":authority": "petstore3.swagger.io",
+        ":method": "GET",
+        ":path": "/",
+        ":scheme": "https",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=0, i",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "document",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-site": "none",
+        "sec-fetch-user": "?1",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)"
+      },
+      "responseHeaders": {
+        "accept-ranges": "bytes",
+        "access-control-allow-headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": "max-age=86400",
+        "content-encoding": "gzip",
+        "content-length": "643",
+        "content-security-policy": "frame-ancestors 'none'",
+        "content-type": "text/html",
+        "date": "Sat, 26 Dec 2026 04:57:48 GMT",
+        "etag": "\"6b2f3c23-283\"",
+        "expires": "Sun, 27 Dec 2026 04:57:48 GMT",
+        "last-modified": "Sat, 26 Dec 2026 04:01:39 GMT",
+        "server": "nginx",
+        "vary": "Accept-Encoding",
+        "x-frame-options": "DENY"
+      },
+      "redactedFieldCount": 0
+    },
+    {
+      "requestId": "req-0005",
+      "timestampIso": "2026-12-26T04:57:49.363Z",
+      "elapsedMs": 745,
+      "resourceType": "script",
+      "method": "GET",
+      "url": "https://www.googletagmanager.com/gtm.js?id=GTM-PFFSBW3",
+      "status": 200,
+      "durationMs": 228,
+      "requestHeaders": {
+        ":authority": "www.googletagmanager.com",
+        ":method": "GET",
+        ":path": "/gtm.js?id=GTM-PFFSBW3",
+        ":scheme": "https",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "https://petstore3.swagger.io/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "script",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-site": "cross-site",
+        "sec-fetch-storage-access": "active",
+        "user-agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)"
+      },
+      "responseHeaders": {
+        "access-control-allow-credentials": "true",
+        "access-control-allow-headers": "Cache-Control",
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+        "cache-control": "private, max-age=900",
+        "content-encoding": "zstd",
+        "content-length": "212459",
+        "content-type": "application/javascript; charset=UTF-8",
+        "cross-origin-resource-policy": "cross-origin",
+        "date": "Sat, 26 Dec 2026 04:57:49 GMT",
+        "expires": "Sat, 26 Dec 2026 04:57:49 GMT",
+        "last-modified": "Sat, 26 Dec 2026 03:00:00 GMT",
+        "server": "Google Tag Manager",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "vary": "Accept-Encoding",
+        "x-xss-protection": "0"
+      },
+      "redactedFieldCount": 0
+    },
+    {
+      "requestId": "req-0004",
+      "timestampIso": "2026-12-26T04:57:49.433Z",
+      "elapsedMs": 815,
+      "resourceType": "script",
+      "method": "GET",
+      "url": "https://petstore3.swagger.io/swagger-initializer.js",
+      "status": 200,
+      "durationMs": 299,
+      "requestHeaders": {
+        ":authority": "petstore3.swagger.io",
+        ":method": "GET",
+        ":path": "/swagger-initializer.js",
+        ":scheme": "https",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=1",
+        "referer": "https://petstore3.swagger.io/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "script",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)"
+      },
+      "responseHeaders": {
+        "accept-ranges": "bytes",
+        "access-control-allow-headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": "no-cache",
+        "content-encoding": "gzip",
+        "content-length": "538",
+        "content-type": "application/javascript",
+        "date": "Sat, 26 Dec 2026 04:57:48 GMT",
+        "etag": "\"6b2f3c23-21a\"",
+        "expires": "Sat, 26 Dec 2026 04:57:47 GMT",
+        "last-modified": "Sat, 26 Dec 2026 04:01:39 GMT",
+        "server": "nginx",
+        "vary": "Accept-Encoding"
+      },
+      "redactedFieldCount": 0
+    },
+    {
+      "requestId": "req-0003",
+      "timestampIso": "2026-12-26T04:57:49.435Z",
+      "elapsedMs": 817,
+      "resourceType": "script",
+      "method": "GET",
+      "url": "https://petstore3.swagger.io/swagger-ui-standalone-preset.js",
+      "status": 200,
+      "durationMs": 301,
+      "requestHeaders": {
+        ":authority": "petstore3.swagger.io",
+        ":method": "GET",
+        ":path": "/swagger-ui-standalone-preset.js",
+        ":scheme": "https",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=1",
+        "referer": "https://petstore3.swagger.io/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "script",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)"
+      },
+      "responseHeaders": {
+        "accept-ranges": "bytes",
+        "access-control-allow-headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": "max-age=86400",
+        "content-encoding": "gzip",
+        "content-length": "76021",
+        "content-security-policy": "frame-ancestors 'none'",
+        "content-type": "application/javascript",
+        "date": "Sat, 26 Dec 2026 04:57:48 GMT",
+        "etag": "\"6b2f3c23-128f5\"",
+        "expires": "Sun, 27 Dec 2026 04:57:48 GMT",
+        "last-modified": "Sat, 26 Dec 2026 04:01:39 GMT",
+        "server": "nginx",
+        "vary": "Accept-Encoding",
+        "x-frame-options": "DENY"
+      },
+      "redactedFieldCount": 0
+    },
+    {
+      "requestId": "req-0002",
+      "timestampIso": "2026-12-26T04:57:49.595Z",
+      "elapsedMs": 977,
+      "resourceType": "script",
+      "method": "GET",
+      "url": "https://petstore3.swagger.io/swagger-ui-bundle.js",
+      "status": 200,
+      "durationMs": 461,
+      "requestHeaders": {
+        ":authority": "petstore3.swagger.io",
+        ":method": "GET",
+        ":path": "/swagger-ui-bundle.js",
+        ":scheme": "https",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=1",
+        "referer": "https://petstore3.swagger.io/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "script",
+        "sec-fetch-mode": "no-cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)"
+      },
+      "responseHeaders": {
+        "accept-ranges": "bytes",
+        "access-control-allow-headers": "DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-origin": "*",
+        "cache-control": "max-age=86400",
+        "content-encoding": "gzip",
+        "content-length": "419949",
+        "content-security-policy": "frame-ancestors 'none'",
+        "content-type": "application/javascript",
+        "date": "Sat, 26 Dec 2026 04:57:48 GMT",
+        "etag": "\"6b2f3c23-6686d\"",
+        "expires": "Sun, 27 Dec 2026 04:57:48 GMT",
+        "last-modified": "Sat, 26 Dec 2026 04:01:39 GMT",
+        "server": "nginx",
+        "vary": "Accept-Encoding",
+        "x-frame-options": "DENY"
+      },
+      "redactedFieldCount": 0
+    },
+    {
+      "requestId": "req-0006",
+      "timestampIso": "2026-12-26T04:57:49.867Z",
+      "elapsedMs": 1249,
+      "resourceType": "fetch",
+      "method": "GET",
+      "url": "https://petstore3.swagger.io/api/v3/openapi.json",
+      "status": 200,
+      "durationMs": 110,
+      "requestHeaders": {
+        ":authority": "petstore3.swagger.io",
+        ":method": "GET",
+        ":path": "/api/v3/openapi.json",
+        ":scheme": "https",
+        "accept": "application/json,*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "priority": "u=1, i",
+        "referer": "https://petstore3.swagger.io/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)"
+      },
+      "responseHeaders": {
+        "access-control-allow-headers": "Content-Type, api_key, Authorization",
+        "access-control-allow-methods": "GET, POST, DELETE, PUT",
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "Content-Disposition",
+        "content-type": "application/json",
+        "date": "Sat, 26 Dec 2026 04:57:49 GMT",
+        "server": "Jetty(9.4.53.v20231009)"
+      },
+      "responseBodyRedacted": {
+        "openapi": "3.0.4",
+        "info": {
+          "title": "Swagger Petstore - OpenAPI 3.0",
+          "description": "This is a sample Pet Store Server based on the OpenAPI 3.0 specification.  You can find out more about\nSwagger at [https://swagger.io](https://swagger.io). In the third iteration of the pet store, we've switched to the design first approach!\nYou can now help us improve the API whether it's by making changes to the definition itself or to the code.\nThat way, with time, we can improve the API in general, and expose some of the new features in OAS3.\n\nSome useful links:\n- [The Pet Store repository](https://github.com/swagger-api/swagger-petstore)\n- [The source API definition for the Pet Store](https://github.com/swagger-api/swagger-petstore/blob/master/src/main/resources/openapi.yaml)",
+          "termsOfService": "https://swagger.io/terms/",
+          "contact": {
+            "email": "apiteam@swagger.io"
+          },
+          "license": {
+            "name": "Apache 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+          },
+          "version": "1.0.27"
+        },
+        "externalDocs": {
+          "description": "Find out more about Swagger",
+          "url": "https://swagger.io"
+        },
+        "servers": [
+          {
+            "url": "/api/v3"
+          }
+        ],
+        "tags": [
+          {
+            "name": "pet",
+            "description": "Everything about your Pets",
+            "externalDocs": {
+              "description": "Find out more",
+              "url": "https://swagger.io"
+            }
+          },
+          {
+            "name": "store",
+            "description": "Access to Petstore orders",
+            "externalDocs": {
+              "description": "Find out more about our store",
+              "url": "https://swagger.io"
+            }
+          },
+          {
+            "name": "user",
+            "description": "Operations about user"
+          }
+        ],
+        "paths": {
+          "/pet": {
+            "put": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Update an existing pet.",
+              "description": "Update an existing pet by Id.",
+              "operationId": "updatePet",
+              "requestBody": {
+                "description": "Update an existent pet in the store",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Pet"
+                    }
+                  },
+                  "application/xml": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Pet"
+                    }
+                  },
+                  "application/x-www-form-urlencoded": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Pet"
+                    }
+                  }
+                },
+                "required": true
+              },
+              "responses": {
+                "200": {
+                  "description": "Successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid ID supplied"
+                },
+                "404": {
+                  "description": "Pet not found"
+                },
+                "422": {
+                  "description": "Validation exception"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            },
+            "post": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Add a new pet to the store.",
+              "description": "Add a new pet to the store.",
+              "operationId": "addPet",
+              "requestBody": {
+                "description": "Create a new pet in the store",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Pet"
+                    }
+                  },
+                  "application/xml": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Pet"
+                    }
+                  },
+                  "application/x-www-form-urlencoded": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Pet"
+                    }
+                  }
+                },
+                "required": true
+              },
+              "responses": {
+                "200": {
+                  "description": "Successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid input"
+                },
+                "422": {
+                  "description": "Validation exception"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            }
+          },
+          "/pet/findByStatus": {
+            "get": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Finds Pets by status.",
+              "description": "Multiple status values can be provided with comma separated strings.",
+              "operationId": "findPetsByStatus",
+              "parameters": [
+                {
+                  "name": "status",
+                  "in": "query",
+                  "description": "Status values that need to be considered for filter",
+                  "required": true,
+                  "explode": true,
+                  "schema": {
+                    "type": "string",
+                    "default": "available",
+                    "enum": [
+                      "available",
+                      "pending",
+                      "sold"
+                    ]
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Pet"
+                        }
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Pet"
+                        }
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid status value"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            }
+          },
+          "/pet/findByTags": {
+            "get": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Finds Pets by tags.",
+              "description": "Multiple tags can be provided with comma separated strings. Use tag1, tag2, tag3 for testing.",
+              "operationId": "findPetsByTags",
+              "parameters": [
+                {
+                  "name": "tags",
+                  "in": "query",
+                  "description": "Tags to filter by",
+                  "required": true,
+                  "explode": true,
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Pet"
+                        }
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Pet"
+                        }
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid tag value"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            }
+          },
+          "/pet/{petId}": {
+            "get": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Find pet by ID.",
+              "description": "Returns a single pet.",
+              "operationId": "getPetById",
+              "parameters": [
+                {
+                  "name": "petId",
+                  "in": "path",
+                  "description": "ID of pet to return",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid ID supplied"
+                },
+                "404": {
+                  "description": "Pet not found"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "api_key": "[REDACTED:4f53cda1]"
+                },
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            },
+            "post": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Updates a pet in the store with form data.",
+              "description": "Updates a pet resource based on the form data.",
+              "operationId": "updatePetWithForm",
+              "parameters": [
+                {
+                  "name": "petId",
+                  "in": "path",
+                  "description": "ID of pet that needs to be updated",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                },
+                {
+                  "name": "name",
+                  "in": "query",
+                  "description": "Name of pet that needs to be updated",
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "status",
+                  "in": "query",
+                  "description": "Status of pet that needs to be updated",
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Pet"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid input"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            },
+            "delete": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Deletes a pet.",
+              "description": "Delete a pet.",
+              "operationId": "deletePet",
+              "parameters": [
+                {
+                  "name": "api_key",
+                  "in": "header",
+                  "description": "",
+                  "required": false,
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "petId",
+                  "in": "path",
+                  "description": "Pet id to delete",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Pet deleted"
+                },
+                "400": {
+                  "description": "Invalid pet value"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            }
+          },
+          "/pet/{petId}/uploadImage": {
+            "post": {
+              "tags": [
+                "pet"
+              ],
+              "summary": "Uploads an image.",
+              "description": "Upload image of the pet.",
+              "operationId": "uploadFile",
+              "parameters": [
+                {
+                  "name": "petId",
+                  "in": "path",
+                  "description": "ID of pet to update",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                },
+                {
+                  "name": "additionalMetadata",
+                  "in": "query",
+                  "description": "Additional Metadata",
+                  "required": false,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "requestBody": {
+                "content": {
+                  "application/octet-stream": {
+                    "schema": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/ApiResponse"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "No file uploaded"
+                },
+                "404": {
+                  "description": "Pet not found"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "petstore_auth": [
+                    "write:pets",
+                    "read:pets"
+                  ]
+                }
+              ]
+            }
+          },
+          "/store/inventory": {
+            "get": {
+              "tags": [
+                "store"
+              ],
+              "summary": "Returns pet inventories by status.",
+              "description": "Returns a map of status codes to quantities.",
+              "operationId": "getInventory",
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "integer",
+                          "format": "int32"
+                        }
+                      }
+                    }
+                  }
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              },
+              "security": [
+                {
+                  "api_key": "[REDACTED:4f53cda1]"
+                }
+              ]
+            }
+          },
+          "/store/order": {
+            "post": {
+              "tags": [
+                "store"
+              ],
+              "summary": "Place an order for a pet.",
+              "description": "Place a new order in the store.",
+              "operationId": "placeOrder",
+              "requestBody": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Order"
+                    }
+                  },
+                  "application/xml": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Order"
+                    }
+                  },
+                  "application/x-www-form-urlencoded": {
+                    "schema": {
+                      "$ref": "#/components/schemas/Order"
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Order"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid input"
+                },
+                "422": {
+                  "description": "Validation exception"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            }
+          },
+          "/store/order/{orderId}": {
+            "get": {
+              "tags": [
+                "store"
+              ],
+              "summary": "Find purchase order by ID.",
+              "description": "For valid response try integer IDs with value <= 5 or > 10. Other values will generate exceptions.",
+              "operationId": "getOrderById",
+              "parameters": [
+                {
+                  "name": "orderId",
+                  "in": "path",
+                  "description": "ID of order that needs to be fetched",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Order"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Order"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid ID supplied"
+                },
+                "404": {
+                  "description": "Order not found"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            },
+            "delete": {
+              "tags": [
+                "store"
+              ],
+              "summary": "Delete purchase order by identifier.",
+              "description": "For valid response try integer IDs with value < 1000. Anything above 1000 or non-integers will generate API errors.",
+              "operationId": "deleteOrder",
+              "parameters": [
+                {
+                  "name": "orderId",
+                  "in": "path",
+                  "description": "ID of the order that needs to be deleted",
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "order deleted"
+                },
+                "400": {
+                  "description": "Invalid ID supplied"
+                },
+                "404": {
+                  "description": "Order not found"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            }
+          },
+          "/user": {
+            "post": {
+              "tags": [
+                "user"
+              ],
+              "summary": "Create user.",
+              "description": "This can only be done by the logged in user.",
+              "operationId": "createUser",
+              "requestBody": {
+                "description": "Created user object",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "application/xml": {
+                    "schema": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "application/x-www-form-urlencoded": {
+                    "schema": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    }
+                  }
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            }
+          },
+          "/user/createWithList": {
+            "post": {
+              "tags": [
+                "user"
+              ],
+              "summary": "Creates list of users with given input array.",
+              "description": "Creates list of users with given input array.",
+              "operationId": "createUsersWithListInput",
+              "requestBody": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    }
+                  }
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            }
+          },
+          "/user/login": {
+            "get": {
+              "tags": [
+                "user"
+              ],
+              "summary": "Logs user into the system.",
+              "description": "Log into the system.",
+              "operationId": "loginUser",
+              "parameters": [
+                {
+                  "name": "username",
+                  "in": "query",
+                  "description": "The user name for login",
+                  "required": false,
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "password",
+                  "in": "query",
+                  "description": "The password for login in clear text",
+                  "required": false,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "headers": {
+                    "X-Rate-Limit": {
+                      "description": "calls per hour allowed by the user",
+                      "schema": {
+                        "type": "integer",
+                        "format": "int32"
+                      }
+                    },
+                    "X-Expires-After": {
+                      "description": "date in UTC when token expires",
+                      "schema": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  "content": {
+                    "application/xml": {
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    "application/json": {
+                      "schema": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid username/password supplied"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            }
+          },
+          "/user/logout": {
+            "get": {
+              "tags": [
+                "user"
+              ],
+              "summary": "Logs out current logged in user session.",
+              "description": "Log user out of the system.",
+              "operationId": "logoutUser",
+              "parameters": [],
+              "responses": {
+                "200": {
+                  "description": "successful operation"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            }
+          },
+          "/user/{username}": {
+            "get": {
+              "tags": [
+                "user"
+              ],
+              "summary": "Get user by user name.",
+              "description": "Get user detail based on username.",
+              "operationId": "getUserByName",
+              "parameters": [
+                {
+                  "name": "username",
+                  "in": "path",
+                  "description": "The name that needs to be fetched. Use user1 for testing",
+                  "required": true,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "successful operation",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "application/xml": {
+                      "schema": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid username supplied"
+                },
+                "404": {
+                  "description": "User not found"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            },
+            "put": {
+              "tags": [
+                "user"
+              ],
+              "summary": "Update user resource.",
+              "description": "This can only be done by the logged in user.",
+              "operationId": "updateUser",
+              "parameters": [
+                {
+                  "name": "username",
+                  "in": "path",
+                  "description": "name that need to be deleted",
+                  "required": true,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "requestBody": {
+                "description": "Update an existent user in the store",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "application/xml": {
+                    "schema": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "application/x-www-form-urlencoded": {
+                    "schema": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "successful operation"
+                },
+                "400": {
+                  "description": "bad request"
+                },
+                "404": {
+                  "description": "user not found"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            },
+            "delete": {
+              "tags": [
+                "user"
+              ],
+              "summary": "Delete user resource.",
+              "description": "This can only be done by the logged in user.",
+              "operationId": "deleteUser",
+              "parameters": [
+                {
+                  "name": "username",
+                  "in": "path",
+                  "description": "The name that needs to be deleted",
+                  "required": true,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "User deleted"
+                },
+                "400": {
+                  "description": "Invalid username supplied"
+                },
+                "404": {
+                  "description": "User not found"
+                },
+                "default": {
+                  "description": "Unexpected error"
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Order": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "example": 10
+                },
+                "petId": {
+                  "type": "integer",
+                  "format": "int64",
+                  "example": 198772
+                },
+                "quantity": {
+                  "type": "integer",
+                  "format": "int32",
+                  "example": 7
+                },
+                "shipDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "Order Status",
+                  "example": "approved",
+                  "enum": [
+                    "placed",
+                    "approved",
+                    "delivered"
+                  ]
+                },
+                "complete": {
+                  "type": "boolean"
+                }
+              },
+              "xml": {
+                "name": "order"
+              }
+            },
+            "Category": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "example": 1
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Dogs"
+                }
+              },
+              "xml": {
+                "name": "category"
+              }
+            },
+            "User": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "example": 10
+                },
+                "username": {
+                  "type": "string",
+                  "example": "theUser"
+                },
+                "firstName": {
+                  "type": "string",
+                  "example": "John"
+                },
+                "lastName": {
+                  "type": "string",
+                  "example": "James"
+                },
+                "email": {
+                  "type": "string",
+                  "example": "john@email.com"
+                },
+                "password": "[REDACTED:966ffad5]",
+                "phone": {
+                  "type": "string",
+                  "example": "12345"
+                },
+                "userStatus": {
+                  "type": "integer",
+                  "description": "User Status",
+                  "format": "int32",
+                  "example": 1
+                }
+              },
+              "xml": {
+                "name": "user"
+              }
+            },
+            "Tag": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "xml": {
+                "name": "tag"
+              }
+            },
+            "Pet": {
+              "required": [
+                "name",
+                "photoUrls"
+              ],
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "example": 10
+                },
+                "name": {
+                  "type": "string",
+                  "example": "doggie"
+                },
+                "category": {
+                  "$ref": "#/components/schemas/Category"
+                },
+                "photoUrls": {
+                  "type": "array",
+                  "xml": {
+                    "wrapped": true
+                  },
+                  "items": {
+                    "type": "string",
+                    "xml": {
+                      "name": "photoUrl"
+                    }
+                  }
+                },
+                "tags": {
+                  "type": "array",
+                  "xml": {
+                    "wrapped": true
+                  },
+                  "items": {
+                    "$ref": "#/components/schemas/Tag"
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "description": "pet status in the store",
+                  "enum": [
+                    "available",
+                    "pending",
+                    "sold"
+                  ]
+                }
+              },
+              "xml": {
+                "name": "pet"
+              }
+            },
+            "ApiResponse": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "xml": {
+                "name": "##default"
+              }
+            }
+          },
+          "requestBodies": {
+            "Pet": {
+              "description": "Pet object that needs to be added to the store",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Pet"
+                  }
+                },
+                "application/xml": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Pet"
+                  }
+                }
+              }
+            },
+            "UserArray": {
+              "description": "List of user object",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "securitySchemes": {
+            "petstore_auth": {
+              "type": "oauth2",
+              "flows": {
+                "implicit": {
+                  "authorizationUrl": "[REDACTED:dc063fa7]",
+                  "scopes": {
+                    "write:pets": "modify pets in your account",
+                    "read:pets": "read your pets"
+                  }
+                }
+              }
+            },
+            "api_key": "[REDACTED:351bd1c3]"
+          }
+        }
+      },
+      "responseBodySchema": {
+        "openapi": "string",
+        "info": {
+          "title": "string",
+          "description": "string",
+          "termsOfService": "string",
+          "contact": {
+            "email": "string"
+          },
+          "license": {
+            "name": "string",
+            "url": "string"
+          },
+          "version": "string"
+        },
+        "externalDocs": {
+          "description": "string",
+          "url": "string"
+        },
+        "servers": [
+          {
+            "url": "string"
+          }
+        ],
+        "tags": [
+          {
+            "name": "string",
+            "description": "string",
+            "externalDocs": {
+              "description": "any",
+              "url": "any"
+            }
+          }
+        ],
+        "paths": {
+          "/pet": {
+            "put": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "requestBody": "any",
+              "responses": "any",
+              "security": "any"
+            },
+            "post": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "requestBody": "any",
+              "responses": "any",
+              "security": "any"
+            }
+          },
+          "/pet/findByStatus": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any",
+              "security": "any"
+            }
+          },
+          "/pet/findByTags": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any",
+              "security": "any"
+            }
+          },
+          "/pet/{petId}": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any",
+              "security": "any"
+            },
+            "post": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any",
+              "security": "any"
+            },
+            "delete": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any",
+              "security": "any"
+            }
+          },
+          "/pet/{petId}/uploadImage": {
+            "post": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "requestBody": "any",
+              "responses": "any",
+              "security": "any"
+            }
+          },
+          "/store/inventory": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "responses": "any",
+              "security": "any"
+            }
+          },
+          "/store/order": {
+            "post": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "requestBody": "any",
+              "responses": "any"
+            }
+          },
+          "/store/order/{orderId}": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any"
+            },
+            "delete": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any"
+            }
+          },
+          "/user": {
+            "post": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "requestBody": "any",
+              "responses": "any"
+            }
+          },
+          "/user/createWithList": {
+            "post": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "requestBody": "any",
+              "responses": "any"
+            }
+          },
+          "/user/login": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any"
+            }
+          },
+          "/user/logout": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any"
+            }
+          },
+          "/user/{username}": {
+            "get": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any"
+            },
+            "put": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "requestBody": "any",
+              "responses": "any"
+            },
+            "delete": {
+              "tags": "any",
+              "summary": "any",
+              "description": "any",
+              "operationId": "any",
+              "parameters": "any",
+              "responses": "any"
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Order": {
+              "type": "any",
+              "properties": "any",
+              "xml": "any"
+            },
+            "Category": {
+              "type": "any",
+              "properties": "any",
+              "xml": "any"
+            },
+            "User": {
+              "type": "any",
+              "properties": "any",
+              "xml": "any"
+            },
+            "Tag": {
+              "type": "any",
+              "properties": "any",
+              "xml": "any"
+            },
+            "Pet": {
+              "required": "any",
+              "type": "any",
+              "properties": "any",
+              "xml": "any"
+            },
+            "ApiResponse": {
+              "type": "any",
+              "properties": "any",
+              "xml": "any"
+            }
+          },
+          "requestBodies": {
+            "Pet": {
+              "description": "any",
+              "content": "any"
+            },
+            "UserArray": {
+              "description": "any",
+              "content": "any"
+            }
+          },
+          "securitySchemes": {
+            "petstore_auth": {
+              "type": "any",
+              "flows": "any"
+            },
+            "api_key": "redacted_string"
+          }
+        }
+      },
+      "redactedFieldCount": 5
+    },
+    {
+      "requestId": "req-0007",
+      "timestampIso": "2026-12-26T04:57:51.809Z",
+      "elapsedMs": 3191,
+      "resourceType": "fetch",
+      "method": "POST",
+      "url": "https://petstore3.swagger.io/api/v3/pet",
+      "status": 200,
+      "durationMs": 96,
+      "requestHeaders": {
+        ":authority": "petstore3.swagger.io",
+        ":method": "POST",
+        ":path": "/api/v3/pet",
+        ":scheme": "https",
+        "accept": "application/json",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "content-length": "275",
+        "content-type": "application/json",
+        "origin": "https://petstore3.swagger.io",
+        "priority": "u=1, i",
+        "referer": "https://petstore3.swagger.io/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)"
+      },
+      "responseHeaders": {
+        "access-control-allow-headers": "Content-Type, api_key, Authorization",
+        "access-control-allow-methods": "GET, POST, DELETE, PUT",
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "Content-Disposition",
+        "content-length": "198",
+        "content-type": "application/json",
+        "date": "Sat, 26 Dec 2026 04:57:51 GMT",
+        "server": "Jetty(9.4.53.v20231009)"
+      },
+      "requestBodyRedacted": {
+        "id": 912340,
+        "name": "SkillForge-Captured-Unit",
+        "category": {
+          "id": 1,
+          "name": "devices"
+        },
+        "photoUrls": [
+          "https://skillforge.kittenlabs.dev/icon.png"
+        ],
+        "tags": [
+          {
+            "id": 1,
+            "name": "nebius"
+          }
+        ],
+        "status": "available"
+      },
+      "requestBodySchema": {
+        "id": "number",
+        "name": "string",
+        "category": {
+          "id": "number",
+          "name": "string"
+        },
+        "photoUrls": [
+          "string"
+        ],
+        "tags": [
+          {
+            "id": "number",
+            "name": "string"
+          }
+        ],
+        "status": "string"
+      },
+      "responseBodyRedacted": {
+        "id": 912340,
+        "category": {
+          "id": 1,
+          "name": "devices"
+        },
+        "name": "SkillForge-Captured-Unit",
+        "photoUrls": [
+          "https://skillforge.kittenlabs.dev/icon.png"
+        ],
+        "tags": [
+          {
+            "id": 1,
+            "name": "nebius"
+          }
+        ],
+        "status": "available"
+      },
+      "responseBodySchema": {
+        "id": "number",
+        "category": {
+          "id": "number",
+          "name": "string"
+        },
+        "name": "string",
+        "photoUrls": [
+          "string"
+        ],
+        "tags": [
+          {
+            "id": "number",
+            "name": "string"
+          }
+        ],
+        "status": "string"
+      },
+      "redactedFieldCount": 0,
+      "relatedStepIndex": 4
+    }
+  ],
+  "apiIr": {
+    "version": "1.0",
+    "skillName": "petstore-create-record",
+    "description": "Add a new pet to the store via the Swagger Petstore API.",
+    "sourcePackId": "swagger-petstore-write",
+    "verificationStatus": "verified",
+    "parameters": [
+      {
+        "name": "id",
+        "type": "number",
+        "required": true,
+        "description": "Unique identifier for the pet",
+        "exampleValue": 912340
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Name of the pet",
+        "exampleValue": "SkillForge-Captured-Unit"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": true,
+        "description": "Pet status in the store",
+        "exampleValue": "available"
+      },
+      {
+        "name": "category",
+        "type": "object",
+        "required": true,
+        "description": "Category object with id and name",
+        "exampleValue": {
+          "id": 1,
+          "name": "devices"
+        }
+      },
+      {
+        "name": "photoUrls",
+        "type": "array",
+        "required": true,
+        "description": "Array of photo URL strings",
+        "exampleValue": [
+          "https://skillforge.kittenlabs.dev/icon.png"
+        ]
+      },
+      {
+        "name": "tags",
+        "type": "array",
+        "required": true,
+        "description": "Array of tag objects with id and name",
+        "exampleValue": [
+          {
+            "id": 1,
+            "name": "nebius"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "step-4",
+        "order": 1,
+        "title": "Execute addPet request",
+        "intent": "Submit the POST /pet request to create the pet record",
+        "bindingStatus": "bound_api",
+        "unboundReasons": [],
+        "sourceStepIndices": [
+          4
+        ],
+        "sourceFrameFiles": [],
+        "selectorFallbacks": [],
+        "apiContract": {
+          "method": "POST",
+          "urlTemplate": "https://petstore3.swagger.io/api/v3/pet",
+          "headersTemplate": {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          "bodySchema": {
+            "id": "{{id}}",
+            "name": "{{name}}",
+            "category": {
+              "id": 1,
+              "name": "devices"
+            },
+            "photoUrls": [
+              "https://skillforge.kittenlabs.dev/icon.png"
+            ],
+            "tags": [
+              {
+                "id": 1,
+                "name": "nebius"
+              }
+            ],
+            "status": "{{status}}"
+          },
+          "expectedStatus": [
+            200
+          ],
+          "responseExtractors": {}
+        },
+        "assertions": [
+          {
+            "id": "petstore-post-status",
+            "kind": "http_status",
+            "description": "Expect HTTP 200 from POST /api/v3/pet",
+            "target": "status",
+            "expected": 200
+          },
+          {
+            "id": "petstore-independent-readback",
+            "kind": "independent_readback",
+            "description": "Read back persisted record via GET /api/v3/pet/{{id}} and verify name matches",
+            "target": "https://petstore3.swagger.io/api/v3/pet/{{id}}",
+            "expected": {
+              "containsParam": "name"
+            }
+          }
+        ],
+        "healingRules": {
+          "selectorFallbacks": [],
+          "apiMigrationHints": [
+            "Swagger Petstore v3 accepts JSON POST /api/v3/pet and supports independent GET /api/v3/pet/{id} read-back"
+          ]
+        }
+      }
+    ],
+    "telemetry": {
+      "compilerModel": "nvidia/Nemotron-3.5-Super-VL",
+      "inputTokens": 9002,
+      "outputTokens": 962,
+      "compileLatencyMs": 3548,
+      "estimatedCostUsd": 0.003566
+    }
+  },
+  "chaosIr": {
+    "version": "1.0",
+    "skillName": "petstore-create-record",
+    "description": "Add a new pet to the store via the Swagger Petstore API.",
+    "sourcePackId": "swagger-petstore-write",
+    "verificationStatus": "verified",
+    "parameters": [
+      {
+        "name": "id",
+        "type": "number",
+        "required": true,
+        "description": "Unique identifier for the pet",
+        "exampleValue": 912340
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Name of the pet",
+        "exampleValue": "SkillForge-Captured-Unit"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": true,
+        "description": "Pet status in the store",
+        "exampleValue": "available"
+      },
+      {
+        "name": "category",
+        "type": "object",
+        "required": true,
+        "description": "Category object with id and name",
+        "exampleValue": {
+          "id": 1,
+          "name": "devices"
+        }
+      },
+      {
+        "name": "photoUrls",
+        "type": "array",
+        "required": true,
+        "description": "Array of photo URL strings",
+        "exampleValue": [
+          "https://skillforge.kittenlabs.dev/icon.png"
+        ]
+      },
+      {
+        "name": "tags",
+        "type": "array",
+        "required": true,
+        "description": "Array of tag objects with id and name",
+        "exampleValue": [
+          {
+            "id": 1,
+            "name": "nebius"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "step-4",
+        "order": 1,
+        "title": "Execute addPet request",
+        "intent": "Submit the POST /pet request to create the pet record",
+        "bindingStatus": "bound_api",
+        "unboundReasons": [],
+        "sourceStepIndices": [
+          4
+        ],
+        "sourceFrameFiles": [],
+        "selectorFallbacks": [],
+        "apiContract": {
+          "method": "POST",
+          "urlTemplate": "https://petstore3.swagger.io/api/v3/pet",
+          "headersTemplate": {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          "bodySchema": {
+            "id": "{{id}}",
+            "name": "{{name}}",
+            "category": {
+              "id": 1,
+              "name": "devices"
+            },
+            "photoUrls": [
+              "https://skillforge.kittenlabs.dev/icon.png"
+            ],
+            "tags": [
+              {
+                "id": 1,
+                "name": "nebius"
+              }
+            ],
+            "status": "{{status}}"
+          },
+          "expectedStatus": [
+            200
+          ],
+          "responseExtractors": {}
+        },
+        "assertions": [
+          {
+            "id": "petstore-post-status",
+            "kind": "http_status",
+            "description": "Expect HTTP 200 from POST /api/v3/pet",
+            "target": "status",
+            "expected": 200
+          },
+          {
+            "id": "petstore-independent-readback",
+            "kind": "independent_readback",
+            "description": "Read back persisted record via GET /api/v3/pet/{{id}} and verify name matches",
+            "target": "https://petstore3.swagger.io/api/v3/pet/{{id}}",
+            "expected": {
+              "containsParam": "name"
+            }
+          }
+        ],
+        "healingRules": {
+          "selectorFallbacks": [],
+          "apiMigrationHints": [
+            "Swagger Petstore v3 accepts JSON POST /api/v3/pet and supports independent GET /api/v3/pet/{id} read-back"
+          ]
+        }
+      }
+    ],
+    "telemetry": {
+      "compilerModel": "nvidia/Nemotron-3.5-Super-VL",
+      "inputTokens": 9002,
+      "outputTokens": 962,
+      "compileLatencyMs": 3548,
+      "estimatedCostUsd": 0.003566
+    }
+  },
+  "gate1Report": {
+    "verified": true,
+    "eligibilityReasons": [],
+    "updatedIr": {
+      "version": "1.0",
+      "skillName": "petstore-create-record",
+      "description": "Add a new pet to the store via the Swagger Petstore API.",
+      "sourcePackId": "swagger-petstore-write",
+      "verificationStatus": "verified",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "number",
+          "required": true,
+          "description": "Unique identifier for the pet",
+          "exampleValue": 912340
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name of the pet",
+          "exampleValue": "SkillForge-Captured-Unit"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "Pet status in the store",
+          "exampleValue": "available"
+        },
+        {
+          "name": "category",
+          "type": "object",
+          "required": true,
+          "description": "Category object with id and name",
+          "exampleValue": {
+            "id": 1,
+            "name": "devices"
+          }
+        },
+        {
+          "name": "photoUrls",
+          "type": "array",
+          "required": true,
+          "description": "Array of photo URL strings",
+          "exampleValue": [
+            "https://skillforge.kittenlabs.dev/icon.png"
+          ]
+        },
+        {
+          "name": "tags",
+          "type": "array",
+          "required": true,
+          "description": "Array of tag objects with id and name",
+          "exampleValue": [
+            {
+              "id": 1,
+              "name": "nebius"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "step-4",
+          "order": 1,
+          "title": "Execute addPet request",
+          "intent": "Submit the POST /pet request to create the pet record",
+          "bindingStatus": "bound_api",
+          "unboundReasons": [],
+          "sourceStepIndices": [
+            4
+          ],
+          "sourceFrameFiles": [],
+          "selectorFallbacks": [],
+          "apiContract": {
+            "method": "POST",
+            "urlTemplate": "https://petstore3.swagger.io/api/v3/pet",
+            "headersTemplate": {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            "bodySchema": {
+              "id": "{{id}}",
+              "name": "{{name}}",
+              "category": {
+                "id": 1,
+                "name": "devices"
+              },
+              "photoUrls": [
+                "https://skillforge.kittenlabs.dev/icon.png"
+              ],
+              "tags": [
+                {
+                  "id": 1,
+                  "name": "nebius"
+                }
+              ],
+              "status": "{{status}}"
+            },
+            "expectedStatus": [
+              200
+            ],
+            "responseExtractors": {}
+          },
+          "assertions": [
+            {
+              "id": "petstore-post-status",
+              "kind": "http_status",
+              "description": "Expect HTTP 200 from POST /api/v3/pet",
+              "target": "status",
+              "expected": 200
+            },
+            {
+              "id": "petstore-independent-readback",
+              "kind": "independent_readback",
+              "description": "Read back persisted record via GET /api/v3/pet/{{id}} and verify name matches",
+              "target": "https://petstore3.swagger.io/api/v3/pet/{{id}}",
+              "expected": {
+                "containsParam": "name"
+              }
+            }
+          ],
+          "healingRules": {
+            "selectorFallbacks": [],
+            "apiMigrationHints": [
+              "Swagger Petstore v3 accepts JSON POST /api/v3/pet and supports independent GET /api/v3/pet/{id} read-back"
+            ]
+          }
+        }
+      ],
+      "telemetry": {
+        "compilerModel": "nvidia/Nemotron-3.5-Super-VL",
+        "inputTokens": 9002,
+        "outputTokens": 962,
+        "compileLatencyMs": 3548,
+        "estimatedCostUsd": 0.003566
+      }
+    },
+    "runs": [
+      {
+        "params": {
+          "id": 959596,
+          "name": "SkillForge-Verify-Alpha",
+          "status": "available"
+        },
+        "passed": true,
+        "runtimeMs": 630,
+        "steps": [
+          {
+            "stepId": "step-4",
+            "bindingStatus": "bound_api",
+            "ok": true,
+            "latencyMs": 630,
+            "httpStatus": 200,
+            "detail": "POST /api/v3/pet -> HTTP 200",
+            "assertions": [
+              {
+                "assertionId": "petstore-post-status",
+                "kind": "http_status",
+                "passed": true,
+                "detail": "HTTP 200"
+              },
+              {
+                "assertionId": "petstore-independent-readback",
+                "kind": "independent_readback",
+                "passed": true,
+                "detail": "Read-back confirmed persisted value \"SkillForge-Verify-Alpha\""
+              }
+            ]
+          }
+        ],
+        "healingEvents": []
+      },
+      {
+        "params": {
+          "id": 959597,
+          "name": "SkillForge-Verify-Beta",
+          "status": "pending"
+        },
+        "passed": true,
+        "runtimeMs": 164,
+        "steps": [
+          {
+            "stepId": "step-4",
+            "bindingStatus": "bound_api",
+            "ok": true,
+            "latencyMs": 164,
+            "httpStatus": 200,
+            "detail": "POST /api/v3/pet -> HTTP 200",
+            "assertions": [
+              {
+                "assertionId": "petstore-post-status",
+                "kind": "http_status",
+                "passed": true,
+                "detail": "HTTP 200"
+              },
+              {
+                "assertionId": "petstore-independent-readback",
+                "kind": "independent_readback",
+                "passed": true,
+                "detail": "Read-back confirmed persisted value \"SkillForge-Verify-Beta\""
+              }
+            ]
+          }
+        ],
+        "healingEvents": []
+      }
+    ],
+    "healingEvents": [],
+    "totalRuntimeMs": 794,
+    "totalRuntimeCostUsd": 0
+  },
+  "gate2Report": {
+    "verified": true,
+    "eligibilityReasons": [],
+    "runs": [],
+    "healingEvents": [
+      {
+        "stepId": "petstore-policy-note",
+        "tier": 0,
+        "failedSelectors": [
+          "(external public site not mutated)"
+        ],
+        "healedSelector": {
+          "kind": "css",
+          "value": "#operations-pet-addPet",
+          "score": 0.9
+        },
+        "latencyMs": 0,
+        "costUsd": 0,
+        "reason": "External Swagger UI DOM is not mutated during Chaos testing. Chaos DOM mutation tests are executed on OrderDesk and KittenTracker."
+      }
+    ],
+    "totalRuntimeMs": 0,
+    "totalRuntimeCostUsd": 0
+  },
+  "mcpServerSource": "// Auto-generated by SkillForge-VL (Observable Multimodal Skill Compiler).\n// Zero-VLM deterministic stdio MCP Server (JSON-RPC 2.0).\n// Runtime authentication is read from SKILLFORGE_AUTH_TOKEN env var.\n\nimport readline from \"node:readline\";\nimport { readFileSync } from \"node:fs\";\nimport path from \"node:path\";\nimport { fileURLToPath } from \"node:url\";\n\nconst __dirname = path.dirname(fileURLToPath(import.meta.url));\nconst ir = JSON.parse(readFileSync(path.join(__dirname, \"skill.ir.json\"), \"utf8\"));\n\nconst UNSAFE_KEYS = new Set([\"__proto__\", \"constructor\", \"prototype\"]);\nconst STRIPPED_HEADERS = new Set([\n  \"authorization\",\n  \"host\",\n  \"content-length\",\n  \"cookie\",\n  \"__proto__\",\n  \"constructor\",\n  \"prototype\"\n]);\n\nfunction collectDefaultOrigins(workflowIr) {\n  const origins = [];\n  const seen = new Set();\n  for (const step of workflowIr.steps || []) {\n    if (step.bindingStatus !== \"bound_api\" || !step.apiContract || !step.apiContract.urlTemplate) continue;\n    try {\n      const origin = new URL(step.apiContract.urlTemplate).origin;\n      if (!seen.has(origin)) {\n        seen.add(origin);\n        origins.push(origin);\n      }\n    } catch {\n      // Ignore templates with non-static origins\n    }\n  }\n  return origins;\n}\n\nconst DEFAULT_ALLOWED_ORIGINS = collectDefaultOrigins(ir);\nconst ALLOWED_ORIGINS = (() => {\n  const raw = (process.env.SKILLFORGE_ALLOWED_ORIGINS || \"\").trim();\n  if (!raw) return DEFAULT_ALLOWED_ORIGINS;\n  const parsed = [];\n  for (const entry of raw.split(\",\")) {\n    const trimmed = entry.trim();\n    if (!trimmed) continue;\n    try {\n      parsed.push(new URL(trimmed).origin);\n    } catch {\n      // Ignore invalid origin entries\n    }\n  }\n  return parsed.length > 0 ? parsed : DEFAULT_ALLOWED_ORIGINS;\n})();\n\nconst PRIMARY_AUTH_ORIGIN = (() => {\n  const raw = (process.env.SKILLFORGE_AUTH_ORIGIN || \"\").trim();\n  if (raw) {\n    try {\n      return new URL(raw).origin;\n    } catch {\n      return \"\";\n    }\n  }\n  return DEFAULT_ALLOWED_ORIGINS[0] || \"\";\n})();\n\nfunction normalizeHostname(hostname) {\n  const lower = hostname.toLowerCase();\n  if (lower.startsWith(\"[\") && lower.endsWith(\"]\")) {\n    return lower.slice(1, -1);\n  }\n  return lower;\n}\n\nfunction isMetadataHost(hostname) {\n  const h = normalizeHostname(hostname);\n  return h === \"169.254.169.254\" || h === \"::ffff:169.254.169.254\";\n}\n\nfunction isPrivateOrLocalHost(hostname) {\n  const raw = normalizeHostname(hostname);\n  const h = raw.startsWith(\"::ffff:\") ? raw.slice(7) : raw;\n  if (h === \"localhost\" || h === \"::1\" || h === \"0.0.0.0\" || h.endsWith(\".localhost\")) {\n    return true;\n  }\n  const parts = h.split(\".\");\n  if (parts.length === 4 && parts.every((p) => /^\\d{1,3}$/.test(p))) {\n    const a = Number(parts[0]);\n    const b = Number(parts[1]);\n    if (a === 10 || a === 127) return true;\n    if (a === 192 && b === 168) return true;\n    if (a === 172 && b >= 16 && b <= 31) return true;\n    if (a === 169 && b === 254) return true;\n  }\n  return false;\n}\n\nfunction assertSafeUrl(rawUrl, allowedOrigins) {\n  let parsed;\n  try {\n    parsed = new URL(rawUrl);\n  } catch {\n    throw new Error(\"Invalid URL: \" + rawUrl);\n  }\n  if (parsed.protocol !== \"http:\" && parsed.protocol !== \"https:\") {\n    throw new Error(\"Blocked non-HTTP(S) URL protocol: \" + parsed.protocol);\n  }\n  if (isMetadataHost(parsed.hostname)) {\n    throw new Error(\"Blocked cloud metadata host: \" + parsed.hostname);\n  }\n  const allowedSet = allowedOrigins instanceof Set ? allowedOrigins : new Set(allowedOrigins);\n  const explicitlyAllowed = allowedSet.has(parsed.origin);\n  const allowPrivate = process.env.SKILLFORGE_ALLOW_PRIVATE_NET === \"1\";\n  if (isPrivateOrLocalHost(parsed.hostname) && !explicitlyAllowed && !allowPrivate) {\n    throw new Error(\"Blocked private or loopback host: \" + parsed.hostname);\n  }\n  if (!explicitlyAllowed) {\n    throw new Error(\"Blocked origin not in allowedOrigins: \" + parsed.origin);\n  }\n  return parsed;\n}\n\nconst TOOL_DEF = {\n  name: \"petstore_create_record\",\n  description: \"Add a new pet to the store via the Swagger Petstore API.\",\n  inputSchema: {\n    type: \"object\",\n    properties: {\n    \"id\": {\n        \"type\": \"number\",\n        \"description\": \"Unique identifier for the pet\"\n    },\n    \"name\": {\n        \"type\": \"string\",\n        \"description\": \"Name of the pet\"\n    },\n    \"status\": {\n        \"type\": \"string\",\n        \"description\": \"Pet status in the store\"\n    },\n    \"category\": {\n        \"type\": \"object\",\n        \"description\": \"Category object with id and name\"\n    },\n    \"photoUrls\": {\n        \"type\": \"array\",\n        \"description\": \"Array of photo URL strings\"\n    },\n    \"tags\": {\n        \"type\": \"array\",\n        \"description\": \"Array of tag objects with id and name\"\n    }\n},\n    required: [\"id\",\"name\",\"status\",\"category\",\"photoUrls\",\"tags\"]\n  }\n};\n\nfunction interpolate(value, params, encodeForUrl) {\n  const safeParams = params && typeof params === \"object\" ? params : {};\n  if (typeof value === \"string\") {\n    return value.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_, k) => {\n      if (UNSAFE_KEYS.has(k) || !Object.hasOwn(safeParams, k) || safeParams[k] === undefined) {\n        throw new Error(\"Missing required template parameter: \" + k);\n      }\n      const raw = String(safeParams[k]);\n      if (encodeForUrl && (raw === \".\" || raw === \"..\" || raw.includes(\"\\0\"))) {\n        throw new Error(\"Unsafe path parameter value for: \" + k);\n      }\n      return encodeForUrl ? encodeURIComponent(raw) : raw;\n    });\n  }\n  if (Array.isArray(value)) return value.map((item) => interpolate(item, safeParams, encodeForUrl));\n  if (value && typeof value === \"object\") {\n    const out = {};\n    for (const [k, v] of Object.entries(value)) {\n      if (UNSAFE_KEYS.has(k)) continue;\n      out[k] = interpolate(v, safeParams, encodeForUrl);\n    }\n    return out;\n  }\n  return value;\n}\n\nasync function runTool(args) {\n  const authToken = process.env.SKILLFORGE_AUTH_TOKEN;\n  const baseUrlOverride = (process.env.SKILLFORGE_BASE_URL || \"\").trim();\n  const userAgent = process.env.SKILLFORGE_USER_AGENT || \"SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)\";\n  const effectiveAllowedOrigins = new Set(ALLOWED_ORIGINS);\n  let overrideOrigin = \"\";\n  if (baseUrlOverride) {\n    overrideOrigin = new URL(baseUrlOverride).origin;\n    effectiveAllowedOrigins.add(overrideOrigin);\n  }\n  const results = [];\n\n  for (const step of ir.steps) {\n    if (step.bindingStatus !== \"bound_api\" || !step.apiContract) {\n      results.push({ stepId: step.id, skipped: true, reason: \"Requires browser runner (\" + step.bindingStatus + \")\" });\n      continue;\n    }\n    const rawUrl = interpolate(step.apiContract.urlTemplate, args, true);\n    const originalOrigin = new URL(rawUrl).origin;\n    let url = rawUrl;\n    let targetAuthOrigin = PRIMARY_AUTH_ORIGIN;\n    if (baseUrlOverride) {\n      const parsed = new URL(rawUrl);\n      url = baseUrlOverride.replace(/\\/+$/, \"\") + parsed.pathname + parsed.search;\n      if (originalOrigin === PRIMARY_AUTH_ORIGIN) {\n        targetAuthOrigin = overrideOrigin;\n      }\n    }\n    const finalParsed = assertSafeUrl(url, effectiveAllowedOrigins);\n    const headers = {\n      \"User-Agent\": userAgent\n    };\n    for (const [hk, hv] of Object.entries(step.apiContract.headersTemplate || {})) {\n      if (STRIPPED_HEADERS.has(hk.toLowerCase())) continue;\n      headers[hk] = hv;\n    }\n    if (authToken && targetAuthOrigin && finalParsed.origin === targetAuthOrigin) {\n      headers.Authorization = authToken.startsWith(\"Bearer \") ? authToken : \"Bearer \" + authToken;\n    }\n    const bodyObj = step.apiContract.bodySchema ? interpolate(step.apiContract.bodySchema, args, false) : undefined;\n    const method = step.apiContract.method;\n    const res = await fetch(url, {\n      method,\n      headers,\n      redirect: \"manual\",\n      signal: AbortSignal.timeout(30000),\n      body: bodyObj !== undefined && method !== \"GET\" && method !== \"HEAD\" ? JSON.stringify(bodyObj) : undefined\n    });\n    const text = await res.text();\n    results.push({ stepId: step.id, status: res.status, body: text.slice(0, 1000) });\n    if (!step.apiContract.expectedStatus.includes(res.status)) {\n      throw new Error(\"Step \" + step.id + \" returned unexpected HTTP \" + res.status);\n    }\n  }\n  return results;\n}\n\nfunction send(msg) {\n  process.stdout.write(JSON.stringify(msg) + \"\\n\");\n}\n\nasync function handleLine(line) {\n  const trimmed = line.trim();\n  if (!trimmed) return;\n  let req;\n  try {\n    req = JSON.parse(trimmed);\n  } catch {\n    send({\n      jsonrpc: \"2.0\",\n      id: null,\n      error: { code: -32700, message: \"Parse error\" }\n    });\n    return;\n  }\n\n  if (!req || typeof req !== \"object\" || Array.isArray(req)) {\n    send({\n      jsonrpc: \"2.0\",\n      id: null,\n      error: { code: -32600, message: \"Invalid Request\" }\n    });\n    return;\n  }\n\n  if (req.method === \"initialize\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: {\n        protocolVersion: \"2024-11-05\",\n        capabilities: { tools: {} },\n        serverInfo: { name: \"skillforge-\" + \"petstore_create_record\", version: \"0.1.0\" }\n      }\n    });\n    return;\n  }\n\n  if (req.method === \"notifications/initialized\") {\n    return;\n  }\n\n  if (req.method === \"tools/list\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: { tools: [TOOL_DEF] }\n    });\n    return;\n  }\n\n  if (req.method === \"tools/call\") {\n    try {\n      const data = await runTool((req.params && req.params.arguments) || {});\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { content: [{ type: \"text\", text: JSON.stringify(data, null, 2) }] }\n      });\n    } catch (err) {\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { isError: true, content: [{ type: \"text\", text: String(err) }] }\n      });\n    }\n    return;\n  }\n\n  if (req.id !== undefined) {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      error: { code: -32601, message: \"Method not found: \" + req.method }\n    });\n  }\n}\n\nconst rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });\nlet requestQueue = Promise.resolve();\nrl.on(\"line\", (line) => {\n  requestQueue = requestQueue.then(() => handleLine(line)).catch((err) => {\n    send({\n      jsonrpc: \"2.0\",\n      id: null,\n      error: { code: -32603, message: String(err) }\n    });\n  });\n});\n",
+  "readmeSource": "# petstore-create-record\n\nAdd a new pet to the store via the Swagger Petstore API.\n\n- **Verification Status:** `verified`\n- **Source Pack:** `swagger-petstore-write`\n- **Bindings:** 1 API-first, 0 UI-bound, 0 unbound\n\n## Parameters\n\n- `id` (`number`, required): Unique identifier for the pet\n- `name` (`string`, required): Name of the pet\n- `status` (`string`, required): Pet status in the store\n- `category` (`object`, required): Category object with id and name\n- `photoUrls` (`array`, required): Array of photo URL strings\n- `tags` (`array`, required): Array of tag objects with id and name\n\n## Running the MCP Server\n\n```bash\nSKILLFORGE_AUTH_TOKEN=\"<your-runtime-token>\" npx tsx mcp-server.ts\n```\n\nCredentials are always supplied at runtime via environment variables and are never baked into compiled artifacts.\n"
+}

@@ -728,3 +728,243 @@ test("POST /api/compile enforces per-IP daily quota cap of min(6, dailyLimit)", 
     globalThis.fetch = originalFetch;
   }
 });
+
+test("GET /demo/orderdesk returns HTML with OrderDesk Ops Console and Chaos Mode button", async () => {
+  const res = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/demo/orderdesk"),
+    makeEnv()
+  );
+  assert.equal(res.status, 200);
+  assert.ok((res.headers.get("Content-Type") ?? "").includes("text/html"));
+  const html = await res.text();
+  assert.ok(html.includes("OrderDesk Ops Console"));
+  assert.ok(html.includes("Break Selectors (Chaos Mode)"));
+  assert.ok(html.includes("Reset Demo Orders"));
+  assert.ok(html.includes('href="/"'));
+  assert.ok(html.includes("/demo/orderdesk/api"));
+});
+
+test("OrderDesk demo API supports refund, orders readback, and reset end-to-end", async () => {
+  const env = makeEnv();
+
+  const loginRes = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/demo/orderdesk/api/ops/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "judge@kittenlabs.dev" }),
+    }),
+    env
+  );
+  assert.equal(loginRes.status, 200);
+  const loginBody = (await loginRes.json()) as {
+    ok: boolean;
+    access_token: string;
+    operator: string;
+  };
+  assert.equal(loginBody.ok, true);
+  assert.equal(loginBody.access_token, "demo-hosted-ops-token");
+  assert.equal(loginBody.operator, "judge@kittenlabs.dev");
+
+  const refundRes = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/demo/orderdesk/api/orders/ORD-8802/refund", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: 42.25, reason: "Damaged box" }),
+    }),
+    env
+  );
+  assert.equal(refundRes.status, 200);
+  const refunded = (await refundRes.json()) as {
+    id: string;
+    status: string;
+    refundAmount: number;
+    refundReason: string;
+  };
+  assert.equal(refunded.id, "ORD-8802");
+  assert.equal(refunded.status, "refunded");
+  assert.equal(refunded.refundAmount, 42.25);
+  assert.equal(refunded.refundReason, "Damaged box");
+
+  const listRes = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/demo/orderdesk/api/orders"),
+    env
+  );
+  assert.equal(listRes.status, 200);
+  const listBody = (await listRes.json()) as {
+    orders: Array<{ id: string; status: string; refundAmount?: number }>;
+  };
+  const ord8802 = listBody.orders.find((o) => o.id === "ORD-8802");
+  assert.equal(ord8802?.status, "refunded");
+  assert.equal(ord8802?.refundAmount, 42.25);
+
+  const missingRes = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/demo/orderdesk/api/orders/ORD-9999/refund", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: 10, reason: "Missing" }),
+    }),
+    env
+  );
+  assert.equal(missingRes.status, 404);
+
+  const resetRes = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/demo/orderdesk/api/reset", {
+      method: "POST",
+    }),
+    env
+  );
+  assert.equal(resetRes.status, 200);
+  const resetBody = (await resetRes.json()) as {
+    ok: boolean;
+    orders: Array<{ id: string; status: string; refundAmount?: number }>;
+  };
+  assert.equal(resetBody.ok, true);
+  assert.equal(resetBody.orders.length, 3);
+  const reset8802 = resetBody.orders.find((o) => o.id === "ORD-8802");
+  assert.equal(reset8802?.status, "disputed");
+  assert.equal(reset8802?.refundAmount, undefined);
+});
+
+test("POST /api/replay-live handles orderdesk-refund and rejects unknown flagshipId", async () => {
+  const env = makeEnv();
+
+  const badType = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/api/replay-live", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ flagshipId: "orderdesk-refund" }),
+    }),
+    env
+  );
+  assert.equal(badType.status, 415);
+
+  const badId = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/api/replay-live", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        flagshipId: "https://evil.example.com/ssrf",
+        params: { url: "http://169.254.169.254/latest/meta-data" },
+      }),
+    }),
+    env
+  );
+  assert.equal(badId.status, 400);
+  const badBody = (await badId.json()) as { error: string };
+  assert.equal(badBody.error, "UNSUPPORTED_FLAGSHIP");
+
+  const okRes = await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/api/replay-live", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        flagshipId: "orderdesk-refund",
+        params: { orderId: "ORD-8802", amount: 64.5, reason: "Judge replay test" },
+      }),
+    }),
+    env
+  );
+  assert.equal(okRes.status, 200);
+  const body = (await okRes.json()) as {
+    ok: boolean;
+    flagshipId: string;
+    toolName: string;
+    runtimeLlmCalls: number;
+    runtimeCostUsd: number;
+    httpStatus: number;
+    readbackVerified: boolean;
+    verifyUrl: string;
+    resultPreview: { persistedOrder: { id: string; status: string; refundAmount: number } };
+  };
+  assert.equal(body.ok, true);
+  assert.equal(body.flagshipId, "orderdesk-refund");
+  assert.equal(body.toolName, "orderdesk_refund_order");
+  assert.equal(body.runtimeLlmCalls, 0);
+  assert.equal(body.runtimeCostUsd, 0);
+  assert.equal(body.httpStatus, 200);
+  assert.equal(body.readbackVerified, true);
+  assert.equal(body.verifyUrl, "/demo/orderdesk/api/orders");
+  assert.equal(body.resultPreview.persistedOrder.id, "ORD-8802");
+  assert.equal(body.resultPreview.persistedOrder.status, "refunded");
+  assert.equal(body.resultPreview.persistedOrder.refundAmount, 64.5);
+
+  await worker.fetch(
+    new Request("https://skillforge.kittenlabs.dev/demo/orderdesk/api/reset", { method: "POST" }),
+    env
+  );
+});
+
+test("POST /api/replay-live for swagger-petstore-write posts and verifies GET read-back", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: Array<{ url: string; method: string; body?: string }> = [];
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const method = (init?.method ?? "GET").toUpperCase();
+    calls.push({ url, method, body: init?.body ? String(init.body) : undefined });
+
+    if (method === "POST" && url === "https://petstore3.swagger.io/api/v3/pet") {
+      return new Response(
+        JSON.stringify({ id: 912345, name: "SkillForge-Test-Pet", status: "available" }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    if (method === "GET" && url === "https://petstore3.swagger.io/api/v3/pet/912345") {
+      return new Response(
+        JSON.stringify({ id: 912345, name: "SkillForge-Test-Pet", status: "available" }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    throw new Error(`Unexpected outbound fetch: ${method} ${url}`);
+  }) as typeof fetch;
+
+  try {
+    const res = await worker.fetch(
+      new Request("https://skillforge.kittenlabs.dev/api/replay-live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          flagshipId: "swagger-petstore-write",
+          params: { id: 912345, name: "SkillForge-Test-Pet", status: "available" },
+        }),
+      }),
+      makeEnv()
+    );
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as {
+      ok: boolean;
+      flagshipId: string;
+      toolName: string;
+      runtimeLlmCalls: number;
+      runtimeCostUsd: number;
+      httpStatus: number;
+      readbackVerified: boolean;
+      verifyUrl: string;
+      resultPreview: {
+        createdRecord: { name: string };
+        readbackRecord: { name: string };
+      };
+    };
+
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]?.method, "POST");
+    assert.equal(calls[0]?.url, "https://petstore3.swagger.io/api/v3/pet");
+    assert.equal(calls[1]?.method, "GET");
+    assert.equal(calls[1]?.url, "https://petstore3.swagger.io/api/v3/pet/912345");
+
+    assert.equal(body.ok, true);
+    assert.equal(body.flagshipId, "swagger-petstore-write");
+    assert.equal(body.toolName, "petstore_create_record");
+    assert.equal(body.runtimeLlmCalls, 0);
+    assert.equal(body.runtimeCostUsd, 0);
+    assert.equal(body.httpStatus, 200);
+    assert.equal(body.readbackVerified, true);
+    assert.equal(body.verifyUrl, "https://petstore3.swagger.io/api/v3/pet/912345");
+    assert.equal(body.resultPreview.createdRecord.name, "SkillForge-Test-Pet");
+    assert.equal(body.resultPreview.readbackRecord.name, "SkillForge-Test-Pet");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

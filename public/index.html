@@ -26,6 +26,7 @@
         <span class="pill" id="model-pill">Nemotron 3.5 Super VL + Lightning</span>
         <span class="pill pill-muted" id="health-pill">Checking API...</span>
         <button class="btn btn-ghost" id="toggle-byok-btn" type="button">BYOK Key</button>
+        <a class="btn btn-ghost" href="/demo/orderdesk" target="_blank" rel="noreferrer">Live Chaos App</a>
       </div>
     </header>
 
@@ -76,6 +77,9 @@
             <button class="btn btn-primary" id="download-flagship-mcp" type="button">
               Download mcp-server.ts
             </button>
+            <button class="btn btn-secondary" id="open-in-sandbox-btn" type="button">
+              Compile Live in Sandbox
+            </button>
           </div>
         </div>
 
@@ -122,6 +126,30 @@
               </div>
             </div>
             <pre class="code-box" id="code-box"></pre>
+          </div>
+        </div>
+
+        <div class="card" id="live-playground-card">
+          <div class="card-head">
+            <h3>Live MCP Tool Playground (Real Zero-VLM Execution)</h3>
+            <span class="badge badge-ok">0 VLM Calls | $0.000000</span>
+          </div>
+          <div class="playground-form">
+            <div class="playground-inputs" id="playground-inputs"></div>
+            <button class="btn btn-primary" id="btn-run-playground" type="button">
+              Run Compiled MCP Tool ($0)
+            </button>
+          </div>
+          <div class="playground-grid">
+            <div>
+              <div class="playground-panel-label">JSON-RPC 2.0 tools/call</div>
+              <pre class="code-box" id="playground-rpc">Select a flagship bundle to preview the JSON-RPC 2.0 tools/call request.</pre>
+            </div>
+            <div>
+              <div class="playground-panel-label">Live Execution &amp; Independent Read-Back</div>
+              <div class="playground-meta" id="playground-result-meta"></div>
+              <pre class="code-box" id="playground-result">Click "Run Compiled MCP Tool ($0)" to execute the compiled tool live with zero VLM calls.</pre>
+            </div>
           </div>
         </div>
 
@@ -173,6 +201,19 @@
                 Upload .skillpack JSON
                 <input id="input-pack-file" type="file" accept="application/json" hidden />
               </label>
+            </div>
+
+            <div class="preset-row">
+              <span class="preset-label">1-Click Judge Presets (No Extension Needed):</span>
+              <button class="btn btn-secondary preset-pack-btn" data-preset="openstreetmap-search" type="button">
+                Load OpenStreetMap .skillpack
+              </button>
+              <button class="btn btn-secondary preset-pack-btn" data-preset="swagger-petstore-write" type="button">
+                Load Swagger Write .skillpack
+              </button>
+              <button class="btn btn-secondary preset-pack-btn" data-preset="orderdesk-refund" type="button">
+                Load OrderDesk .skillpack
+              </button>
             </div>
 
             <p class="hint" id="sandbox-source-status">

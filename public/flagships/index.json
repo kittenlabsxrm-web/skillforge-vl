@@ -15,6 +15,20 @@
       "verified": true
     },
     {
+      "id": "swagger-petstore-write",
+      "title": "Swagger Petstore: Live Record Write",
+      "badge": "Real Public to-B Write",
+      "summary": "Real public Swagger Petstore v3 POST /api/v3/pet capture compiled live by Nebius Lightning + Super VL into a verified MCP Server and replayed with two swapped external writes verified via independent GET /api/v3/pet/{id} read-backs.",
+      "bundleUrl": "/flagships/swagger-petstore-write/bundle.json",
+      "interactions": 4,
+      "networkEvents": 7,
+      "redactedFields": 5,
+      "ambiguityRatio": 0.38,
+      "unlabeledIconSteps": 0,
+      "visualGroundingRecommended": true,
+      "verified": true
+    },
+    {
       "id": "hn-algolia-research-search",
       "title": "HN Algolia: Tech Intelligence Search",
       "badge": "Real Public to-B",

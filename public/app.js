@@ -12,6 +12,7 @@ const state = {
   sandboxInteractions: [],
   sandboxNetwork: [],
   lastCompiledIr: null,
+  playgroundBundleId: null,
 };
 
 function esc(str) {
@@ -348,6 +349,7 @@ function renderFlagship() {
       h.stepId === "osm-policy-note" ||
       h.stepId === "openalex-policy-note" ||
       h.stepId === "hn-algolia-policy-note" ||
+      h.stepId === "petstore-policy-note" ||
       (h.failedSelectors || []).some((f) => String(f).includes("not mutated"))
   );
   const gate2Badge = document.getElementById("gate2-badge");
@@ -464,6 +466,7 @@ function renderFlagship() {
     n.url.includes("/search") ||
     n.url.includes("api.openalex.org") ||
     n.url.includes("algolia") ||
+    n.url.includes("petstore3.swagger.io") ||
     String(n.responseHeaders?.["content-type"] || "").includes("json");
   const relatedNet = b.network.filter(
     (n) => n.relatedStepIndex === active.stepIndex || isPrimaryApi(n)
@@ -581,6 +584,232 @@ function renderFlagship() {
   }
 
   document.getElementById("gate2-body").innerHTML = gate2Html;
+  renderPlaygroundForBundle(b);
+}
+
+function getPlaygroundToolName(bundle) {
+  const irTool =
+    bundle?.apiIr?.skillName ||
+    bundle?.apiIr?.tools?.[0]?.name ||
+    bundle?.id ||
+    "compiled_tool";
+  return String(irTool).replace(/[^a-zA-Z0-9_-]/g, "_");
+}
+
+function collectPlaygroundParams() {
+  const host = document.getElementById("playground-inputs");
+  if (!host) return {};
+  const params = {};
+  host.querySelectorAll("[data-param]").forEach((el) => {
+    const key = el.dataset.param;
+    const type = el.dataset.type || "string";
+    if (type === "number") {
+      const n = Number(el.value);
+      params[key] = Number.isFinite(n) ? n : el.value;
+    } else {
+      params[key] = el.value;
+    }
+  });
+  return params;
+}
+
+function buildJsonRpcCallPayload(bundle, params) {
+  return {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: {
+      name: getPlaygroundToolName(bundle),
+      arguments: params,
+    },
+  };
+}
+
+function updatePlaygroundRpcPreview() {
+  const rpcEl = document.getElementById("playground-rpc");
+  if (!rpcEl || !state.bundle) return;
+  const params = collectPlaygroundParams();
+  rpcEl.textContent = JSON.stringify(buildJsonRpcCallPayload(state.bundle, params), null, 2);
+}
+
+function renderPlaygroundForBundle(bundle) {
+  const inputsHost = document.getElementById("playground-inputs");
+  const runBtn = document.getElementById("btn-run-playground");
+  const rpcEl = document.getElementById("playground-rpc");
+  const metaEl = document.getElementById("playground-result-meta");
+  const resultEl = document.getElementById("playground-result");
+  if (!inputsHost || !runBtn || !rpcEl || !metaEl || !resultEl || !bundle) return;
+
+  if (state.playgroundBundleId === bundle.id) return;
+  state.playgroundBundleId = bundle.id;
+
+  metaEl.innerHTML = "";
+  const id = bundle.id;
+
+  if (id === "kittentracker-issue") {
+    inputsHost.innerHTML =
+      `<div class="playground-notice">Read-only baseline: KittenTracker is the local CI baseline. Select OpenStreetMap, HN Algolia, Swagger Petstore Write, or OrderDesk above to execute a live zero-VLM MCP tool call.</div>`;
+    runBtn.disabled = true;
+    runBtn.classList.add("hidden");
+    rpcEl.textContent = JSON.stringify(
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: getPlaygroundToolName(bundle),
+          arguments: { note: "Local CI baseline (no live remote target)" },
+        },
+      },
+      null,
+      2
+    );
+    resultEl.textContent = "KittenTracker is verified in local CI and not executed live from this playground.";
+    return;
+  }
+
+  runBtn.classList.remove("hidden");
+  runBtn.disabled = false;
+  resultEl.textContent = 'Click "Run Compiled MCP Tool ($0)" to execute the compiled tool live with zero VLM calls.';
+
+  if (id === "openstreetmap-search") {
+    inputsHost.innerHTML = `
+      <label>
+        <span>query</span>
+        <input type="text" data-param="query" value="Tokyo ramen" />
+      </label>`;
+  } else if (id === "hn-algolia-research-search") {
+    inputsHost.innerHTML = `
+      <label>
+        <span>query</span>
+        <input type="text" data-param="query" value="NVIDIA Blackwell" />
+      </label>`;
+  } else if (id === "swagger-petstore-write") {
+    const randId = 900000 + Math.floor(Math.random() * 90000);
+    inputsHost.innerHTML = `
+      <label>
+        <span>name</span>
+        <input type="text" data-param="name" value="Judge-Live-Test" />
+      </label>
+      <label>
+        <span>status</span>
+        <select data-param="status">
+          <option value="available" selected>available</option>
+          <option value="pending">pending</option>
+          <option value="sold">sold</option>
+        </select>
+      </label>
+      <label>
+        <span>id (random 6-digit)</span>
+        <input type="number" data-param="id" data-type="number" value="${randId}" min="900000" max="989999" />
+      </label>`;
+  } else if (id === "orderdesk-refund") {
+    inputsHost.innerHTML = `
+      <label>
+        <span>orderId</span>
+        <input type="text" data-param="orderId" value="ORD-8802" />
+      </label>
+      <label>
+        <span>amount</span>
+        <input type="number" data-param="amount" data-type="number" step="0.01" value="64.50" />
+      </label>
+      <label>
+        <span>reason</span>
+        <input type="text" data-param="reason" value="Judge live replay" />
+      </label>`;
+  } else {
+    inputsHost.innerHTML = `
+      <label>
+        <span>query</span>
+        <input type="text" data-param="query" value="SkillForge" />
+      </label>`;
+  }
+
+  inputsHost.querySelectorAll("[data-param]").forEach((el) => {
+    el.addEventListener("input", updatePlaygroundRpcPreview);
+    el.addEventListener("change", updatePlaygroundRpcPreview);
+  });
+  updatePlaygroundRpcPreview();
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.tab === tabName);
+  });
+  document.querySelectorAll(".panel-view").forEach((v) => {
+    v.classList.toggle("active", v.id === `view-${tabName}`);
+  });
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(reader.error || new Error("FileReader failed"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function loadFlagshipIntoSandbox(flagshipId) {
+  if (!flagshipId) return;
+  const status = document.getElementById("sandbox-source-status");
+  const warn = document.getElementById("sandbox-warning");
+  if (warn) warn.classList.add("hidden");
+  if (status) status.textContent = `Loading ${flagshipId} .skillpack into sandbox...`;
+
+  try {
+    let b = state.bundle?.id === flagshipId ? state.bundle : null;
+    if (!b) {
+      const res = await fetch(`/flagships/${flagshipId}/bundle.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${flagshipId} bundle`);
+      b = await res.json();
+    }
+
+    const interactions = b.interactions || [];
+    const seenPaths = new Set();
+    const framePaths = [];
+    for (const inter of interactions) {
+      for (const rel of [inter?.afterFrame, inter?.beforeFrame]) {
+        if (!rel || seenPaths.has(rel)) continue;
+        seenPaths.add(rel);
+        framePaths.push(rel);
+        if (framePaths.length >= 4) break;
+      }
+      if (framePaths.length >= 4) break;
+    }
+
+    const frames = [];
+    for (const rel of framePaths) {
+      try {
+        const fRes = await fetch(`/flagships/${flagshipId}/${rel}`);
+        if (!fRes.ok) continue;
+        const blob = await fRes.blob();
+        const dataUrl = await blobToDataUrl(blob);
+        if (dataUrl.startsWith("data:image/")) frames.push(dataUrl);
+      } catch {
+        // Skip frame gracefully if unavailable
+      }
+    }
+
+    state.sandboxMode = "skillpack";
+    state.sandboxInteractions = interactions;
+    state.sandboxNetwork = b.network || [];
+    state.sandboxFrames = frames;
+    document.getElementById("sandbox-skill-name").value = `${flagshipId}-live`;
+    renderThumbs();
+    if (status) {
+      status.textContent =
+        `Loaded ${flagshipId} .skillpack: ${state.sandboxInteractions.length} interactions, ${state.sandboxNetwork.length} network traces, ${state.sandboxFrames.length} keyframes ready for live compile.`;
+    }
+    switchTab("sandbox");
+  } catch (err) {
+    if (status) status.textContent = `Failed to load preset ${flagshipId}: ${err.message}`;
+    if (warn) {
+      warn.textContent = `Failed to load .skillpack preset (${flagshipId}): ${err.message}`;
+      warn.classList.remove("hidden");
+    }
+    switchTab("sandbox");
+  }
 }
 
 function downloadText(filename, content) {
@@ -655,12 +884,95 @@ function wireEvents() {
 
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-      document.querySelectorAll(".panel-view").forEach((v) => v.classList.remove("active"));
-      tab.classList.add("active");
-      document.getElementById(`view-${tab.dataset.tab}`).classList.add("active");
+      switchTab(tab.dataset.tab);
     });
   });
+
+  const openSandboxBtn = document.getElementById("open-in-sandbox-btn");
+  if (openSandboxBtn) {
+    openSandboxBtn.addEventListener("click", () => {
+      if (state.activeFlagshipId) loadFlagshipIntoSandbox(state.activeFlagshipId);
+    });
+  }
+
+  document.querySelectorAll(".preset-pack-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = btn.dataset.preset;
+      if (preset) loadFlagshipIntoSandbox(preset);
+    });
+  });
+
+  const runPlaygroundBtn = document.getElementById("btn-run-playground");
+  if (runPlaygroundBtn) {
+    runPlaygroundBtn.addEventListener("click", async () => {
+      if (!state.activeFlagshipId || state.activeFlagshipId === "kittentracker-issue") return;
+      const rpcEl = document.getElementById("playground-rpc");
+      const metaEl = document.getElementById("playground-result-meta");
+      const resultEl = document.getElementById("playground-result");
+      const params = collectPlaygroundParams();
+      if (rpcEl) {
+        rpcEl.textContent = JSON.stringify(buildJsonRpcCallPayload(state.bundle, params), null, 2);
+      }
+
+      runPlaygroundBtn.disabled = true;
+      metaEl.innerHTML = `<span class="telemetry-pill">Executing live...</span>`;
+      resultEl.textContent = "Executing compiled MCP tool live (0 VLM calls)...";
+
+      try {
+        const res = await fetch("/api/replay-live", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            flagshipId: state.activeFlagshipId,
+            params,
+          }),
+        });
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = { error: "Non-JSON response", raw: rawText };
+        }
+
+        if (!res.ok) {
+          metaEl.innerHTML = `<span class="badge badge-warn">HTTP ${res.status}</span><span class="telemetry-pill">0 VLM calls | $0.000000</span>`;
+          resultEl.textContent = JSON.stringify(data, null, 2);
+          return;
+        }
+
+        const latency = data.latencyMs ?? data.runtimeMs ?? 0;
+        const costNum = Number(data.costUsd ?? data.estimatedCostUsd ?? 0);
+        const costLabel = Number.isFinite(costNum) ? `$${costNum.toFixed(6)}` : "$0.000000";
+        const vlmCalls = Number(data.vlmCalls ?? 0);
+        const verified = Boolean(data.readbackVerified);
+        const verifyUrl = typeof data.verifyUrl === "string" && data.verifyUrl.length > 0 ? data.verifyUrl : null;
+        const safeVerifyUrl =
+          verifyUrl && (verifyUrl.startsWith("https://") || verifyUrl.startsWith("http://") || verifyUrl.startsWith("/"))
+            ? verifyUrl
+            : null;
+
+        metaEl.innerHTML = [
+          `<span class="badge ${verified ? "badge-ok" : "badge-warn"}">${verified ? "Read-Back Verified" : "Read-Back Unverified"}</span>`,
+          `<span class="telemetry-pill">${esc(latency)} ms</span>`,
+          `<span class="telemetry-pill">${esc(vlmCalls)} VLM calls | ${esc(costLabel)}</span>`,
+          safeVerifyUrl
+            ? `<a class="verify-link" href="${esc(safeVerifyUrl)}" target="_blank" rel="noreferrer">Open Read-Back URL -&gt;</a>`
+            : "",
+        ].join("");
+
+        const previewObj = data.preview ?? data.result ?? data;
+        resultEl.textContent = JSON.stringify(previewObj, null, 2);
+      } catch (err) {
+        metaEl.innerHTML = `<span class="badge badge-warn">Network Error</span>`;
+        resultEl.textContent = `Request failed: ${err.message}`;
+      } finally {
+        if (state.activeFlagshipId !== "kittentracker-issue") {
+          runPlaygroundBtn.disabled = false;
+        }
+      }
+    });
+  }
 
   document.getElementById("btn-frame-after").addEventListener("click", () => {
     state.frameMode = "after";
@@ -867,12 +1179,7 @@ async function init() {
 
   const params = new URLSearchParams(window.location.search);
   if (params.get("tab") === "sandbox") {
-    document.querySelectorAll(".tab").forEach((t) => {
-      t.classList.toggle("active", t.dataset.tab === "sandbox");
-    });
-    document.querySelectorAll(".panel-view").forEach((v) => {
-      v.classList.toggle("active", v.id === "view-sandbox");
-    });
+    switchTab("sandbox");
   }
 
   checkHealth();

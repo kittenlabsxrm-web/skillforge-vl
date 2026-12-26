@@ -253,3 +253,150 @@ test("enforceEvidenceBindings accepts {{param}} path templates matching captured
   assert.equal(enforced.steps[0]?.bindingStatus, "bound_api");
   assert.equal(enforced.verificationStatus, "ready_for_verification");
 });
+
+test("enforceEvidenceBindings reconciles missing HAR requestBodyRedacted keys while excluding redacted fields from parameters", () => {
+  const pack = makeSamplePack();
+  pack.network.push({
+    requestId: "req-refund-body",
+    timestampIso: "2026-12-22T00:00:03.000Z",
+    elapsedMs: 900,
+    resourceType: "fetch",
+    method: "POST",
+    url: "http://127.0.0.1:9999/api/orders/ORD-8802/refund",
+    status: 200,
+    durationMs: 10,
+    requestHeaders: { "content-type": "application/json" },
+    responseHeaders: { "content-type": "application/json" },
+    requestBodyRedacted: {
+      amount: 42.5,
+      reason: "damaged item",
+      cardToken: "[REDACTED:SECRET]",
+    },
+    requestBodySchema: {
+      amount: "number",
+      reason: "string",
+      cardToken: "string",
+    },
+    redactedFieldCount: 1,
+    relatedStepIndex: 3,
+  });
+
+  // Simulate VLM omitting parameters and bodySchema completely (plus a case-insensitive duplicate).
+  const vlmIr = WorkflowIRSchema.parse({
+    version: "1.0",
+    skillName: "refund-reconcile",
+    description: "VLM dropped amount and reason from parameters and bodySchema",
+    sourcePackId: "sample-pack",
+    verificationStatus: "ready_for_verification",
+    parameters: [
+      {
+        name: "AMOUNT",
+        type: "number",
+        required: true,
+        description: "Existing uppercase amount param",
+        exampleValue: 10,
+      },
+    ],
+    steps: [
+      {
+        id: "s1",
+        order: 1,
+        title: "Refund order",
+        intent: "POST refund endpoint",
+        bindingStatus: "bound_api",
+        sourceStepIndices: [3],
+        apiContract: {
+          method: "POST",
+          urlTemplate: "http://127.0.0.1:9999/api/orders/{{orderId}}/refund",
+          bodySchema: {},
+        },
+        assertions: [
+          {
+            id: "rb",
+            kind: "independent_readback",
+            description: "GET issues",
+            target: "http://127.0.0.1:9999/api/issues",
+          },
+        ],
+      },
+    ],
+  });
+
+  const enforced = enforceEvidenceBindings(vlmIr, pack);
+  assert.equal(enforced.steps[0]?.bindingStatus, "bound_api");
+  assert.equal(enforced.verificationStatus, "ready_for_verification");
+
+  // Case-insensitive duplicate AMOUNT must not be duplicated by "amount".
+  const amountParams = enforced.parameters.filter((p) => p.name.toLowerCase() === "amount");
+  assert.equal(amountParams.length, 1);
+
+  // Missing non-redacted key "reason" must be added with inferred type, description, and exampleValue.
+  const reasonParam = enforced.parameters.find((p) => p.name === "reason");
+  assert.ok(reasonParam);
+  assert.equal(reasonParam.type, "string");
+  assert.equal(reasonParam.required, true);
+  assert.equal(reasonParam.description, 'Captured request body field "reason"');
+  assert.equal(reasonParam.exampleValue, "damaged item");
+
+  // Redacted field must stay out of parameters.
+  assert.equal(
+    enforced.parameters.some((p) => p.name === "cardToken"),
+    false
+  );
+
+  // Empty bodySchema must be populated with {{k}} for non-redacted keys and verbatim placeholder for redacted.
+  assert.deepEqual(enforced.steps[0]?.apiContract?.bodySchema, {
+    amount: "{{amount}}",
+    reason: "{{reason}}",
+    cardToken: "[REDACTED:SECRET]",
+  });
+
+  // Also verify reconciliation when parameters starts completely empty (adds both amount and reason).
+  const emptyParamsIr = WorkflowIRSchema.parse({
+    version: "1.0",
+    skillName: "refund-empty-params",
+    description: "VLM dropped all parameters and omitted bodySchema",
+    sourcePackId: "sample-pack",
+    verificationStatus: "ready_for_verification",
+    parameters: [],
+    steps: [
+      {
+        id: "s1",
+        order: 1,
+        title: "Refund order",
+        intent: "POST refund endpoint",
+        bindingStatus: "bound_api",
+        sourceStepIndices: [3],
+        apiContract: {
+          method: "POST",
+          urlTemplate: "http://127.0.0.1:9999/api/orders/{{orderId}}/refund",
+        },
+        assertions: [
+          {
+            id: "rb",
+            kind: "independent_readback",
+            description: "GET issues",
+            target: "http://127.0.0.1:9999/api/issues",
+          },
+        ],
+      },
+    ],
+  });
+
+  const enforcedEmpty = enforceEvidenceBindings(emptyParamsIr, pack);
+  const recAmount = enforcedEmpty.parameters.find((p) => p.name === "amount");
+  const recReason = enforcedEmpty.parameters.find((p) => p.name === "reason");
+  assert.ok(recAmount);
+  assert.equal(recAmount.type, "number");
+  assert.equal(recAmount.required, true);
+  assert.equal(recAmount.description, 'Captured request body field "amount"');
+  assert.equal(recAmount.exampleValue, 42.5);
+  assert.ok(recReason);
+  assert.equal(recReason.type, "string");
+  assert.equal(enforcedEmpty.parameters.some((p) => p.name === "cardToken"), false);
+  assert.deepEqual(enforcedEmpty.steps[0]?.apiContract?.bodySchema, {
+    amount: "{{amount}}",
+    reason: "{{reason}}",
+    cardToken: "[REDACTED:SECRET]",
+  });
+});

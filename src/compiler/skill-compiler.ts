@@ -65,6 +65,20 @@ export function enforceEvidenceBindings(
     ...bundle.capturedApiSignatures,
     ...(options.allowedOpenApiSignatures ?? []),
   ]);
+  const reconciledParameters: WorkflowParameter[] = [...ir.parameters];
+  const seenParamNamesLower = new Set(reconciledParameters.map((p) => p.name.toLowerCase()));
+
+  const isPlainObject = (val: unknown): val is Record<string, unknown> =>
+    val !== null && typeof val === "object" && !Array.isArray(val);
+  const isRedactedString = (val: unknown): val is string =>
+    typeof val === "string" && val.startsWith("[REDACTED:");
+  const extractPathname = (urlStr: string): string => {
+    try {
+      return new URL(urlStr).pathname;
+    } catch {
+      return urlStr.split("?")[0] ?? "";
+    }
+  };
 
   const sanitizedSteps: CompiledStep[] = ir.steps.map((step) => {
     const reasons = [...step.unboundReasons];
@@ -128,22 +142,13 @@ export function enforceEvidenceBindings(
         };
       }
       const sig = apiSignature(step.apiContract.method, step.apiContract.urlTemplate);
-      const pathname = (() => {
-        try {
-          return new URL(step.apiContract.urlTemplate).pathname;
-        } catch {
-          return step.apiContract.urlTemplate.split("?")[0] ?? "";
-        }
-      })();
+      const methodUpper = step.apiContract.method.toUpperCase();
+      const pathname = extractPathname(step.apiContract.urlTemplate);
       const matched =
         allowedApis.has(sig) ||
         [...allowedApis].some((a) => {
           const [m, p] = a.split(" ");
-          return (
-            m === step.apiContract?.method.toUpperCase() &&
-            Boolean(p) &&
-            pathsMatchWithTemplates(pathname, p!)
-          );
+          return m === methodUpper && Boolean(p) && pathsMatchWithTemplates(pathname, p!);
         });
 
       if (!matched) {
@@ -154,6 +159,57 @@ export function enforceEvidenceBindings(
           unboundReasons: reasons,
         };
       }
+
+      if (methodUpper === "POST" || methodUpper === "PUT" || methodUpper === "PATCH") {
+        const matchedEvent =
+          bundle.allApiEvents.find(
+            (ev) =>
+              ev.method.toUpperCase() === methodUpper &&
+              apiSignature(ev.method, ev.url) === sig &&
+              isPlainObject(ev.requestBodyRedacted)
+          ) ??
+          bundle.allApiEvents.find(
+            (ev) =>
+              ev.method.toUpperCase() === methodUpper &&
+              pathsMatchWithTemplates(pathname, extractPathname(ev.url)) &&
+              isPlainObject(ev.requestBodyRedacted)
+          );
+
+        if (matchedEvent && isPlainObject(matchedEvent.requestBodyRedacted)) {
+          const bodyObj = matchedEvent.requestBodyRedacted;
+          for (const [k, v] of Object.entries(bodyObj)) {
+            if (isRedactedString(v)) continue;
+            const keyLower = k.toLowerCase();
+            if (!seenParamNamesLower.has(keyLower)) {
+              seenParamNamesLower.add(keyLower);
+              reconciledParameters.push({
+                name: k,
+                type: inferParamType(v),
+                required: true,
+                description: `Captured request body field "${k}"`,
+                exampleValue: v,
+                sourceStepIndex: matchedEvent.relatedStepIndex,
+              });
+            }
+          }
+
+          if (
+            !step.apiContract.bodySchema ||
+            Object.keys(step.apiContract.bodySchema).length === 0
+          ) {
+            const reconciledBodySchema = Object.fromEntries(
+              Object.entries(bodyObj).map(([k, v]) => [k, isRedactedString(v) ? v : `{{${k}}}`])
+            );
+            return {
+              ...step,
+              apiContract: {
+                ...step.apiContract,
+                bodySchema: reconciledBodySchema,
+              },
+            };
+          }
+        }
+      }
     }
 
     return step;
@@ -161,6 +217,7 @@ export function enforceEvidenceBindings(
 
   const candidateIr: WorkflowIR = {
     ...ir,
+    parameters: reconciledParameters,
     steps: sanitizedSteps,
   };
   const eligibility = evaluateVerificationEligibility(candidateIr);
@@ -475,7 +532,7 @@ export async function compileSkillPackWithNebius(
     "2. For bound_ui steps, copy ONLY selectors that appear verbatim in the captured evidence.",
     "3. Never fabricate endpoints, credentials, or selectors. Mark missing bindings as \"unbound\".",
     "4. Include at least one assertion with kind=\"independent_readback\" referencing a GET endpoint.",
-    "5. Use {{paramName}} placeholders for reusable user inputs in apiContract.bodySchema.",
+    "5. Use the EXACT verbatim field names from captured requestBodyRedacted or query parameters as {{paramName}} placeholders in apiContract.bodySchema / urlTemplate and top-level parameters[] (for example: amount, reason, title, priority, query).",
     "6. Match this EXACT JSON schema (all required field names must match verbatim):",
     JSON.stringify({
       version: "1.0",

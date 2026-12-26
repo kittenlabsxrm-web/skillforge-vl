@@ -25,6 +25,10 @@ import {
   WorkflowIRSchema,
   type WorkflowIR,
 } from "../src/schema/workflow-ir.js";
+import {
+  executeHostedOrderDeskRefund,
+  handleOrderDeskDemo,
+} from "./orderdesk-demo.js";
 
 export interface AssetsBinding {
   fetch(request: Request): Promise<Response>;
@@ -72,8 +76,375 @@ const quotaState: QuotaState = {
 
 const COMPILE_MAX_BYTES = 6_000_000;
 const DOWNLOAD_MCP_MAX_BYTES = 512_000;
+const REPLAY_LIVE_MAX_BYTES = 32_768;
 const MAX_FRAME_DATA_URL_LENGTH = 1_500_000;
 const ALLOWED_FRAME_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i;
+const ALLOWED_PET_STATUSES = new Set(["available", "pending", "sold"]);
+
+interface ReplayLiveRequestBody {
+  flagshipId?: unknown;
+  params?: unknown;
+}
+
+function readTrimmedString(value: unknown, fallback: string, maxLen: number): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  return trimmed.slice(0, maxLen);
+}
+
+async function safeParseJsonResponse(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+async function handleReplayLive(request: Request): Promise<Response> {
+  if (!isJsonContentType(request)) {
+    return jsonResponse(
+      { error: "UNSUPPORTED_MEDIA_TYPE", message: "Content-Type must include application/json." },
+      415
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await readJsonWithByteLimit(request, REPLAY_LIVE_MAX_BYTES);
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return jsonResponse(
+        { error: "PAYLOAD_TOO_LARGE", message: "Maximum payload size is 32 KB." },
+        413
+      );
+    }
+    return jsonResponse(
+      { error: "INVALID_JSON", message: "Request body must be valid JSON." },
+      400
+    );
+  }
+
+  if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+    return jsonResponse(
+      { error: "INVALID_JSON", message: "Request body must be a JSON object." },
+      400
+    );
+  }
+
+  const body = rawBody as ReplayLiveRequestBody;
+  const flagshipId = typeof body.flagshipId === "string" ? body.flagshipId.trim() : "";
+  const params =
+    body.params && typeof body.params === "object" && !Array.isArray(body.params)
+      ? (body.params as Record<string, unknown>)
+      : {};
+
+  const startedAt = Date.now();
+
+  try {
+    if (flagshipId === "openstreetmap-search") {
+      const query = readTrimmedString(params["query"] ?? params["q"], "Tokyo ramen", 120);
+      const verifyUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=jsonv2&limit=5`;
+      const jsonRpcRequest = {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: "openstreetmap_search_places",
+          arguments: { query },
+        },
+      };
+
+      const res = await fetch(verifyUrl, {
+        method: "GET",
+        headers: {
+          "User-Agent": "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)",
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(10000),
+      });
+      const runtimeMs = Date.now() - startedAt;
+      const payload = await safeParseJsonResponse(res);
+      const rawItems = Array.isArray(payload) ? payload.slice(0, 5) : [];
+      const places = rawItems.map((item) => {
+        const rec =
+          item && typeof item === "object" && !Array.isArray(item)
+            ? (item as Record<string, unknown>)
+            : {};
+        return {
+          displayName: typeof rec["display_name"] === "string" ? rec["display_name"] : "",
+          lat: typeof rec["lat"] === "string" ? rec["lat"] : "",
+          lon: typeof rec["lon"] === "string" ? rec["lon"] : "",
+          type: typeof rec["type"] === "string" ? rec["type"] : "",
+        };
+      });
+      const readbackVerified = res.ok && Array.isArray(payload);
+
+      logEvent("replay_live", { flagshipId, httpStatus: res.status, runtimeMs, readbackVerified });
+
+      return jsonResponse({
+        ok: res.ok,
+        flagshipId,
+        toolName: "openstreetmap_search_places",
+        jsonRpcRequest,
+        runtimeMs,
+        runtimeLlmCalls: 0,
+        runtimeCostUsd: 0,
+        httpStatus: res.status,
+        readbackVerified,
+        verifyUrl,
+        summary: res.ok
+          ? `Returned ${places.length} OpenStreetMap place(s) for "${query}" with 0 LLM calls.`
+          : `OpenStreetMap Nominatim returned HTTP ${res.status}.`,
+        resultPreview: { places },
+      });
+    }
+
+    if (flagshipId === "hn-algolia-research-search") {
+      const query = readTrimmedString(params["query"] ?? params["q"], "NVIDIA Blackwell", 120);
+      const verifyUrl = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(query)}&tags=story&hitsPerPage=5`;
+      const jsonRpcRequest = {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: "hn_algolia_search_stories",
+          arguments: { query },
+        },
+      };
+
+      const res = await fetch(verifyUrl, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(10000),
+      });
+      const runtimeMs = Date.now() - startedAt;
+      const payload = await safeParseJsonResponse(res);
+      const hits =
+        payload &&
+        typeof payload === "object" &&
+        !Array.isArray(payload) &&
+        Array.isArray((payload as Record<string, unknown>)["hits"])
+          ? ((payload as Record<string, unknown>)["hits"] as unknown[]).slice(0, 5)
+          : [];
+      const stories = hits.map((hit) => {
+        const rec =
+          hit && typeof hit === "object" && !Array.isArray(hit)
+            ? (hit as Record<string, unknown>)
+            : {};
+        return {
+          title: typeof rec["title"] === "string" ? rec["title"] : "",
+          points: typeof rec["points"] === "number" ? rec["points"] : 0,
+          url: typeof rec["url"] === "string" ? rec["url"] : "",
+        };
+      });
+      const readbackVerified =
+        res.ok &&
+        Boolean(
+          payload &&
+            typeof payload === "object" &&
+            !Array.isArray(payload) &&
+            Array.isArray((payload as Record<string, unknown>)["hits"])
+        );
+
+      logEvent("replay_live", { flagshipId, httpStatus: res.status, runtimeMs, readbackVerified });
+
+      return jsonResponse({
+        ok: res.ok,
+        flagshipId,
+        toolName: "hn_algolia_search_stories",
+        jsonRpcRequest,
+        runtimeMs,
+        runtimeLlmCalls: 0,
+        runtimeCostUsd: 0,
+        httpStatus: res.status,
+        readbackVerified,
+        verifyUrl,
+        summary: res.ok
+          ? `Returned ${stories.length} Hacker News story result(s) for "${query}" with 0 LLM calls.`
+          : `HN Algolia returned HTTP ${res.status}.`,
+        resultPreview: { stories },
+      });
+    }
+
+    if (flagshipId === "swagger-petstore-write") {
+      let id: number;
+      if (params["id"] === undefined || params["id"] === null || params["id"] === "") {
+        id = 900000 + Math.floor(Math.random() * 90000);
+      } else {
+        const parsedId = Number(params["id"]);
+        if (!Number.isInteger(parsedId) || parsedId <= 0 || parsedId > 999_999_999) {
+          return jsonResponse(
+            { error: "INVALID_PARAMS", message: "params.id must be a positive integer." },
+            400
+          );
+        }
+        id = parsedId;
+      }
+
+      const name = readTrimmedString(params["name"], "SkillForge-Live-Asset", 80);
+      const rawStatus = params["status"];
+      let status = "available";
+      if (rawStatus !== undefined && rawStatus !== null && rawStatus !== "") {
+        if (typeof rawStatus !== "string" || !ALLOWED_PET_STATUSES.has(rawStatus)) {
+          return jsonResponse(
+            {
+              error: "INVALID_PARAMS",
+              message: 'params.status must be "available", "pending", or "sold".',
+            },
+            400
+          );
+        }
+        status = rawStatus;
+      }
+
+      const createUrl = "https://petstore3.swagger.io/api/v3/pet";
+      const verifyUrl = `https://petstore3.swagger.io/api/v3/pet/${id}`;
+      const jsonRpcRequest = {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: "petstore_create_record",
+          arguments: { id, name, status },
+        },
+      };
+
+      const postRes = await fetch(createUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ id, name, photoUrls: [], status }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const createdRecord = await safeParseJsonResponse(postRes);
+
+      const getRes = await fetch(verifyUrl, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(10000),
+      });
+      const readbackRecord = await safeParseJsonResponse(getRes);
+      const runtimeMs = Date.now() - startedAt;
+
+      const readbackName =
+        readbackRecord && typeof readbackRecord === "object" && !Array.isArray(readbackRecord)
+          ? (readbackRecord as Record<string, unknown>)["name"]
+          : undefined;
+      const readbackVerified = postRes.ok && getRes.ok && readbackName === name;
+
+      logEvent("replay_live", {
+        flagshipId,
+        httpStatus: postRes.status,
+        readbackStatus: getRes.status,
+        runtimeMs,
+        readbackVerified,
+      });
+
+      return jsonResponse({
+        ok: postRes.ok && readbackVerified,
+        flagshipId,
+        toolName: "petstore_create_record",
+        jsonRpcRequest,
+        runtimeMs,
+        runtimeLlmCalls: 0,
+        runtimeCostUsd: 0,
+        httpStatus: postRes.status,
+        readbackVerified,
+        verifyUrl,
+        summary: readbackVerified
+          ? `Created Petstore record #${id} ("${name}") and independently verified via GET read-back.`
+          : `Petstore POST HTTP ${postRes.status}, GET read-back HTTP ${getRes.status} (verified=${String(readbackVerified)}).`,
+        resultPreview: {
+          createdRecord,
+          readbackRecord,
+        },
+      });
+    }
+
+    if (flagshipId === "orderdesk-refund") {
+      const orderId = readTrimmedString(params["orderId"], "ORD-8802", 32);
+      let amount = 64.5;
+      if (params["amount"] !== undefined && params["amount"] !== null && params["amount"] !== "") {
+        const parsedAmount = Number(params["amount"]);
+        if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+          return jsonResponse(
+            { error: "INVALID_PARAMS", message: "params.amount must be a finite positive number." },
+            400
+          );
+        }
+        amount = parsedAmount;
+      }
+      const reason = readTrimmedString(params["reason"], "Judge live replay", 120);
+      const jsonRpcRequest = {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: "orderdesk_refund_order",
+          arguments: { orderId, amount, reason },
+        },
+      };
+
+      const result = executeHostedOrderDeskRefund({ orderId, amount, reason });
+      const runtimeMs = Date.now() - startedAt;
+
+      if (!result.ok || !result.persistedOrder) {
+        return jsonResponse(
+          {
+            error: "ORDER_NOT_FOUND",
+            message: "Order not found in hosted OrderDesk sandbox.",
+          },
+          result.status
+        );
+      }
+
+      logEvent("replay_live", {
+        flagshipId,
+        orderId,
+        httpStatus: 200,
+        runtimeMs,
+        readbackVerified: result.readbackVerified,
+      });
+
+      return jsonResponse({
+        ok: true,
+        flagshipId,
+        toolName: "orderdesk_refund_order",
+        jsonRpcRequest,
+        runtimeMs,
+        runtimeLlmCalls: 0,
+        runtimeCostUsd: 0,
+        httpStatus: 200,
+        readbackVerified: result.readbackVerified,
+        verifyUrl: "/demo/orderdesk/api/orders",
+        summary: `Refunded ${result.persistedOrder.id} ($${Number(result.persistedOrder.refundAmount ?? 0).toFixed(2)}) in hosted OrderDesk sandbox and verified read-back.`,
+        resultPreview: {
+          persistedOrder: result.persistedOrder,
+        },
+      });
+    }
+
+    return jsonResponse(
+      {
+        error: "UNSUPPORTED_FLAGSHIP",
+        message: "Unsupported flagshipId. Allowed values: openstreetmap-search, hn-algolia-research-search, swagger-petstore-write, orderdesk-refund.",
+      },
+      400
+    );
+  } catch (err) {
+    logEvent("replay_live_error", { flagshipId, error: String(err).slice(0, 200) });
+    return jsonResponse(
+      {
+        error: "REPLAY_FAILED",
+        message: "Upstream live replay failed or timed out.",
+      },
+      502
+    );
+  }
+}
 
 class PayloadTooLargeError extends Error {
   readonly maxBytes: number;
@@ -468,6 +839,16 @@ function enforceMp4DraftHonesty(ir: WorkflowIR): WorkflowIR {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/demo/orderdesk" || url.pathname.startsWith("/demo/orderdesk/")) {
+      const demoResponse = await handleOrderDeskDemo(request, url);
+      if (demoResponse) return demoResponse;
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/replay-live") {
+      return handleReplayLive(request);
+    }
+
     const directBaseUrl = assertDirectNebiusBaseUrl(
       env.NEBIUS_BASE_URL ?? DEFAULT_NEBIUS_BASE_URL
     );
