@@ -2,6 +2,11 @@
 
 **Observable Multimodal Skill Compiler** built for the Nebius AI Builder Hackathon.
 
+- **Live Workbench & 60s Playground:** https://skillforge.kittenlabs.dev
+- **Hosted Interactive Chaos Lab:** https://skillforge.kittenlabs.dev/demo/orderdesk
+- **Demo Video (`2:36`, 1080p):** https://youtu.be/MZr8ZFe7r7o
+- **Privacy Policy:** https://skillforge.kittenlabs.dev/privacy.html
+
 SkillForge-VL compiles a single human workflow demonstration (`.skillpack`: synchronized visual keyframes, DOM/accessibility selector chains, and locally redacted network traces) into a typed, verifiable, **zero-VLM-at-runtime MCP Server / TypeScript Skill**. Compilation and visual self-healing call **Nebius Token Factory** directly (`nvidia/Nemotron-3.5-Super-VL` and `nvidia/Nemotron-3_5-Lightning`).
 
 ## Architecture
