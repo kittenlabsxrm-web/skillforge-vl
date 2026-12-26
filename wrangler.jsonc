@@ -4,6 +4,12 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-21",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    {
+      "pattern": "skillforge.kittenlabs.dev",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"

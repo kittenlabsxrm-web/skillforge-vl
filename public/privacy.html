@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy | SkillForge-VL</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%2306101b'%3ESF%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .policy-shell { max-width: 820px; margin: 32px auto 64px; padding: 0 20px; }
+      .policy-card { padding: 28px 32px; line-height: 1.65; }
+      .policy-card h2 { margin: 22px 0 8px; font-size: 16px; color: #38bdf8; }
+      .policy-card p, .policy-card li { color: #cbd5e1; font-size: 14px; }
+      .policy-card ul { padding-left: 20px; margin: 6px 0 12px; }
+      .policy-meta { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark">SF</div>
+        <div>
+          <h1>SkillForge-VL</h1>
+          <p class="subtitle">Privacy Policy (Workbench &amp; Chrome Extension)</p>
+        </div>
+      </div>
+      <div class="status-cluster">
+        <a class="btn btn-ghost" href="/">Back to Workbench</a>
+      </div>
+    </header>
+
+    <main class="policy-shell">
+      <article class="card policy-card">
+        <p class="policy-meta">Effective Date: December 25, 2026 | Publisher: KittenLabs | Contact: hello@kittenlabs.dev</p>
+        <p>
+          SkillForge-VL is an observable multimodal workflow compiler built by KittenLabs. This policy explains what
+          data the SkillForge-VL Chrome Extension and web workbench (<code>https://skillforge.kittenlabs.dev</code>)
+          access, how local redaction works, and how user-initiated compilation requests are processed.
+        </p>
+
+        <h2>1. Chrome Extension Permissions (Minimal Scope)</h2>
+        <ul>
+          <li><code>activeTab</code>: Access only the single tab where you explicitly click <strong>Start Recording</strong>. No <code>&lt;all_urls&gt;</code> background access is requested.</li>
+          <li><code>scripting</code>: Inject the local DOM selector listener and Fetch/XHR metadata hook into the active tab only while recording.</li>
+          <li><code>storage</code>: Hold the temporary in-progress recording inside <code>chrome.storage.session</code> (cleared automatically when you export, cancel, or close the browser).</li>
+          <li><code>downloads</code>: Save the exported <code>.skillpack.json</code> file directly to your computer.</li>
+        </ul>
+
+        <h2>2. Local-First Redaction &amp; Honest Screenshot Disclosure</h2>
+        <p>
+          During recording, <strong>nothing leaves your browser</strong>. Before the extension exports a
+          <code>.skillpack.json</code> file, sensitive text inputs, cookies, authorization headers, API key prefixes,
+          JWTs, CSRF tokens, vendor query keys, URL userinfo/hash fragments, and matching JSON fields are replaced
+          locally with deterministic placeholders (<code>[REDACTED:&lt;8-hex&gt;]</code>).
+        </p>
+        <p>
+          <strong>Important disclosure:</strong> Keyframe screenshots capture the visible portion of the active tab
+          as JPEG images and are <em>not</em> OCR-masked. Do not record tabs displaying sensitive secrets on screen.
+        </p>
+
+        <h2>3. Server-Side Compilation &amp; Nebius Token Factory</h2>
+        <p>
+          When you explicitly upload a <code>.skillpack.json</code> or video file and click <strong>Compile</strong> on
+          <code>https://skillforge.kittenlabs.dev</code>:
+        </p>
+        <ul>
+          <li>Inputs are re-redacted server-side inside the Cloudflare Worker before forwarding.</li>
+          <li>Inference requests are sent directly to Nebius Token Factory (<code>https://api.tokenfactory.nebius.com/v1</code>) using NVIDIA Nemotron 3.5 Super VL and Lightning models.</li>
+          <li>Optional BYOK API keys are held in browser memory only for the active session and are never stored by SkillForge-VL.</li>
+          <li>We do not sell user data, serve ads, run cross-site tracking, or persist uploaded recordings or compiled artifacts in a database.</li>
+        </ul>
+
+        <h2>4. Live Replay Playground &amp; External APIs</h2>
+        <p>
+          The workbench includes a read/write playground backed by strict allowlisted endpoints:
+          OpenStreetMap Nominatim (<code>nominatim.openstreetmap.org</code>), Hacker News Algolia
+          (<code>hn.algolia.com</code>), Swagger Petstore v3 public sandbox (<code>petstore3.swagger.io</code>), and
+          our hosted synthetic OrderDesk demo (<code>/demo/orderdesk</code>).
+        </p>
+
+        <h2>5. Contact &amp; Deletion</h2>
+        <p>
+          Because recordings are exported locally and not stored on our servers, deleting your downloaded
+          <code>.skillpack.json</code> removes all captured data. For questions or security reports, email
+          <a href="mailto:hello@kittenlabs.dev" style="color:#38bdf8;">hello@kittenlabs.dev</a>.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>
