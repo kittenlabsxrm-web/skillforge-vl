@@ -53,19 +53,24 @@ export interface VerificationReport {
   totalRuntimeCostUsd: number;
 }
 
-function interpolateTemplate(value: unknown, params: Record<string, unknown>): unknown {
+function interpolateTemplate(
+  value: unknown,
+  params: Record<string, unknown>,
+  encodeForUrl = false
+): unknown {
   if (typeof value === "string") {
-    return value.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_, key: string) =>
-      params[key] !== undefined ? String(params[key]) : ""
-    );
+    return value.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_, key: string) => {
+      const raw = params[key] !== undefined ? String(params[key]) : "";
+      return encodeForUrl ? encodeURIComponent(raw) : raw;
+    });
   }
   if (Array.isArray(value)) {
-    return value.map((item) => interpolateTemplate(item, params));
+    return value.map((item) => interpolateTemplate(item, params, encodeForUrl));
   }
   if (value !== null && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      out[k] = interpolateTemplate(v, params);
+      out[k] = interpolateTemplate(v, params, encodeForUrl);
     }
     return out;
   }
@@ -101,12 +106,16 @@ async function evaluateAssertion(
 
   if (assertion.kind === "independent_readback") {
     const readUrl = resolveUrl(
-      String(interpolateTemplate(assertion.target, params)),
+      String(interpolateTemplate(assertion.target, params, true)),
       ctx.baseUrlOverride
     );
     const res = await fetch(readUrl, {
       method: "GET",
-      headers: { Accept: "application/json", ...(ctx.authHeaders ?? {}) },
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "SkillForge-VL/0.1 (https://kittenlabs.dev; hello@kittenlabs.dev)",
+        ...(ctx.authHeaders ?? {}),
+      },
     });
     const text = await res.text();
     if (!res.ok) {
@@ -118,10 +127,12 @@ async function evaluateAssertion(
       };
     }
 
-    const expectedObj = assertion.expected as { containsParam?: string } | undefined;
+    const expectedObj = assertion.expected as
+      | { containsParam?: string; containsText?: string; minItems?: number }
+      | undefined;
     if (expectedObj?.containsParam) {
       const needle = String(params[expectedObj.containsParam] ?? "");
-      const passed = needle.length > 0 && text.includes(needle);
+      const passed = needle.length > 0 && text.toLowerCase().includes(needle.toLowerCase());
       return {
         assertionId: assertion.id,
         kind: assertion.kind,
@@ -130,6 +141,39 @@ async function evaluateAssertion(
           ? `Read-back confirmed persisted value "${needle}"`
           : `Read-back missing expected value "${needle}"`,
       };
+    }
+    if (expectedObj?.containsText) {
+      const passed = text.toLowerCase().includes(expectedObj.containsText.toLowerCase());
+      return {
+        assertionId: assertion.id,
+        kind: assertion.kind,
+        passed,
+        detail: passed
+          ? `Read-back confirmed "${expectedObj.containsText}"`
+          : `Read-back missing "${expectedObj.containsText}"`,
+      };
+    }
+    if (typeof expectedObj?.minItems === "number") {
+      try {
+        const parsed = JSON.parse(text);
+        const len = Array.isArray(parsed) ? parsed.length : 0;
+        const passed = len >= expectedObj.minItems;
+        return {
+          assertionId: assertion.id,
+          kind: assertion.kind,
+          passed,
+          detail: passed
+            ? `Read-back returned ${len} live JSON results`
+            : `Expected >= ${expectedObj.minItems} results, got ${len}`,
+        };
+      } catch {
+        return {
+          assertionId: assertion.id,
+          kind: assertion.kind,
+          passed: false,
+          detail: "Read-back response was not valid JSON",
+        };
+      }
     }
 
     return {
@@ -169,17 +213,18 @@ export async function executeWorkflowRun(
 
     if (step.bindingStatus === "bound_api" && step.apiContract) {
       const url = resolveUrl(
-        String(interpolateTemplate(step.apiContract.urlTemplate, params)),
+        String(interpolateTemplate(step.apiContract.urlTemplate, params, true)),
         ctx.baseUrlOverride
       );
       const bodyObj =
         step.apiContract.bodySchema !== undefined
-          ? interpolateTemplate(step.apiContract.bodySchema, params)
+          ? interpolateTemplate(step.apiContract.bodySchema, params, false)
           : undefined;
 
       const res = await fetch(url, {
         method: step.apiContract.method,
         headers: {
+          "User-Agent": "SkillForge-VL/0.1 (https://kittenlabs.dev; hello@kittenlabs.dev)",
           ...step.apiContract.headersTemplate,
           ...(ctx.authHeaders ?? {}),
         },

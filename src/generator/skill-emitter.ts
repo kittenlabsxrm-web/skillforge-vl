@@ -44,17 +44,18 @@ const TOOL_DEF = {
   }
 };
 
-function interpolate(value, params) {
+function interpolate(value, params, encodeForUrl) {
   if (typeof value === "string") {
-    return value.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_, k) =>
-      params[k] !== undefined ? String(params[k]) : ""
-    );
+    return value.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_, k) => {
+      const raw = params[k] !== undefined ? String(params[k]) : "";
+      return encodeForUrl ? encodeURIComponent(raw) : raw;
+    });
   }
-  if (Array.isArray(value)) return value.map((item) => interpolate(item, params));
+  if (Array.isArray(value)) return value.map((item) => interpolate(item, params, encodeForUrl));
   if (value && typeof value === "object") {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      out[k] = interpolate(v, params);
+      out[k] = interpolate(v, params, encodeForUrl);
     }
     return out;
   }
@@ -71,16 +72,19 @@ async function runTool(args) {
       results.push({ stepId: step.id, skipped: true, reason: "Requires browser runner (" + step.bindingStatus + ")" });
       continue;
     }
-    let url = interpolate(step.apiContract.urlTemplate, args);
+    let url = interpolate(step.apiContract.urlTemplate, args, true);
     if (baseUrlOverride) {
       const parsed = new URL(url);
       url = baseUrlOverride.replace(/\\/+$/, "") + parsed.pathname + parsed.search;
     }
-    const headers = { ...(step.apiContract.headersTemplate || {}) };
+    const headers = {
+      "User-Agent": "SkillForge-VL/0.1 (https://kittenlabs.dev; hello@kittenlabs.dev)",
+      ...(step.apiContract.headersTemplate || {})
+    };
     if (authToken) {
       headers.Authorization = authToken.startsWith("Bearer ") ? authToken : "Bearer " + authToken;
     }
-    const bodyObj = step.apiContract.bodySchema ? interpolate(step.apiContract.bodySchema, args) : undefined;
+    const bodyObj = step.apiContract.bodySchema ? interpolate(step.apiContract.bodySchema, args, false) : undefined;
     const res = await fetch(url, {
       method: step.apiContract.method,
       headers,

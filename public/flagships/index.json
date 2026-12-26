@@ -1,6 +1,20 @@
 {
   "flagships": [
     {
+      "id": "openstreetmap-search",
+      "title": "OpenStreetMap: Live Hotel & Place Search",
+      "badge": "Real Public to-C",
+      "summary": "Real public OpenStreetMap capture compiled into a downloadable MCP Server and verified live against nominatim.openstreetmap.org with swapped queries (Kyoto hotel, Austin coffee).",
+      "bundleUrl": "/flagships/openstreetmap-search/bundle.json",
+      "interactions": 3,
+      "networkEvents": 7,
+      "redactedFields": 0,
+      "ambiguityRatio": 0.25,
+      "unlabeledIconSteps": 0,
+      "visualGroundingRecommended": false,
+      "verified": true
+    },
+    {
       "id": "orderdesk-refund",
       "title": "OrderDesk: Visually Ambiguous Refund",
       "badge": "High Visual Ambiguity",

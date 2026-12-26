@@ -1,0 +1,31 @@
+{
+  "generatedAtIso": "2026-12-26T04:17:05.778Z",
+  "status": "passed_live",
+  "model": "nvidia/Nemotron-3.5-Super-VL",
+  "mutation": "Mutated data-testid -> \"moved-action-v9\", id -> \"btn-relocated-v9\", text -> \"Process Refund Now\", and wrapped button in a new <div>.",
+  "healingEvent": {
+    "stepId": "orderdesk-confirm-refund",
+    "tier": 2,
+    "failedSelectors": [
+      "data-testid:[data-testid=\"refund-confirm\"]",
+      "role:role=button[name=\"Confirm\"]",
+      "id:#confirm-refund-btn",
+      "text:text=\"Confirm\""
+    ],
+    "healedSelector": {
+      "kind": "css",
+      "value": "button:has-text(\"Process Refund Now\")",
+      "score": 0.7
+    },
+    "latencyMs": 4810,
+    "costUsd": 0.000613,
+    "reason": "Tier 0 & Tier 1 failed; Nebius Super VL visually re-grounded the target element."
+  },
+  "readbackVerified": true,
+  "persistedOrder": {
+    "id": "ORD-8802",
+    "status": "refunded",
+    "refundAmount": 51.25,
+    "refundReason": "Tier-2 visual self-heal verified"
+  }
+}

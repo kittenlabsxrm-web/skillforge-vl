@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SkillForge-VL Recorder</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <div class="mark">SF</div>
+      <div>
+        <h1>SkillForge-VL</h1>
+        <p>Observable Skill Recorder</p>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span>Steps</span><strong id="stat-steps">0</strong></div>
+      <div class="stat"><span>APIs</span><strong id="stat-net">0</strong></div>
+      <div class="stat"><span>Frames</span><strong id="stat-frames">0</strong></div>
+      <div class="stat"><span>Redacted</span><strong id="stat-redacted">0</strong></div>
+    </div>
+
+    <div class="actions">
+      <button id="btn-start" class="btn primary" type="button">Start Recording</button>
+      <button id="btn-stop" class="btn secondary" type="button" disabled>Stop &amp; Export .skillpack</button>
+    </div>
+
+    <p class="status" id="status">Ready. Secrets are redacted locally before export.</p>
+    <a class="foot-link" href="https://github.com/kittenlabsxrm-web" target="_blank" rel="noreferrer">
+      Open SkillForge-VL Workbench
+    </a>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

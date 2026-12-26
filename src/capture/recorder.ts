@@ -32,10 +32,14 @@ export interface RecorderOptions {
   headless?: boolean;
   viewport?: { width: number; height: number };
   preferredChannels?: Array<"chrome" | "msedge">;
+  userAgent?: string;
 }
 
 export class SkillPackRecorder {
-  private readonly opts: Required<Omit<RecorderOptions, "packId">> & { packId: string };
+  private readonly opts: Required<Omit<RecorderOptions, "packId" | "userAgent">> & {
+    packId: string;
+    userAgent?: string;
+  };
   private browser: Browser | null = null;
   private context: BrowserContext | null = null;
   private page: Page | null = null;
@@ -58,6 +62,7 @@ export class SkillPackRecorder {
       headless: options.headless ?? false,
       viewport: options.viewport ?? { width: 1280, height: 720 },
       preferredChannels: options.preferredChannels ?? ["chrome", "msedge"],
+      userAgent: options.userAgent,
     };
   }
 
@@ -88,7 +93,10 @@ export class SkillPackRecorder {
     }
 
     this.startedAtMs = Date.now();
-    this.context = await this.browser.newContext({ viewport: this.opts.viewport });
+    this.context = await this.browser.newContext({
+      viewport: this.opts.viewport,
+      userAgent: this.opts.userAgent,
+    });
     await this.context.addInitScript(BROWSER_CAPTURE_SCRIPT);
 
     this.page = await this.context.newPage();

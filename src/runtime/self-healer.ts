@@ -24,6 +24,7 @@ export interface ResolveLocatorOptions {
   lightningModel?: string;
   superVlModel?: string;
   referenceFramePath?: string;
+  skipTier1?: boolean;
 }
 
 export interface ResolveLocatorResult {
@@ -138,7 +139,7 @@ export async function resolveLocatorWithHealing(
   }
 
   // Tier 1: Nebius Lightning DOM candidate rescue
-  if (options.nebiusClient) {
+  if (options.nebiusClient && !options.skipTier1) {
     const liveCandidates = await page.evaluate(() => {
       const els = Array.from(
         document.querySelectorAll("button, a, input, select, textarea, [role]")
@@ -170,6 +171,7 @@ export async function resolveLocatorWithHealing(
         ],
         max_tokens: 120,
         temperature: 0,
+        chat_template_kwargs: { enable_thinking: false },
         response_format: { type: "json_object" },
       });
       const parsed = JSON.parse(t1.content) as { kind: SelectorCandidate["kind"]; value: string };
@@ -218,8 +220,9 @@ export async function resolveLocatorWithHealing(
           ],
         },
       ],
-      max_tokens: 150,
+      max_tokens: 180,
       temperature: 0,
+      chat_template_kwargs: { enable_thinking: false },
       response_format: { type: "json_object" },
     });
     const parsed = JSON.parse(t2.content) as { kind: SelectorCandidate["kind"]; value: string };
