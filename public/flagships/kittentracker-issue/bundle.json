@@ -1,8 +1,8 @@
 {
   "id": "kittentracker-issue",
   "title": "KittenTracker: Login + Create Issue",
-  "badge": "Clean DOM Control",
-  "summary": "Semantic data-testid control case compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
+  "badge": "to-B Control (Local Lab)",
+  "summary": "Deterministic local test harness (semantic data-testid baseline) compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
   "secretLeakCheck": "0 plaintext secrets found",
   "ambiguity": {
     "totalInteractions": 6,
@@ -16,8 +16,8 @@
   "manifest": {
     "version": "1.0",
     "packId": "kittentracker-issue",
-    "createdAtIso": "2026-12-25T22:27:02.150Z",
-    "startUrl": "http://127.0.0.1:63231",
+    "createdAtIso": "2026-12-26T04:32:16.824Z",
+    "startUrl": "http://127.0.0.1:57101",
     "viewport": {
       "width": 1280,
       "height": 720
@@ -36,10 +36,10 @@
   "interactions": [
     {
       "stepIndex": 1,
-      "timestampIso": "2026-12-25T22:27:00.509Z",
-      "elapsedMs": 359,
+      "timestampIso": "2026-12-26T04:32:15.196Z",
+      "elapsedMs": 362,
       "type": "change",
-      "pageUrl": "http://127.0.0.1:63231/",
+      "pageUrl": "http://127.0.0.1:57101/",
       "pageTitle": "KittenTracker Demo App",
       "inputValue": "builder@kittenlabs.dev",
       "inputRedacted": false,
@@ -106,10 +106,10 @@
     },
     {
       "stepIndex": 2,
-      "timestampIso": "2026-12-25T22:27:00.753Z",
-      "elapsedMs": 603,
+      "timestampIso": "2026-12-26T04:32:15.463Z",
+      "elapsedMs": 629,
       "type": "change",
-      "pageUrl": "http://127.0.0.1:63231/",
+      "pageUrl": "http://127.0.0.1:57101/",
       "pageTitle": "KittenTracker Demo App",
       "inputValue": "[REDACTED:87e7236e]",
       "inputRedacted": true,
@@ -176,10 +176,10 @@
     },
     {
       "stepIndex": 3,
-      "timestampIso": "2026-12-25T22:27:00.754Z",
-      "elapsedMs": 604,
+      "timestampIso": "2026-12-26T04:32:15.464Z",
+      "elapsedMs": 630,
       "type": "click",
-      "pageUrl": "http://127.0.0.1:63231/",
+      "pageUrl": "http://127.0.0.1:57101/",
       "pageTitle": "KittenTracker Demo App",
       "inputRedacted": false,
       "beforeFrame": "frames/step-003-before.png",
@@ -239,10 +239,10 @@
     },
     {
       "stepIndex": 4,
-      "timestampIso": "2026-12-25T22:27:01.318Z",
+      "timestampIso": "2026-12-26T04:32:16.002Z",
       "elapsedMs": 1168,
       "type": "change",
-      "pageUrl": "http://127.0.0.1:63231/",
+      "pageUrl": "http://127.0.0.1:57101/",
       "pageTitle": "KittenTracker Demo App",
       "inputValue": "low",
       "inputRedacted": false,
@@ -303,10 +303,10 @@
     },
     {
       "stepIndex": 5,
-      "timestampIso": "2026-12-25T22:27:01.585Z",
-      "elapsedMs": 1435,
+      "timestampIso": "2026-12-26T04:32:16.261Z",
+      "elapsedMs": 1427,
       "type": "change",
-      "pageUrl": "http://127.0.0.1:63231/",
+      "pageUrl": "http://127.0.0.1:57101/",
       "pageTitle": "KittenTracker Demo App",
       "inputValue": "Original captured issue",
       "inputRedacted": false,
@@ -373,10 +373,10 @@
     },
     {
       "stepIndex": 6,
-      "timestampIso": "2026-12-25T22:27:01.586Z",
-      "elapsedMs": 1436,
+      "timestampIso": "2026-12-26T04:32:16.264Z",
+      "elapsedMs": 1430,
       "type": "click",
-      "pageUrl": "http://127.0.0.1:63231/",
+      "pageUrl": "http://127.0.0.1:57101/",
       "pageTitle": "KittenTracker Demo App",
       "inputRedacted": false,
       "beforeFrame": "frames/step-006-before.png",
@@ -438,19 +438,19 @@
   "network": [
     {
       "requestId": "req-0001",
-      "timestampIso": "2026-12-25T22:27:00.245Z",
-      "elapsedMs": 95,
+      "timestampIso": "2026-12-26T04:32:14.932Z",
+      "elapsedMs": 98,
       "resourceType": "document",
       "method": "GET",
-      "url": "http://127.0.0.1:63231/",
+      "url": "http://127.0.0.1:57101/",
       "status": 200,
-      "durationMs": 5,
+      "durationMs": 3,
       "requestHeaders": {
         "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
         "accept-encoding": "gzip, deflate, br, zstd",
         "accept-language": "en-US,en;q=0.9",
         "connection": "keep-alive",
-        "host": "127.0.0.1:63231",
+        "host": "127.0.0.1:57101",
         "sec-fetch-dest": "document",
         "sec-fetch-mode": "navigate",
         "sec-fetch-site": "none",
@@ -464,7 +464,7 @@
       "responseHeaders": {
         "connection": "keep-alive",
         "content-type": "text/html; charset=utf-8",
-        "date": "Fri, 25 Dec 2026 22:27:00 GMT",
+        "date": "Sat, 26 Dec 2026 04:32:14 GMT",
         "keep-alive": "timeout=5",
         "transfer-encoding": "chunked"
       },
@@ -472,13 +472,13 @@
     },
     {
       "requestId": "req-0002",
-      "timestampIso": "2026-12-25T22:27:00.768Z",
-      "elapsedMs": 618,
+      "timestampIso": "2026-12-26T04:32:15.477Z",
+      "elapsedMs": 643,
       "resourceType": "fetch",
       "method": "POST",
-      "url": "http://127.0.0.1:63231/api/login",
+      "url": "http://127.0.0.1:57101/api/login",
       "status": 200,
-      "durationMs": 13,
+      "durationMs": 12,
       "requestHeaders": {
         "accept": "*/*",
         "accept-encoding": "gzip, deflate, br, zstd",
@@ -486,9 +486,9 @@
         "connection": "keep-alive",
         "content-length": "73",
         "content-type": "application/json",
-        "host": "127.0.0.1:63231",
-        "origin": "http://127.0.0.1:63231",
-        "referer": "http://127.0.0.1:63231/",
+        "host": "127.0.0.1:57101",
+        "origin": "http://127.0.0.1:57101",
+        "referer": "http://127.0.0.1:57101/",
         "sec-fetch-dest": "empty",
         "sec-fetch-mode": "cors",
         "sec-fetch-site": "same-origin",
@@ -501,7 +501,7 @@
       "responseHeaders": {
         "connection": "keep-alive",
         "content-type": "application/json",
-        "date": "Fri, 25 Dec 2026 22:27:00 GMT",
+        "date": "Sat, 26 Dec 2026 04:32:15 GMT",
         "keep-alive": "timeout=5",
         "set-cookie": "[REDACTED:1fa11a33]",
         "transfer-encoding": "chunked"
@@ -533,13 +533,13 @@
     },
     {
       "requestId": "req-0003",
-      "timestampIso": "2026-12-25T22:27:00.769Z",
-      "elapsedMs": 619,
+      "timestampIso": "2026-12-26T04:32:15.478Z",
+      "elapsedMs": 644,
       "resourceType": "fetch",
       "method": "GET",
-      "url": "http://127.0.0.1:63231/api/issues",
+      "url": "http://127.0.0.1:57101/api/issues",
       "status": 200,
-      "durationMs": 2,
+      "durationMs": 1,
       "requestHeaders": {
         "accept": "*/*",
         "accept-encoding": "gzip, deflate, br, zstd",
@@ -547,8 +547,8 @@
         "authorization": "[REDACTED:2ea5bad9]",
         "connection": "keep-alive",
         "cookie": "[REDACTED:2a367ea9]",
-        "host": "127.0.0.1:63231",
-        "referer": "http://127.0.0.1:63231/",
+        "host": "127.0.0.1:57101",
+        "referer": "http://127.0.0.1:57101/",
         "sec-fetch-dest": "empty",
         "sec-fetch-mode": "cors",
         "sec-fetch-site": "same-origin",
@@ -560,7 +560,7 @@
       "responseHeaders": {
         "connection": "keep-alive",
         "content-type": "application/json",
-        "date": "Fri, 25 Dec 2026 22:27:00 GMT",
+        "date": "Sat, 26 Dec 2026 04:32:15 GMT",
         "keep-alive": "timeout=5",
         "transfer-encoding": "chunked"
       },
@@ -587,11 +587,11 @@
     },
     {
       "requestId": "req-0004",
-      "timestampIso": "2026-12-25T22:27:01.600Z",
-      "elapsedMs": 1450,
+      "timestampIso": "2026-12-26T04:32:16.277Z",
+      "elapsedMs": 1443,
       "resourceType": "fetch",
       "method": "POST",
-      "url": "http://127.0.0.1:63231/api/issues",
+      "url": "http://127.0.0.1:57101/api/issues",
       "status": 201,
       "durationMs": 12,
       "requestHeaders": {
@@ -603,9 +603,9 @@
         "content-length": "52",
         "content-type": "application/json",
         "cookie": "[REDACTED:2a367ea9]",
-        "host": "127.0.0.1:63231",
-        "origin": "http://127.0.0.1:63231",
-        "referer": "http://127.0.0.1:63231/",
+        "host": "127.0.0.1:57101",
+        "origin": "http://127.0.0.1:57101",
+        "referer": "http://127.0.0.1:57101/",
         "sec-fetch-dest": "empty",
         "sec-fetch-mode": "cors",
         "sec-fetch-site": "same-origin",
@@ -617,7 +617,7 @@
       "responseHeaders": {
         "connection": "keep-alive",
         "content-type": "application/json",
-        "date": "Fri, 25 Dec 2026 22:27:01 GMT",
+        "date": "Sat, 26 Dec 2026 04:32:16 GMT",
         "keep-alive": "timeout=5",
         "transfer-encoding": "chunked"
       },
@@ -644,13 +644,13 @@
     },
     {
       "requestId": "req-0005",
-      "timestampIso": "2026-12-25T22:27:01.601Z",
-      "elapsedMs": 1451,
+      "timestampIso": "2026-12-26T04:32:16.277Z",
+      "elapsedMs": 1443,
       "resourceType": "fetch",
       "method": "GET",
-      "url": "http://127.0.0.1:63231/api/issues",
+      "url": "http://127.0.0.1:57101/api/issues",
       "status": 200,
-      "durationMs": 2,
+      "durationMs": 1,
       "requestHeaders": {
         "accept": "*/*",
         "accept-encoding": "gzip, deflate, br, zstd",
@@ -658,8 +658,8 @@
         "authorization": "[REDACTED:2ea5bad9]",
         "connection": "keep-alive",
         "cookie": "[REDACTED:2a367ea9]",
-        "host": "127.0.0.1:63231",
-        "referer": "http://127.0.0.1:63231/",
+        "host": "127.0.0.1:57101",
+        "referer": "http://127.0.0.1:57101/",
         "sec-fetch-dest": "empty",
         "sec-fetch-mode": "cors",
         "sec-fetch-site": "same-origin",
@@ -671,7 +671,7 @@
       "responseHeaders": {
         "connection": "keep-alive",
         "content-type": "application/json",
-        "date": "Fri, 25 Dec 2026 22:27:01 GMT",
+        "date": "Sat, 26 Dec 2026 04:32:16 GMT",
         "keep-alive": "timeout=5",
         "transfer-encoding": "chunked"
       },
@@ -744,7 +744,7 @@
         "selectorFallbacks": [],
         "apiContract": {
           "method": "POST",
-          "urlTemplate": "http://127.0.0.1:63231/api/issues",
+          "urlTemplate": "http://127.0.0.1:57101/api/issues",
           "headersTemplate": {
             "Content-Type": "application/json"
           },
@@ -769,7 +769,7 @@
             "id": "assert-independent-readback",
             "kind": "independent_readback",
             "description": "Verify persisted state via GET /api/issues",
-            "target": "http://127.0.0.1:63231/api/issues",
+            "target": "http://127.0.0.1:57101/api/issues",
             "expected": {
               "containsParam": "title"
             }
@@ -1043,7 +1043,7 @@
             "id": "assert-independent-readback",
             "kind": "independent_readback",
             "description": "Verify persisted state via GET /api/issues",
-            "target": "http://127.0.0.1:63231/api/issues",
+            "target": "http://127.0.0.1:57101/api/issues",
             "expected": {
               "containsParam": "title"
             }
@@ -1134,7 +1134,7 @@
           "selectorFallbacks": [],
           "apiContract": {
             "method": "POST",
-            "urlTemplate": "http://127.0.0.1:63231/api/issues",
+            "urlTemplate": "http://127.0.0.1:57101/api/issues",
             "headersTemplate": {
               "Content-Type": "application/json"
             },
@@ -1159,7 +1159,7 @@
               "id": "assert-independent-readback",
               "kind": "independent_readback",
               "description": "Verify persisted state via GET /api/issues",
-              "target": "http://127.0.0.1:63231/api/issues",
+              "target": "http://127.0.0.1:57101/api/issues",
               "expected": {
                 "containsParam": "title"
               }
@@ -1181,13 +1181,13 @@
           "priority": "high"
         },
         "passed": true,
-        "runtimeMs": 11,
+        "runtimeMs": 13,
         "steps": [
           {
             "stepId": "api-step-1",
             "bindingStatus": "bound_api",
             "ok": true,
-            "latencyMs": 11,
+            "latencyMs": 13,
             "httpStatus": 201,
             "detail": "POST /api/issues -> HTTP 201",
             "assertions": [
@@ -1243,7 +1243,7 @@
       }
     ],
     "healingEvents": [],
-    "totalRuntimeMs": 13,
+    "totalRuntimeMs": 15,
     "totalRuntimeCostUsd": 0
   },
   "gate2Report": {
@@ -1508,7 +1508,7 @@
               "id": "assert-independent-readback",
               "kind": "independent_readback",
               "description": "Verify persisted state via GET /api/issues",
-              "target": "http://127.0.0.1:63231/api/issues",
+              "target": "http://127.0.0.1:57101/api/issues",
               "expected": {
                 "containsParam": "title"
               }
@@ -1561,13 +1561,13 @@
           "priority": "high"
         },
         "passed": true,
-        "runtimeMs": 1267,
+        "runtimeMs": 1260,
         "steps": [
           {
             "stepId": "ui-step-4",
             "bindingStatus": "bound_ui",
             "ok": true,
-            "latencyMs": 9,
+            "latencyMs": 13,
             "detail": "Selected \"high\" on data-testid:[data-testid=\"issue-priority\"]",
             "assertions": []
           },
@@ -1575,7 +1575,7 @@
             "stepId": "ui-step-5",
             "bindingStatus": "bound_ui",
             "ok": true,
-            "latencyMs": 7,
+            "latencyMs": 11,
             "detail": "Filled \"Verify chaos self-healing\" on data-testid:[data-testid=\"issue-title\"]",
             "assertions": []
           },
@@ -1583,7 +1583,7 @@
             "stepId": "ui-step-6",
             "bindingStatus": "bound_ui",
             "ok": true,
-            "latencyMs": 1251,
+            "latencyMs": 1236,
             "detail": "Clicked role:role=button[name=\"Create Issue\"]",
             "assertions": [
               {
@@ -1596,6 +1596,9 @@
             "healingEvent": {
               "stepId": "ui-step-6",
               "tier": 0,
+              "attemptedTiers": [
+                0
+              ],
               "failedSelectors": [
                 "data-testid:[data-testid=\"issue-submit\"]"
               ],
@@ -1606,7 +1609,7 @@
                 "roleName": "button",
                 "accessibleName": "Create Issue"
               },
-              "latencyMs": 1218,
+              "latencyMs": 1213,
               "costUsd": 0,
               "reason": "Primary selector failed; deterministic fallback [role] matched and was promoted."
             }
@@ -1616,6 +1619,9 @@
           {
             "stepId": "ui-step-6",
             "tier": 0,
+            "attemptedTiers": [
+              0
+            ],
             "failedSelectors": [
               "data-testid:[data-testid=\"issue-submit\"]"
             ],
@@ -1626,7 +1632,7 @@
               "roleName": "button",
               "accessibleName": "Create Issue"
             },
-            "latencyMs": 1218,
+            "latencyMs": 1213,
             "costUsd": 0,
             "reason": "Primary selector failed; deterministic fallback [role] matched and was promoted."
           }
@@ -1637,6 +1643,9 @@
       {
         "stepId": "ui-step-6",
         "tier": 0,
+        "attemptedTiers": [
+          0
+        ],
         "failedSelectors": [
           "data-testid:[data-testid=\"issue-submit\"]"
         ],
@@ -1647,14 +1656,14 @@
           "roleName": "button",
           "accessibleName": "Create Issue"
         },
-        "latencyMs": 1218,
+        "latencyMs": 1213,
         "costUsd": 0,
         "reason": "Primary selector failed; deterministic fallback [role] matched and was promoted."
       }
     ],
-    "totalRuntimeMs": 1267,
+    "totalRuntimeMs": 1260,
     "totalRuntimeCostUsd": 0
   },
-  "mcpServerSource": "// Auto-generated by SkillForge-VL (Observable Multimodal Skill Compiler).\n// Zero-VLM deterministic stdio MCP Server (JSON-RPC 2.0).\n// Runtime authentication is read from SKILLFORGE_AUTH_TOKEN env var.\n\nimport readline from \"node:readline\";\nimport { readFileSync } from \"node:fs\";\nimport path from \"node:path\";\nimport { fileURLToPath } from \"node:url\";\n\nconst __dirname = path.dirname(fileURLToPath(import.meta.url));\nconst ir = JSON.parse(readFileSync(path.join(__dirname, \"skill.ir.json\"), \"utf8\"));\n\nconst TOOL_DEF = {\n  name: \"kittentracker_create_issue\",\n  description: \"Create a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.\",\n  inputSchema: {\n    type: \"object\",\n    properties: {\n    \"title\": {\n        \"type\": \"string\",\n        \"description\": \"Captured request body field \\\"title\\\"\"\n    },\n    \"priority\": {\n        \"type\": \"string\",\n        \"description\": \"Captured request body field \\\"priority\\\"\"\n    }\n},\n    required: [\"title\",\"priority\"]\n  }\n};\n\nfunction interpolate(value, params) {\n  if (typeof value === \"string\") {\n    return value.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_, k) =>\n      params[k] !== undefined ? String(params[k]) : \"\"\n    );\n  }\n  if (Array.isArray(value)) return value.map((item) => interpolate(item, params));\n  if (value && typeof value === \"object\") {\n    const out = {};\n    for (const [k, v] of Object.entries(value)) {\n      out[k] = interpolate(v, params);\n    }\n    return out;\n  }\n  return value;\n}\n\nasync function runTool(args) {\n  const authToken = process.env.SKILLFORGE_AUTH_TOKEN;\n  const baseUrlOverride = process.env.SKILLFORGE_BASE_URL;\n  const results = [];\n\n  for (const step of ir.steps) {\n    if (step.bindingStatus !== \"bound_api\" || !step.apiContract) {\n      results.push({ stepId: step.id, skipped: true, reason: \"Requires browser runner (\" + step.bindingStatus + \")\" });\n      continue;\n    }\n    let url = interpolate(step.apiContract.urlTemplate, args);\n    if (baseUrlOverride) {\n      const parsed = new URL(url);\n      url = baseUrlOverride.replace(/\\/+$/, \"\") + parsed.pathname + parsed.search;\n    }\n    const headers = { ...(step.apiContract.headersTemplate || {}) };\n    if (authToken) {\n      headers.Authorization = authToken.startsWith(\"Bearer \") ? authToken : \"Bearer \" + authToken;\n    }\n    const bodyObj = step.apiContract.bodySchema ? interpolate(step.apiContract.bodySchema, args) : undefined;\n    const res = await fetch(url, {\n      method: step.apiContract.method,\n      headers,\n      body: bodyObj !== undefined && step.apiContract.method !== \"GET\" ? JSON.stringify(bodyObj) : undefined\n    });\n    const text = await res.text();\n    results.push({ stepId: step.id, status: res.status, body: text.slice(0, 1000) });\n    if (!step.apiContract.expectedStatus.includes(res.status)) {\n      throw new Error(\"Step \" + step.id + \" returned unexpected HTTP \" + res.status);\n    }\n  }\n  return results;\n}\n\nfunction send(msg) {\n  process.stdout.write(JSON.stringify(msg) + \"\\n\");\n}\n\nconst rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });\nrl.on(\"line\", async (line) => {\n  const trimmed = line.trim();\n  if (!trimmed) return;\n  let req;\n  try {\n    req = JSON.parse(trimmed);\n  } catch {\n    return;\n  }\n\n  if (req.method === \"initialize\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: {\n        protocolVersion: \"2024-11-05\",\n        capabilities: { tools: {} },\n        serverInfo: { name: \"skillforge-\" + \"kittentracker_create_issue\", version: \"0.1.0\" }\n      }\n    });\n    return;\n  }\n\n  if (req.method === \"notifications/initialized\") {\n    return;\n  }\n\n  if (req.method === \"tools/list\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: { tools: [TOOL_DEF] }\n    });\n    return;\n  }\n\n  if (req.method === \"tools/call\") {\n    try {\n      const data = await runTool((req.params && req.params.arguments) || {});\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { content: [{ type: \"text\", text: JSON.stringify(data, null, 2) }] }\n      });\n    } catch (err) {\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { isError: true, content: [{ type: \"text\", text: String(err) }] }\n      });\n    }\n    return;\n  }\n\n  if (req.id !== undefined) {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      error: { code: -32601, message: \"Method not found: \" + req.method }\n    });\n  }\n});\n",
-  "readmeSource": "# kittentracker-create-issue\n\nCreate a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.\n\n- **Verification Status:** `ready_for_verification`\n- **Source Pack:** `kittentracker-issue`\n- **Bindings:** 1 API-first, 0 UI-bound, 0 unbound\n\n## Parameters\n\n- `title` (`string`, required): Captured request body field \"title\"\n- `priority` (`string`, required): Captured request body field \"priority\"\n\n## Running the MCP Server\n\n```bash\nSKILLFORGE_AUTH_TOKEN=\"<your-runtime-token>\" npx tsx mcp-server.ts\n```\n\nCredentials are always supplied at runtime via environment variables and are never baked into compiled artifacts.\n"
+  "mcpServerSource": "// Auto-generated by SkillForge-VL (Observable Multimodal Skill Compiler).\n// Zero-VLM deterministic stdio MCP Server (JSON-RPC 2.0).\n// Runtime authentication is read from SKILLFORGE_AUTH_TOKEN env var.\n\nimport readline from \"node:readline\";\nimport { readFileSync } from \"node:fs\";\nimport path from \"node:path\";\nimport { fileURLToPath } from \"node:url\";\n\nconst __dirname = path.dirname(fileURLToPath(import.meta.url));\nconst ir = JSON.parse(readFileSync(path.join(__dirname, \"skill.ir.json\"), \"utf8\"));\n\nconst UNSAFE_KEYS = new Set([\"__proto__\", \"constructor\", \"prototype\"]);\nconst STRIPPED_HEADERS = new Set([\n  \"authorization\",\n  \"host\",\n  \"content-length\",\n  \"cookie\",\n  \"__proto__\",\n  \"constructor\",\n  \"prototype\"\n]);\n\nfunction collectDefaultOrigins(workflowIr) {\n  const origins = [];\n  const seen = new Set();\n  for (const step of workflowIr.steps || []) {\n    if (step.bindingStatus !== \"bound_api\" || !step.apiContract || !step.apiContract.urlTemplate) continue;\n    try {\n      const origin = new URL(step.apiContract.urlTemplate).origin;\n      if (!seen.has(origin)) {\n        seen.add(origin);\n        origins.push(origin);\n      }\n    } catch {\n      // Ignore templates with non-static origins\n    }\n  }\n  return origins;\n}\n\nconst DEFAULT_ALLOWED_ORIGINS = collectDefaultOrigins(ir);\nconst ALLOWED_ORIGINS = (() => {\n  const raw = (process.env.SKILLFORGE_ALLOWED_ORIGINS || \"\").trim();\n  if (!raw) return DEFAULT_ALLOWED_ORIGINS;\n  const parsed = [];\n  for (const entry of raw.split(\",\")) {\n    const trimmed = entry.trim();\n    if (!trimmed) continue;\n    try {\n      parsed.push(new URL(trimmed).origin);\n    } catch {\n      // Ignore invalid origin entries\n    }\n  }\n  return parsed.length > 0 ? parsed : DEFAULT_ALLOWED_ORIGINS;\n})();\n\nconst PRIMARY_AUTH_ORIGIN = (() => {\n  const raw = (process.env.SKILLFORGE_AUTH_ORIGIN || \"\").trim();\n  if (raw) {\n    try {\n      return new URL(raw).origin;\n    } catch {\n      return \"\";\n    }\n  }\n  return DEFAULT_ALLOWED_ORIGINS[0] || \"\";\n})();\n\nfunction normalizeHostname(hostname) {\n  const lower = hostname.toLowerCase();\n  if (lower.startsWith(\"[\") && lower.endsWith(\"]\")) {\n    return lower.slice(1, -1);\n  }\n  return lower;\n}\n\nfunction isMetadataHost(hostname) {\n  const h = normalizeHostname(hostname);\n  return h === \"169.254.169.254\" || h === \"::ffff:169.254.169.254\";\n}\n\nfunction isPrivateOrLocalHost(hostname) {\n  const raw = normalizeHostname(hostname);\n  const h = raw.startsWith(\"::ffff:\") ? raw.slice(7) : raw;\n  if (h === \"localhost\" || h === \"::1\" || h === \"0.0.0.0\" || h.endsWith(\".localhost\")) {\n    return true;\n  }\n  const parts = h.split(\".\");\n  if (parts.length === 4 && parts.every((p) => /^\\d{1,3}$/.test(p))) {\n    const a = Number(parts[0]);\n    const b = Number(parts[1]);\n    if (a === 10 || a === 127) return true;\n    if (a === 192 && b === 168) return true;\n    if (a === 172 && b >= 16 && b <= 31) return true;\n    if (a === 169 && b === 254) return true;\n  }\n  return false;\n}\n\nfunction assertSafeUrl(rawUrl, allowedOrigins) {\n  let parsed;\n  try {\n    parsed = new URL(rawUrl);\n  } catch {\n    throw new Error(\"Invalid URL: \" + rawUrl);\n  }\n  if (parsed.protocol !== \"http:\" && parsed.protocol !== \"https:\") {\n    throw new Error(\"Blocked non-HTTP(S) URL protocol: \" + parsed.protocol);\n  }\n  if (isMetadataHost(parsed.hostname)) {\n    throw new Error(\"Blocked cloud metadata host: \" + parsed.hostname);\n  }\n  const allowedSet = allowedOrigins instanceof Set ? allowedOrigins : new Set(allowedOrigins);\n  const explicitlyAllowed = allowedSet.has(parsed.origin);\n  const allowPrivate = process.env.SKILLFORGE_ALLOW_PRIVATE_NET === \"1\";\n  if (isPrivateOrLocalHost(parsed.hostname) && !explicitlyAllowed && !allowPrivate) {\n    throw new Error(\"Blocked private or loopback host: \" + parsed.hostname);\n  }\n  if (!explicitlyAllowed) {\n    throw new Error(\"Blocked origin not in allowedOrigins: \" + parsed.origin);\n  }\n  return parsed;\n}\n\nconst TOOL_DEF = {\n  name: \"kittentracker_create_issue\",\n  description: \"Create a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.\",\n  inputSchema: {\n    type: \"object\",\n    properties: {\n    \"title\": {\n        \"type\": \"string\",\n        \"description\": \"Captured request body field \\\"title\\\"\"\n    },\n    \"priority\": {\n        \"type\": \"string\",\n        \"description\": \"Captured request body field \\\"priority\\\"\"\n    }\n},\n    required: [\"title\",\"priority\"]\n  }\n};\n\nfunction interpolate(value, params, encodeForUrl) {\n  const safeParams = params && typeof params === \"object\" ? params : {};\n  if (typeof value === \"string\") {\n    return value.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_, k) => {\n      if (UNSAFE_KEYS.has(k) || !Object.hasOwn(safeParams, k) || safeParams[k] === undefined) {\n        throw new Error(\"Missing required template parameter: \" + k);\n      }\n      const raw = String(safeParams[k]);\n      if (encodeForUrl && (raw === \".\" || raw === \"..\" || raw.includes(\"\\0\"))) {\n        throw new Error(\"Unsafe path parameter value for: \" + k);\n      }\n      return encodeForUrl ? encodeURIComponent(raw) : raw;\n    });\n  }\n  if (Array.isArray(value)) return value.map((item) => interpolate(item, safeParams, encodeForUrl));\n  if (value && typeof value === \"object\") {\n    const out = {};\n    for (const [k, v] of Object.entries(value)) {\n      if (UNSAFE_KEYS.has(k)) continue;\n      out[k] = interpolate(v, safeParams, encodeForUrl);\n    }\n    return out;\n  }\n  return value;\n}\n\nasync function runTool(args) {\n  const authToken = process.env.SKILLFORGE_AUTH_TOKEN;\n  const baseUrlOverride = (process.env.SKILLFORGE_BASE_URL || \"\").trim();\n  const userAgent = process.env.SKILLFORGE_USER_AGENT || \"SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)\";\n  const effectiveAllowedOrigins = new Set(ALLOWED_ORIGINS);\n  let overrideOrigin = \"\";\n  if (baseUrlOverride) {\n    overrideOrigin = new URL(baseUrlOverride).origin;\n    effectiveAllowedOrigins.add(overrideOrigin);\n  }\n  const results = [];\n\n  for (const step of ir.steps) {\n    if (step.bindingStatus !== \"bound_api\" || !step.apiContract) {\n      results.push({ stepId: step.id, skipped: true, reason: \"Requires browser runner (\" + step.bindingStatus + \")\" });\n      continue;\n    }\n    const rawUrl = interpolate(step.apiContract.urlTemplate, args, true);\n    const originalOrigin = new URL(rawUrl).origin;\n    let url = rawUrl;\n    let targetAuthOrigin = PRIMARY_AUTH_ORIGIN;\n    if (baseUrlOverride) {\n      const parsed = new URL(rawUrl);\n      url = baseUrlOverride.replace(/\\/+$/, \"\") + parsed.pathname + parsed.search;\n      if (originalOrigin === PRIMARY_AUTH_ORIGIN) {\n        targetAuthOrigin = overrideOrigin;\n      }\n    }\n    const finalParsed = assertSafeUrl(url, effectiveAllowedOrigins);\n    const headers = {\n      \"User-Agent\": userAgent\n    };\n    for (const [hk, hv] of Object.entries(step.apiContract.headersTemplate || {})) {\n      if (STRIPPED_HEADERS.has(hk.toLowerCase())) continue;\n      headers[hk] = hv;\n    }\n    if (authToken && targetAuthOrigin && finalParsed.origin === targetAuthOrigin) {\n      headers.Authorization = authToken.startsWith(\"Bearer \") ? authToken : \"Bearer \" + authToken;\n    }\n    const bodyObj = step.apiContract.bodySchema ? interpolate(step.apiContract.bodySchema, args, false) : undefined;\n    const method = step.apiContract.method;\n    const res = await fetch(url, {\n      method,\n      headers,\n      redirect: \"manual\",\n      signal: AbortSignal.timeout(30000),\n      body: bodyObj !== undefined && method !== \"GET\" && method !== \"HEAD\" ? JSON.stringify(bodyObj) : undefined\n    });\n    const text = await res.text();\n    results.push({ stepId: step.id, status: res.status, body: text.slice(0, 1000) });\n    if (!step.apiContract.expectedStatus.includes(res.status)) {\n      throw new Error(\"Step \" + step.id + \" returned unexpected HTTP \" + res.status);\n    }\n  }\n  return results;\n}\n\nfunction send(msg) {\n  process.stdout.write(JSON.stringify(msg) + \"\\n\");\n}\n\nasync function handleLine(line) {\n  const trimmed = line.trim();\n  if (!trimmed) return;\n  let req;\n  try {\n    req = JSON.parse(trimmed);\n  } catch {\n    send({\n      jsonrpc: \"2.0\",\n      id: null,\n      error: { code: -32700, message: \"Parse error\" }\n    });\n    return;\n  }\n\n  if (!req || typeof req !== \"object\" || Array.isArray(req)) {\n    send({\n      jsonrpc: \"2.0\",\n      id: null,\n      error: { code: -32600, message: \"Invalid Request\" }\n    });\n    return;\n  }\n\n  if (req.method === \"initialize\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: {\n        protocolVersion: \"2024-11-05\",\n        capabilities: { tools: {} },\n        serverInfo: { name: \"skillforge-\" + \"kittentracker_create_issue\", version: \"0.1.0\" }\n      }\n    });\n    return;\n  }\n\n  if (req.method === \"notifications/initialized\") {\n    return;\n  }\n\n  if (req.method === \"tools/list\") {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      result: { tools: [TOOL_DEF] }\n    });\n    return;\n  }\n\n  if (req.method === \"tools/call\") {\n    try {\n      const data = await runTool((req.params && req.params.arguments) || {});\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { content: [{ type: \"text\", text: JSON.stringify(data, null, 2) }] }\n      });\n    } catch (err) {\n      send({\n        jsonrpc: \"2.0\",\n        id: req.id,\n        result: { isError: true, content: [{ type: \"text\", text: String(err) }] }\n      });\n    }\n    return;\n  }\n\n  if (req.id !== undefined) {\n    send({\n      jsonrpc: \"2.0\",\n      id: req.id,\n      error: { code: -32601, message: \"Method not found: \" + req.method }\n    });\n  }\n}\n\nconst rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });\nlet requestQueue = Promise.resolve();\nrl.on(\"line\", (line) => {\n  requestQueue = requestQueue.then(() => handleLine(line)).catch((err) => {\n    send({\n      jsonrpc: \"2.0\",\n      id: null,\n      error: { code: -32603, message: String(err) }\n    });\n  });\n});\n",
+  "readmeSource": "# kittentracker-create-issue\n\nCreate a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.\n\n- **Verification Status:** `verified`\n- **Source Pack:** `kittentracker-issue`\n- **Bindings:** 1 API-first, 0 UI-bound, 0 unbound\n\n## Parameters\n\n- `title` (`string`, required): Captured request body field \"title\"\n- `priority` (`string`, required): Captured request body field \"priority\"\n\n## Running the MCP Server\n\n```bash\nSKILLFORGE_AUTH_TOKEN=\"<your-runtime-token>\" npx tsx mcp-server.ts\n```\n\nCredentials are always supplied at runtime via environment variables and are never baked into compiled artifacts.\n"
 }

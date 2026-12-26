@@ -40,6 +40,15 @@
       <span class="hint" id="quota-hint"></span>
     </div>
 
+    <div class="hero-tagline">
+      <span>Record any browser workflow -&gt; redact secrets locally -&gt; compile verified API-first MCP servers (to-C &amp; to-B)</span>
+      <div class="proof-pills">
+        <span class="pill pill-accent">Super VL Track B: 4/4 vs 0/4 on unlabeled icons</span>
+        <span class="pill">Tier-2 visual self-heal live</span>
+        <span class="pill">0 plaintext secrets</span>
+      </div>
+    </div>
+
     <nav class="tabs">
       <button class="tab active" data-tab="flagship" type="button">
         1. Flagship Observable Timeline ($0 Instant Replay)
@@ -57,9 +66,11 @@
           <div>
             <h2 id="flagship-title">Loading flagship bundle...</h2>
             <p id="flagship-summary">Reading real headless-Chrome capture and Gate 1/2 verification proofs.</p>
+            <p id="flagship-attribution" class="attribution-line hidden"></p>
           </div>
           <div class="badge-row">
             <span class="badge badge-ok" id="secret-badge">0 plaintext secrets</span>
+            <span class="telemetry-pill hidden" id="compile-telemetry-badge"></span>
             <span class="badge badge-ok" id="gate1-badge">Gate 1: Verified</span>
             <span class="badge badge-warn" id="gate2-badge">Gate 2: Tier-0 Self-Healed</span>
             <button class="btn btn-primary" id="download-flagship-mcp" type="button">
@@ -80,7 +91,7 @@
               </div>
             </div>
             <div class="frame-stage" id="frame-stage">
-              <img id="frame-img" alt="Captured step screenshot" />
+              <img id="frame-img" class="hidden" alt="Captured step screenshot" />
               <svg id="frame-overlay" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
             <div class="frame-meta" id="frame-meta"></div>
@@ -134,7 +145,7 @@
         <div class="card ablation-card">
           <div class="card-head">
             <h3>Gate 3: DOM Ambiguity Audit &amp; NVIDIA Super VL Ablation</h3>
-            <span class="badge badge-warn" id="ablation-status-badge">Awaiting live Nebius credit</span>
+            <span class="badge badge-warn" id="ablation-status-badge">Loading ablation...</span>
           </div>
           <div class="ablation-grid">
             <div id="ambiguity-audit-body" class="proof-body"></div>
@@ -152,7 +163,7 @@
 
             <div class="input-actions">
               <button class="btn btn-primary" id="btn-record-screen" type="button">
-                Record Screen (up to 15s)
+                Record Screen (up to 12s)
               </button>
               <label class="btn btn-secondary file-label">
                 Upload MP4 / WebM
@@ -166,6 +177,9 @@
 
             <p class="hint" id="sandbox-source-status">
               No input loaded yet. Raw video produces an honest <code>draft_unbound</code> workflow until DOM/HAR evidence is attached.
+            </p>
+            <p class="hint">
+              Tip: upload a <code>.skillpack.json</code> exported from the Chrome Extension (<code>extension/</code>) for full DOM selectors, redacted network traces, and keyframes.
             </p>
 
             <div class="thumb-strip" id="thumb-strip"></div>

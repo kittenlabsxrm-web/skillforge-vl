@@ -2,6 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { WorkflowIR } from "../schema/workflow-ir.js";
 
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 function toToolName(skillName: string): string {
   return skillName
     .toLowerCase()
@@ -15,6 +17,7 @@ export function buildMcpServerSource(ir: WorkflowIR): string {
   const properties: Record<string, Record<string, unknown>> = {};
   const required: string[] = [];
   for (const p of ir.parameters) {
+    if (UNSAFE_KEYS.has(p.name)) continue;
     properties[p.name] = {
       type: p.type,
       description: p.description,
@@ -34,6 +37,120 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ir = JSON.parse(readFileSync(path.join(__dirname, "skill.ir.json"), "utf8"));
 
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const STRIPPED_HEADERS = new Set([
+  "authorization",
+  "host",
+  "content-length",
+  "cookie",
+  "__proto__",
+  "constructor",
+  "prototype"
+]);
+
+function collectDefaultOrigins(workflowIr) {
+  const origins = [];
+  const seen = new Set();
+  for (const step of workflowIr.steps || []) {
+    if (step.bindingStatus !== "bound_api" || !step.apiContract || !step.apiContract.urlTemplate) continue;
+    try {
+      const origin = new URL(step.apiContract.urlTemplate).origin;
+      if (!seen.has(origin)) {
+        seen.add(origin);
+        origins.push(origin);
+      }
+    } catch {
+      // Ignore templates with non-static origins
+    }
+  }
+  return origins;
+}
+
+const DEFAULT_ALLOWED_ORIGINS = collectDefaultOrigins(ir);
+const ALLOWED_ORIGINS = (() => {
+  const raw = (process.env.SKILLFORGE_ALLOWED_ORIGINS || "").trim();
+  if (!raw) return DEFAULT_ALLOWED_ORIGINS;
+  const parsed = [];
+  for (const entry of raw.split(",")) {
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    try {
+      parsed.push(new URL(trimmed).origin);
+    } catch {
+      // Ignore invalid origin entries
+    }
+  }
+  return parsed.length > 0 ? parsed : DEFAULT_ALLOWED_ORIGINS;
+})();
+
+const PRIMARY_AUTH_ORIGIN = (() => {
+  const raw = (process.env.SKILLFORGE_AUTH_ORIGIN || "").trim();
+  if (raw) {
+    try {
+      return new URL(raw).origin;
+    } catch {
+      return "";
+    }
+  }
+  return DEFAULT_ALLOWED_ORIGINS[0] || "";
+})();
+
+function normalizeHostname(hostname) {
+  const lower = hostname.toLowerCase();
+  if (lower.startsWith("[") && lower.endsWith("]")) {
+    return lower.slice(1, -1);
+  }
+  return lower;
+}
+
+function isMetadataHost(hostname) {
+  const h = normalizeHostname(hostname);
+  return h === "169.254.169.254" || h === "::ffff:169.254.169.254";
+}
+
+function isPrivateOrLocalHost(hostname) {
+  const raw = normalizeHostname(hostname);
+  const h = raw.startsWith("::ffff:") ? raw.slice(7) : raw;
+  if (h === "localhost" || h === "::1" || h === "0.0.0.0" || h.endsWith(".localhost")) {
+    return true;
+  }
+  const parts = h.split(".");
+  if (parts.length === 4 && parts.every((p) => /^\\d{1,3}$/.test(p))) {
+    const a = Number(parts[0]);
+    const b = Number(parts[1]);
+    if (a === 10 || a === 127) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 169 && b === 254) return true;
+  }
+  return false;
+}
+
+function assertSafeUrl(rawUrl, allowedOrigins) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error("Invalid URL: " + rawUrl);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Blocked non-HTTP(S) URL protocol: " + parsed.protocol);
+  }
+  if (isMetadataHost(parsed.hostname)) {
+    throw new Error("Blocked cloud metadata host: " + parsed.hostname);
+  }
+  const allowedSet = allowedOrigins instanceof Set ? allowedOrigins : new Set(allowedOrigins);
+  const explicitlyAllowed = allowedSet.has(parsed.origin);
+  const allowPrivate = process.env.SKILLFORGE_ALLOW_PRIVATE_NET === "1";
+  if (isPrivateOrLocalHost(parsed.hostname) && !explicitlyAllowed && !allowPrivate) {
+    throw new Error("Blocked private or loopback host: " + parsed.hostname);
+  }
+  if (!explicitlyAllowed) {
+    throw new Error("Blocked origin not in allowedOrigins: " + parsed.origin);
+  }
+  return parsed;
+}
+
 const TOOL_DEF = {
   name: ${JSON.stringify(toolName)},
   description: ${JSON.stringify(ir.description)},
@@ -45,17 +162,25 @@ const TOOL_DEF = {
 };
 
 function interpolate(value, params, encodeForUrl) {
+  const safeParams = params && typeof params === "object" ? params : {};
   if (typeof value === "string") {
     return value.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_, k) => {
-      const raw = params[k] !== undefined ? String(params[k]) : "";
+      if (UNSAFE_KEYS.has(k) || !Object.hasOwn(safeParams, k) || safeParams[k] === undefined) {
+        throw new Error("Missing required template parameter: " + k);
+      }
+      const raw = String(safeParams[k]);
+      if (encodeForUrl && (raw === "." || raw === ".." || raw.includes("\\0"))) {
+        throw new Error("Unsafe path parameter value for: " + k);
+      }
       return encodeForUrl ? encodeURIComponent(raw) : raw;
     });
   }
-  if (Array.isArray(value)) return value.map((item) => interpolate(item, params, encodeForUrl));
+  if (Array.isArray(value)) return value.map((item) => interpolate(item, safeParams, encodeForUrl));
   if (value && typeof value === "object") {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      out[k] = interpolate(v, params, encodeForUrl);
+      if (UNSAFE_KEYS.has(k)) continue;
+      out[k] = interpolate(v, safeParams, encodeForUrl);
     }
     return out;
   }
@@ -64,7 +189,14 @@ function interpolate(value, params, encodeForUrl) {
 
 async function runTool(args) {
   const authToken = process.env.SKILLFORGE_AUTH_TOKEN;
-  const baseUrlOverride = process.env.SKILLFORGE_BASE_URL;
+  const baseUrlOverride = (process.env.SKILLFORGE_BASE_URL || "").trim();
+  const userAgent = process.env.SKILLFORGE_USER_AGENT || "SkillForge-VL/0.1 (https://skillforge.kittenlabs.dev)";
+  const effectiveAllowedOrigins = new Set(ALLOWED_ORIGINS);
+  let overrideOrigin = "";
+  if (baseUrlOverride) {
+    overrideOrigin = new URL(baseUrlOverride).origin;
+    effectiveAllowedOrigins.add(overrideOrigin);
+  }
   const results = [];
 
   for (const step of ir.steps) {
@@ -72,23 +204,36 @@ async function runTool(args) {
       results.push({ stepId: step.id, skipped: true, reason: "Requires browser runner (" + step.bindingStatus + ")" });
       continue;
     }
-    let url = interpolate(step.apiContract.urlTemplate, args, true);
+    const rawUrl = interpolate(step.apiContract.urlTemplate, args, true);
+    const originalOrigin = new URL(rawUrl).origin;
+    let url = rawUrl;
+    let targetAuthOrigin = PRIMARY_AUTH_ORIGIN;
     if (baseUrlOverride) {
-      const parsed = new URL(url);
+      const parsed = new URL(rawUrl);
       url = baseUrlOverride.replace(/\\/+$/, "") + parsed.pathname + parsed.search;
+      if (originalOrigin === PRIMARY_AUTH_ORIGIN) {
+        targetAuthOrigin = overrideOrigin;
+      }
     }
+    const finalParsed = assertSafeUrl(url, effectiveAllowedOrigins);
     const headers = {
-      "User-Agent": "SkillForge-VL/0.1 (https://kittenlabs.dev; hello@kittenlabs.dev)",
-      ...(step.apiContract.headersTemplate || {})
+      "User-Agent": userAgent
     };
-    if (authToken) {
+    for (const [hk, hv] of Object.entries(step.apiContract.headersTemplate || {})) {
+      if (STRIPPED_HEADERS.has(hk.toLowerCase())) continue;
+      headers[hk] = hv;
+    }
+    if (authToken && targetAuthOrigin && finalParsed.origin === targetAuthOrigin) {
       headers.Authorization = authToken.startsWith("Bearer ") ? authToken : "Bearer " + authToken;
     }
     const bodyObj = step.apiContract.bodySchema ? interpolate(step.apiContract.bodySchema, args, false) : undefined;
+    const method = step.apiContract.method;
     const res = await fetch(url, {
-      method: step.apiContract.method,
+      method,
       headers,
-      body: bodyObj !== undefined && step.apiContract.method !== "GET" ? JSON.stringify(bodyObj) : undefined
+      redirect: "manual",
+      signal: AbortSignal.timeout(30000),
+      body: bodyObj !== undefined && method !== "GET" && method !== "HEAD" ? JSON.stringify(bodyObj) : undefined
     });
     const text = await res.text();
     results.push({ stepId: step.id, status: res.status, body: text.slice(0, 1000) });
@@ -103,14 +248,27 @@ function send(msg) {
   process.stdout.write(JSON.stringify(msg) + "\\n");
 }
 
-const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-rl.on("line", async (line) => {
+async function handleLine(line) {
   const trimmed = line.trim();
   if (!trimmed) return;
   let req;
   try {
     req = JSON.parse(trimmed);
   } catch {
+    send({
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32700, message: "Parse error" }
+    });
+    return;
+  }
+
+  if (!req || typeof req !== "object" || Array.isArray(req)) {
+    send({
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32600, message: "Invalid Request" }
+    });
     return;
   }
 
@@ -165,6 +323,18 @@ rl.on("line", async (line) => {
       error: { code: -32601, message: "Method not found: " + req.method }
     });
   }
+}
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+let requestQueue = Promise.resolve();
+rl.on("line", (line) => {
+  requestQueue = requestQueue.then(() => handleLine(line)).catch((err) => {
+    send({
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32603, message: String(err) }
+    });
+  });
 });
 `;
 }

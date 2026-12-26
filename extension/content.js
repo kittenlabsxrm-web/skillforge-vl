@@ -1,30 +1,106 @@
 (() => {
+  function targetOrigin() {
+    return location.origin && location.origin !== "null" ? location.origin : "*";
+  }
+
+  const PILL_CSS =
+    "all:initial;position:fixed;right:14px;bottom:14px;z-index:2147483647;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#0b0f17;color:#38bdf8;border:1px solid #38bdf8;font:600 12px/1 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,0.35);pointer-events:none;";
+
+  function ensurePill() {
+    let p = document.getElementById("skillforge-rec-pill");
+    const host = document.body || document.documentElement;
+    if (!p) {
+      p = document.createElement("div");
+      p.id = "skillforge-rec-pill";
+      p.textContent = "SkillForge-VL: Recording";
+      p.style.cssText = PILL_CSS;
+      host.appendChild(p);
+    } else {
+      p.style.cssText = PILL_CSS;
+      if (!p.isConnected) {
+        host.appendChild(p);
+      }
+    }
+    p.style.display = window.__skillforgeExtActive ? "flex" : "none";
+    return p;
+  }
+
   if (window.__skillforgeExtInstalled) {
-    const existing = document.getElementById("skillforge-rec-pill");
-    if (existing) existing.style.display = "flex";
     window.__skillforgeExtActive = true;
+    ensurePill();
+    window.postMessage({ source: "SKILLFORGE_VL_NET_START" }, targetOrigin());
     return;
   }
   window.__skillforgeExtInstalled = true;
   window.__skillforgeExtActive = true;
 
-  const SENSITIVE_NAME_RE = /(passw(or)?d|secret|token|api[_-]?key|apikey|csrf|session)/i;
+  const SENSITIVE_NAME_RE =
+    /(passw(or)?d|secret|token|api[_-]?key|apikey|csrf|xsrf|session|authorization|cookie|private[_-]?key|client[_-]?secret|credit[_-]?card|cvv|ssn|otp|pin)/i;
+  const SENSITIVE_QUERY_RE =
+    /^(token|key|api[_-]?key|apikey|secret|passw(or)?d|access[_-]?token|refresh[_-]?token|id[_-]?token|session|sid|sig|signature|auth|credential|client[_-]?secret|oauth[_-]?token|csrf[_-]?token|jwt|code)$/i;
+  const AUTH_HEADER_VALUE_RE = /\b(?:Bearer|Basic|Token|ApiKey)\s+\S+/i;
+  const TOKEN_VALUE_RE =
+    /eyJ[A-Za-z0-9_-]{8,}\.|\b(?:sk-|ghp_|nvapi-|AKIA|AIza|tvly-|xox[baprs]-)[A-Za-z0-9_-]+/;
 
-  const pill = document.createElement("div");
-  pill.id = "skillforge-rec-pill";
-  pill.textContent = "SkillForge-VL: Recording";
-  pill.style.cssText =
-    "position:fixed;right:14px;bottom:14px;z-index:2147483647;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#0b0f17;color:#38bdf8;border:1px solid #38bdf8;font:600 12px/1 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,0.35);pointer-events:none;";
-  document.documentElement.appendChild(pill);
+  ensurePill();
+  window.postMessage({ source: "SKILLFORGE_VL_NET_START" }, targetOrigin());
+
+  const observer = new MutationObserver(() => {
+    if (window.__skillforgeExtActive && !document.getElementById("skillforge-rec-pill")) {
+      ensurePill();
+    }
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  function shortTag(raw) {
+    let h = 2166136261;
+    const s = String(raw || "");
+    for (let i = 0; i < s.length; i += 1) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return `[REDACTED:${(h >>> 0).toString(16).padStart(8, "0")}]`;
+  }
+
+  function isSensitiveString(val) {
+    return AUTH_HEADER_VALUE_RE.test(val) || TOKEN_VALUE_RE.test(val);
+  }
+
+  function redactUrl(rawUrl) {
+    try {
+      const parsed = new URL(rawUrl, location.href);
+      if (parsed.username) parsed.username = shortTag(parsed.username);
+      if (parsed.password) parsed.password = shortTag(parsed.password);
+      if (parsed.hash) parsed.hash = shortTag(parsed.hash.slice(1));
+      for (const [k, v] of parsed.searchParams.entries()) {
+        if (SENSITIVE_QUERY_RE.test(k) || isSensitiveString(v)) {
+          parsed.searchParams.set(k, shortTag(v));
+        }
+      }
+      return parsed.toString();
+    } catch {
+      return String(rawUrl || "");
+    }
+  }
 
   async function redactLocal(val, el) {
     const type = ((el && el.getAttribute && el.getAttribute("type")) || "").toLowerCase();
-    const name = (el && el.getAttribute && (el.getAttribute("name") || el.getAttribute("id"))) || "";
+    const descriptor = el && el.getAttribute
+      ? [
+          el.getAttribute("name"),
+          el.getAttribute("id"),
+          el.getAttribute("autocomplete"),
+          el.getAttribute("aria-label"),
+          el.getAttribute("placeholder"),
+          el.getAttribute("data-testid"),
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : "";
     const isSensitive =
       type === "password" ||
-      SENSITIVE_NAME_RE.test(name) ||
-      /^Bearer\s+/i.test(val) ||
-      /^eyJ[A-Za-z0-9_-]{8,}\./.test(val);
+      SENSITIVE_NAME_RE.test(descriptor) ||
+      isSensitiveString(val);
     if (!isSensitive) return { value: val, redacted: false };
     try {
       const buf = new TextEncoder().encode(val);
@@ -35,7 +111,7 @@
         .slice(0, 8);
       return { value: `[REDACTED:${hex}]`, redacted: true };
     } catch {
-      return { value: "[REDACTED:00000000]", redacted: true };
+      return { value: shortTag(val), redacted: true };
     }
   }
 
@@ -70,13 +146,23 @@
     return undefined;
   }
 
+  function escapeAttrVal(value) {
+    return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  }
+
   function buildSelectors(el) {
     const list = [];
-    const testId =
-      el.getAttribute("data-testid") ||
-      el.getAttribute("data-test") ||
-      el.getAttribute("data-cy");
-    if (testId) list.push({ kind: "data-testid", value: `[data-testid="${testId}"]`, score: 1.0 });
+    for (const attr of ["data-testid", "data-test", "data-cy"]) {
+      const attrVal = el.getAttribute(attr);
+      if (attrVal) {
+        list.push({
+          kind: "data-testid",
+          value: `[${attr}="${escapeAttrVal(attrVal)}"]`,
+          score: 1.0,
+        });
+        break;
+      }
+    }
 
     const role = getRole(el);
     const label = getLabel(el);
@@ -88,17 +174,25 @@
     if (role && name) {
       list.push({
         kind: "role",
-        value: `role=${role}[name="${name.replace(/"/g, '\\"')}"]`,
+        value: `role=${role}[name="${escapeAttrVal(name)}"]`,
         score: 0.92,
         roleName: role,
         accessibleName: name,
       });
     }
-    if (label) list.push({ kind: "label", value: `label="${label}"`, score: 0.88 });
-    if (placeholder) list.push({ kind: "placeholder", value: `[placeholder="${placeholder}"]`, score: 0.82 });
+    if (label) {
+      list.push({ kind: "label", value: `label="${escapeAttrVal(label)}"`, score: 0.88 });
+    }
+    if (placeholder) {
+      list.push({
+        kind: "placeholder",
+        value: `[placeholder="${escapeAttrVal(placeholder)}"]`,
+        score: 0.82,
+      });
+    }
     if (el.id) list.push({ kind: "id", value: `#${CSS.escape(el.id)}`, score: 0.78 });
     if (text && (el.tagName === "BUTTON" || el.tagName === "A")) {
-      list.push({ kind: "text", value: `text="${text}"`, score: 0.7 });
+      list.push({ kind: "text", value: `text="${escapeAttrVal(text)}"`, score: 0.7 });
     }
 
     const parts = [];
@@ -129,7 +223,10 @@
     const attrs = {};
     for (const k of ["data-testid", "aria-label", "name", "type", "placeholder", "id", "href"]) {
       const v = el.getAttribute(k);
-      if (v) attrs[k] = String(v).slice(0, 120);
+      if (v) {
+        const cleaned = k === "href" ? redactUrl(v) : String(v);
+        attrs[k] = cleaned.slice(0, 120);
+      }
     }
     return {
       tag: el.tagName.toLowerCase(),
@@ -148,10 +245,30 @@
     };
   }
 
+  function resolveTargetElement(ev) {
+    const path = ev.composedPath ? ev.composedPath() : [ev.target];
+    const interactive = path.find(
+      (n) =>
+        n &&
+        n.nodeType === 1 &&
+        n.matches &&
+        n.matches('button, a, input, select, textarea, [role="button"], [role="link"]')
+    );
+    if (interactive) return interactive;
+    const firstEl = path.find((n) => n && n.nodeType === 1) || ev.target;
+    if (firstEl && firstEl.closest) {
+      return (
+        firstEl.closest('button, a, input, select, textarea, [role="button"], [role="link"]') ||
+        firstEl
+      );
+    }
+    return firstEl;
+  }
+
   async function reportInteraction(type, ev) {
     if (!window.__skillforgeExtActive) return;
-    const path = ev.composedPath ? ev.composedPath() : [ev.target];
-    const el = path.find((n) => n && n.nodeType === 1) || ev.target;
+    ensurePill();
+    const el = resolveTargetElement(ev);
     if (!el || el.id === "skillforge-rec-pill") return;
 
     let inputValue;
@@ -162,18 +279,20 @@
       inputRedacted = cleaned.redacted;
     }
 
-    chrome.runtime.sendMessage({
-      type: "RECORD_INTERACTION",
-      payload: {
-        type,
-        timestampIso: new Date().toISOString(),
-        pageUrl: location.href,
-        pageTitle: document.title,
-        inputValue,
-        inputRedacted,
-        element: snapshotElement(el),
-      },
-    }).catch(() => {});
+    chrome.runtime
+      .sendMessage({
+        type: "RECORD_INTERACTION",
+        payload: {
+          type,
+          timestampIso: new Date().toISOString(),
+          pageUrl: redactUrl(location.href),
+          pageTitle: document.title,
+          inputValue,
+          inputRedacted,
+          element: snapshotElement(el),
+        },
+      })
+      .catch(() => {});
   }
 
   window.addEventListener("click", (ev) => reportInteraction("click", ev), true);
@@ -183,16 +302,20 @@
   window.addEventListener("message", (ev) => {
     if (!window.__skillforgeExtActive) return;
     if (ev.source !== window || !ev.data || ev.data.source !== "SKILLFORGE_VL_NET") return;
-    chrome.runtime.sendMessage({
-      type: "RECORD_NETWORK",
-      payload: ev.data.payload,
-    }).catch(() => {});
+    chrome.runtime
+      .sendMessage({
+        type: "RECORD_NETWORK",
+        payload: ev.data.payload,
+      })
+      .catch(() => {});
   });
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg && msg.type === "STOP_CONTENT") {
       window.__skillforgeExtActive = false;
-      pill.style.display = "none";
+      window.postMessage({ source: "SKILLFORGE_VL_NET_STOP" }, targetOrigin());
+      const p = document.getElementById("skillforge-rec-pill");
+      if (p) p.style.display = "none";
     }
   });
 })();

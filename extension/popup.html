@@ -8,26 +8,31 @@
   <body>
     <header class="head">
       <div class="mark">SF</div>
-      <div>
+      <div class="head-copy">
         <h1>SkillForge-VL</h1>
         <p>Observable Skill Recorder</p>
+      </div>
+      <div id="rec-indicator" class="rec-indicator" hidden>
+        <span class="rec-dot"></span>
+        <span id="rec-timer">00:00</span>
       </div>
     </header>
 
     <div class="stats">
       <div class="stat"><span>Steps</span><strong id="stat-steps">0</strong></div>
       <div class="stat"><span>APIs</span><strong id="stat-net">0</strong></div>
-      <div class="stat"><span>Frames</span><strong id="stat-frames">0</strong></div>
+      <div class="stat"><span>Frames</span><strong id="stat-frames">0/6</strong></div>
       <div class="stat"><span>Redacted</span><strong id="stat-redacted">0</strong></div>
     </div>
 
     <div class="actions">
       <button id="btn-start" class="btn primary" type="button">Start Recording</button>
       <button id="btn-stop" class="btn secondary" type="button" disabled>Stop &amp; Export .skillpack</button>
+      <button id="btn-cancel" class="btn cancel" type="button" hidden>Cancel</button>
     </div>
 
-    <p class="status" id="status">Ready. Secrets are redacted locally before export.</p>
-    <a class="foot-link" href="https://github.com/kittenlabsxrm-web" target="_blank" rel="noreferrer">
+    <p class="status" id="status">Ready. Text inputs &amp; API tokens are redacted locally (screenshots capture visible tab).</p>
+    <a class="foot-link" href="https://skillforge.kittenlabs.dev/?tab=sandbox" target="_blank" rel="noreferrer">
       Open SkillForge-VL Workbench
     </a>
 

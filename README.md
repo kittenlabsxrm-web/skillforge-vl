@@ -22,43 +22,54 @@ flowchart LR
 
 Pure pixel-only screen recordings tell a vision model *what* a user intended, but hide stable selectors, request schemas, auth flows, and pagination cursors. SkillForge-VL separates evidence from synthesis:
 
-1. **Layer 1 - Local Observable Capture (`.skillpack`) & Mandatory Redaction**
-   - Two capture paths: a **zero-build Manifest V3 Chrome Extension (`extension/`)** for real websites, and a Playwright/CDP CLI recorder (`npm run capture`).
+1. **Layer 1: Local Observable Capture (`.skillpack`) & Mandatory Redaction**
+   - Two capture paths: a **zero-build Manifest V3 Chrome Extension (`extension/`)** for real websites (Fetch + XHR interception, `Blob` export, origin-scoped messaging), and a Playwright/CDP CLI recorder (`npm run capture`).
    - Captures synchronized visual frames, Shadow-DOM-aware ranked selector chains (`data-testid > role+name > label > placeholder > id > text > css > xpath`), and API/XHR/Fetch traces.
-   - Redacts cookies, authorization headers, API keys, JWTs, CSRF tokens, sensitive query params, sensitive JSON fields, and password inputs **locally before anything leaves the machine** (`[REDACTED:<8-hex>]`).
-2. **Layer 2 - Direct Nebius Token Factory Compilation**
-   - Enforces a `*.nebius.com` hostname guardrail so all inference calls `https://api.tokenfactory.nebius.com/v1` directly (no third-party router or proxy).
-   - Uses `chat_template_kwargs: { enable_thinking: false }` for structured JSON extraction, cutting smoke-test completion tokens by 14x (`168 -> 12` tokens).
-   - Compiles API-first (`fetch` + `Zod`) wherever an equivalent endpoint is observed, supports `{{param}}` path templates, and blocks fabricated selectors or uncaptured endpoints via `enforceEvidenceBindings()`.
+   - Redacts cookies, authorization headers, API keys (`sk-`, `ghp_`, `nvapi-`, `AKIA`, `AIza`, `hf_`, `npm_`, `SG.`, `ATATT`), PEM private keys, JWTs, CSRF tokens, sensitive query params, URL userinfo/hash fragments, multipart/form-data fields, KV-pair secret arrays, and password/sensitive inputs **locally before anything leaves the machine** (`[REDACTED:<8-hex>]`), with server-side re-redaction on `/api/compile`.
+   - Honest disclosure: screenshots capture the visible tab and are not OCR-masked.
+2. **Layer 2: Direct Nebius Token Factory Compilation**
+   - Enforces a `*.nebius.com` hostname guardrail (blocking userinfo, query strings, and fragments) so all inference calls `https://api.tokenfactory.nebius.com/v1` directly (no third-party router or proxy).
+   - Uses `chat_template_kwargs: { enable_thinking: false }` for structured JSON extraction.
+   - Compiles API-first (`fetch` + `Zod`) wherever an equivalent endpoint is observed, supports `{{param}}` path templates, and runs `enforceEvidenceBindings()` in **both** the CLI compiler and Cloudflare Worker `/api/compile` (never allowing an LLM to self-stamp `verified`).
    - Raw video-only inputs are honestly labeled `draft_unbound` until DOM/HAR evidence is attached.
-3. **Layer 3 - Independent Read-Back Verification & Tiered Self-Healing**
-   - Executes compiled skills with swapped input parameters and independent `GET` read-back assertions before stamping `verified`.
-   - Runtime uses **0 VLM calls**; only UI drift escalates through Tier 0 (`$0` static fallback chain) -> Tier 1 (`Lightning` live DOM match) -> Tier 2 (`Super VL` old-vs-new screenshot visual re-grounding).
+3. **Layer 3: Independent Read-Back Verification, Hardened MCP Server & Tiered Self-Healing**
+   - Emitted standalone MCP servers enforce origin allowlists, block cloud metadata IPs (`169.254.169.254`) and private ranges by default, set `redirect: "manual"` and `30s` timeouts, strip unsafe headers (`authorization`, `host`, `cookie`, `content-length`), and scope `SKILLFORGE_AUTH_TOKEN` strictly to the matching auth origin.
+   - Runtime uses **0 VLM calls**; only UI drift escalates through Tier 0 (`$0` static fallback chain) -> Tier 1 (`Nemotron-3_5-Lightning` live DOM rescue) -> Tier 2 (`Nemotron-3.5-Super-VL` visual re-grounding comparing reference vs live screenshots). Every healing event honestly records `attemptedTiers` and `skippedTiers`.
 
-## Real Verified Benchmarks (Direct Nebius Token Factory)
+## Dual-Track Flagships (to-C & to-B)
 
-### Gate 0 - Live API Smoke Test
+SkillForge-VL validates both **consumer public web (to-C)** and **authenticated enterprise operations (to-B)**:
+
+- **Real Public to-C (`openstreetmap-search`)**: Captures `Pike Place Market Seattle` on public `nominatim.openstreetmap.org`, compiles live via Nebius `Lightning + Super VL` (`5197 ms`, `$0.003178`), executes the Nebius-compiled URL template (`q`, `polygon_geojson`, `format`), and verifies swapped queries (`Kyoto hotel`, `Austin coffee`) with relevance assertions (`885 ms`, `$0` runtime LLM cost).
+- **to-B Chaos & Security Lab (`orderdesk-refund`)**: Controlled authenticated ops console with unlabeled green SVG refund vs red void icon buttons. Exercises 11-field local redaction, parameterized `POST /api/orders/{{orderId}}/refund`, live Nebius `Lightning + Super VL` compile (`5365 ms`, `$0.005809`), Track B `0/4 -> 4/4` icon disambiguation, and the full **Tier 0 -> Tier 1 -> Tier 2** visual self-healing cascade (kept local because destructive mutation tests cannot ethically run on third-party production sites).
+- **to-B Control (`kittentracker-issue`)**: Clean semantic `data-testid` local baseline compiled offline for deterministic CI regression testing (`15 ms` Gate 1 replay, `11` redacted fields, Tier-0 `$0` Chaos fallback).
+
+## Verified Benchmarks (Direct Nebius Token Factory)
+
+### Gate 0: Live API Smoke Test
 
 | Model | Latency | Output Tokens (`enable_thinking: false`) | Est. Cost | Result |
 | :--- | :---: | :---: | :---: | :--- |
 | `nvidia/Nemotron-3_5-Lightning` | `441 ms` | `14` | `$0.000023` | `{"ok": true, "tier": "lightning"}` |
 | `nvidia/Nemotron-3.5-Super-VL` (`image_url`) | `523 ms` | `18` | `$0.000106` | `{"ok": true, "dominantColor": "blue"}` |
 
-### Gate 1 & Gate 2 - End-to-End Verification & Chaos Self-Healing
+### Gate 1 & Gate 2: End-to-End Verification & Tiered Self-Healing
 
-| Scenario | Capture Type | Swapped-Param Runtime | Runtime LLM Cost | Self-Healing Proof |
-| :--- | :--- | :---: | :---: | :--- |
-| **OpenStreetMap Search** (`openstreetmap-search`) | Real public to-C site | `938 ms` (`Kyoto hotel`, `Austin coffee`) | **`$0`** | Live public JSON read-back passed (`compile: 4.39s, $0.00247`) |
-| **KittenTracker Issues** (`kittentracker-issue`) | Controlled DOM baseline | `14 ms` (2 runs) | **`$0`** | Tier 0 `$0` fallback (`data-testid` -> `role=button`) |
-| **OrderDesk Refund** (`orderdesk-refund`) | High visual ambiguity | `6 ms` (2 runs) | **`$0`** | **Tier 2 `Super VL`**: all 4 static selectors broken -> visually re-grounded `button:has-text("Process Refund Now")` (`4.81s, $0.00061`, read-back verified) |
+| Scenario | Track / Type | Live Compile Telemetry | Swapped-Param Runtime | Runtime LLM Cost | Self-Healing Proof |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **OpenStreetMap Search** (`openstreetmap-search`) | Real public to-C | `Lightning` `1115 ms` + `Super VL` `4082 ms` (`$0.003178`) | `885 ms` (`Kyoto hotel`, `Austin coffee`) | **`$0`** | Read-only public site (Chaos DOM tested on OrderDesk) |
+| **OrderDesk Refund** (`orderdesk-refund`) | to-B Chaos & Security Lab (`11` redacted) | `Lightning` `1176 ms` + `Super VL` `4189 ms` (`$0.005809`) | `5 ms` (2 runs, `{{orderId}}`) | **`$0`** | **Full Cascade (`attemptedTiers: [0, 1, 2]`)**: Tier 0 failed -> Tier 1 `Lightning` failed (`763 ms`, `$0.000108`) -> Tier 2 `Super VL` picked green SVG `moved-action-v9` over red decoy (`$0.000718`, cascade `6032 ms`, `GET /api/orders` confirmed `ORD-8802` refunded `$51.25`) |
+| **KittenTracker Issues** (`kittentracker-issue`) | to-B Control (`11` redacted) | Offline baseline | `15 ms` (2 runs) | **`$0`** | Tier 0 `$0` fallback (`data-testid` -> `role=button`) |
 
-### Gate 3 - Live `Nemotron-3.5-Super-VL` Multimodal Ablation (`text_only` vs `multimodal`)
+### Gate 3: Live `Nemotron-3.5-Super-VL` Multimodal Ablation (`text_only` vs `multimodal`, `n=1` pilot)
 
 | Track | Pack / Target | `text_only` (`0` frames) | `multimodal` (with keyframes) | Multimodal Cost |
 | :--- | :--- | :---: | :---: | :---: |
 | **Track A: Full Compile** | `kittentracker-issue` (clean DOM control) | `6/6` | `6/6` | `$0.0043` |
 | **Track A: Full Compile** | `orderdesk-refund` (icon-only ambiguity) | `4/6` (0/2 params) | **`6/6` (2/2 params)** | `$0.0048` |
 | **Track B: Icon Only (no HAR)** | `orderdesk-step4-icon` | `0/4` (all `unknown`) | **`4/4` (`refund / ORD-8802 / disputed / green`)** | `$0.0007` |
+
+Raw machine-readable reports are committed under `public/flagships/ablation-report.json`, `public/flagships/tier2-heal-report.json`, and each flagship `bundle.json`.
 
 ## Chrome Extension (`extension/`, Manifest V3)
 
@@ -67,7 +78,7 @@ Load locally with zero build step (minimal permissions: `activeTab`, `scripting`
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Click **Load unpacked** and select `extension/`.
 3. Visit any real website, click the **SkillForge-VL** toolbar icon, press **Start Recording**, perform your workflow, then click **Stop & Export `.skillpack`**.
-4. Upload the downloaded `.skillpack.json` in the Workbench **Live Compile Sandbox** tab to compile directly on Nebius Token Factory.
+4. Upload the downloaded `.skillpack.json` in the Workbench **Live Compile Sandbox** tab (`?tab=sandbox`) to compile directly on Nebius Token Factory.
 
 ## Local Development & Verification Commands
 
@@ -76,10 +87,9 @@ Requirements: Node.js 22+ and Google Chrome or Microsoft Edge.
 ```bash
 npm install
 npm run typecheck
-npm test
+npm test                      # 42 unit & security tests
 npm run demo:capture-local    # Local redaction + .skillpack capture check (0 secret leaks)
 npm run demo:e2e-local        # Gate 1 swapped-param + Gate 2 Tier-0 + MCP stdio check
-npm run build:flagship        # Build KittenTracker + OrderDesk flagship bundles
 npm run dev:web               # Run Cloudflare Workers workbench locally (BYOK or .dev.vars)
 ```
 
@@ -87,12 +97,13 @@ Live Nebius commands (copy `.dev.vars.example` to `.dev.vars` and set `NEBIUS_AP
 
 ```bash
 npm run smoke:nebius          # Gate 0 live API smoke test
-npm run build:osm-flagship    # Real public OpenStreetMap capture + compile + live Gate 1
-npm run demo:heal-tier2       # Live Tier-2 Super VL visual re-grounding proof
+npm run build:osm-flagship    # Real public OpenStreetMap capture + live Nebius compile + Gate 1
+npm run demo:heal-tier2       # Live Tier 0 -> Tier 1 Lightning -> Tier 2 Super VL cascade
+npm run build:flagship        # Build OrderDesk (live telemetry if key set) + KittenTracker
 npm run bench:ablation        # Gate 3 Track A + Track B live ablation report
 ```
 
 ## Attribution & License
 
 - OpenStreetMap search flagship data: **Map data © OpenStreetMap contributors** (respects Nominatim usage policy: custom `User-Agent`, `<= 1 req/s`).
-- MIT License - see [LICENSE](LICENSE).
+- MIT License: see [LICENSE](LICENSE).

@@ -11,11 +11,27 @@ import type { CompiledStep } from "../schema/workflow-ir.js";
 export interface HealingEvent {
   stepId: string;
   tier: 0 | 1 | 2;
+  attemptedTiers?: Array<0 | 1 | 2>;
+  skippedTiers?: Array<0 | 1 | 2>;
+  tier1Telemetry?: {
+    model: string;
+    latencyMs: number;
+    costUsd: number;
+    error?: string;
+  };
   failedSelectors: string[];
   healedSelector: SelectorCandidate;
   latencyMs: number;
   costUsd: number;
   reason: string;
+}
+
+function stripMarkdownCodeFences(text: string): string {
+  return text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
 }
 
 export interface ResolveLocatorOptions {
@@ -43,9 +59,15 @@ export function selectorCandidateToPlaywright(
   candidate: SelectorCandidate
 ): Locator {
   switch (candidate.kind) {
-    case "data-testid":
+    case "data-testid": {
+      const v = candidate.value.trim();
+      return v.startsWith("[") ? page.locator(v) : page.getByTestId(v);
+    }
+    case "id": {
+      const v = candidate.value.trim();
+      return v.startsWith("#") || v.startsWith("[") ? page.locator(v) : page.locator(`#${v}`);
+    }
     case "placeholder":
-    case "id":
     case "css":
       return page.locator(candidate.value);
     case "role": {
@@ -126,6 +148,7 @@ export async function resolveLocatorWithHealing(
         healingEvent: {
           stepId: step.id,
           tier: 0,
+          attemptedTiers: [0],
           failedSelectors,
           healedSelector: candidate,
           latencyMs: Date.now() - started,
@@ -138,8 +161,15 @@ export async function resolveLocatorWithHealing(
     }
   }
 
+  let tier1Attempted = false;
+  let tier1Skipped = Boolean(options.skipTier1);
+  let tier1Telemetry: HealingEvent["tier1Telemetry"];
+
   // Tier 1: Nebius Lightning DOM candidate rescue
   if (options.nebiusClient && !options.skipTier1) {
+    tier1Attempted = true;
+    const t1Started = Date.now();
+    const t1Model = options.lightningModel ?? DEFAULT_LIGHTNING_MODEL;
     const liveCandidates = await page.evaluate(() => {
       const els = Array.from(
         document.querySelectorAll("button, a, input, select, textarea, [role]")
@@ -157,7 +187,7 @@ export async function resolveLocatorWithHealing(
 
     try {
       const t1 = await options.nebiusClient.chatCompletion({
-        model: options.lightningModel ?? DEFAULT_LIGHTNING_MODEL,
+        model: t1Model,
         messages: [
           {
             role: "system",
@@ -174,7 +204,15 @@ export async function resolveLocatorWithHealing(
         chat_template_kwargs: { enable_thinking: false },
         response_format: { type: "json_object" },
       });
-      const parsed = JSON.parse(t1.content) as { kind: SelectorCandidate["kind"]; value: string };
+      tier1Telemetry = {
+        model: t1.telemetry.model,
+        latencyMs: t1.telemetry.latencyMs,
+        costUsd: t1.telemetry.estimatedCostUsd,
+      };
+      const parsed = JSON.parse(stripMarkdownCodeFences(t1.content)) as {
+        kind: SelectorCandidate["kind"];
+        value: string;
+      };
       const healed: SelectorCandidate = { kind: parsed.kind, value: parsed.value, score: 0.75 };
       const loc = selectorCandidateToPlaywright(page, healed).first();
       await loc.waitFor({ state: "visible", timeout: timeoutMs });
@@ -185,6 +223,8 @@ export async function resolveLocatorWithHealing(
         healingEvent: {
           stepId: step.id,
           tier: 1,
+          attemptedTiers: [0, 1],
+          tier1Telemetry,
           failedSelectors,
           healedSelector: healed,
           latencyMs: Date.now() - started,
@@ -192,16 +232,43 @@ export async function resolveLocatorWithHealing(
           reason: "Static fallbacks failed; Nebius Lightning matched surviving DOM element.",
         },
       };
-    } catch {
+    } catch (err) {
+      tier1Telemetry = {
+        model: tier1Telemetry?.model ?? t1Model,
+        latencyMs: tier1Telemetry?.latencyMs ?? Date.now() - t1Started,
+        costUsd: tier1Telemetry?.costUsd ?? 0,
+        error: err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200),
+      };
       // Fall through to Tier 2
     }
+  } else if (!options.skipTier1) {
+    tier1Skipped = true;
   }
 
-  // Tier 2: Nebius Super VL visual re-grounding
+  // Tier 2: Nebius Super VL visual re-grounding (maps visual target bbox to surviving DOM selector)
   if (options.nebiusClient && options.referenceFramePath) {
     const liveBuf = await page.screenshot({ type: "png" });
     const liveDataUrl = `data:image/png;base64,${liveBuf.toString("base64")}`;
     const refDataUrl = await imageFileToDataUrl(options.referenceFramePath);
+    const liveVisualCandidates = await page.evaluate(() => {
+      const els = Array.from(
+        document.querySelectorAll("button, a, input, select, textarea, [role]")
+      ).slice(0, 60);
+      return els
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            tag: el.tagName.toLowerCase(),
+            testId: el.getAttribute("data-testid") || undefined,
+            id: el.getAttribute("id") || undefined,
+            role: el.getAttribute("role") || undefined,
+            ariaLabel: el.getAttribute("aria-label") || undefined,
+            text: (el.textContent || "").trim().slice(0, 40) || undefined,
+            bbox: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+          };
+        })
+        .filter((c) => c.bbox[2]! > 0 && c.bbox[3]! > 0);
+    });
 
     const t2 = await options.nebiusClient.chatCompletion({
       model: options.superVlModel ?? DEFAULT_SUPER_VL_MODEL,
@@ -209,12 +276,19 @@ export async function resolveLocatorWithHealing(
         {
           role: "system",
           content:
-            'Compare the reference screenshot (image 1) and the updated UI screenshot (image 2). Return a Playwright selector string for the equivalent element for the intent. Reply strictly with JSON: {"kind":"text"|"css"|"id","value":"<selector>"}',
+            'Compare the reference screenshot (image 1) and the updated UI screenshot (image 2). Visually identify the target element matching the intent, then pick its matching surviving candidate from liveCandidates (using bbox [x,y,w,h] on the 1280x720 viewport). Prefer id or data-testid selectors from liveCandidates. Reply strictly with JSON: {"kind":"data-testid"|"id"|"css"|"text","value":"<selector>"}',
         },
         {
           role: "user",
           content: [
-            { type: "text", text: `Intent: ${step.intent}. Failed selectors: ${failedSelectors.join(", ")}` },
+            {
+              type: "text",
+              text: JSON.stringify({
+                intent: step.intent,
+                failedSelectors,
+                liveCandidates: liveVisualCandidates,
+              }),
+            },
             { type: "image_url", image_url: { url: refDataUrl } },
             { type: "image_url", image_url: { url: liveDataUrl } },
           ],
@@ -225,7 +299,10 @@ export async function resolveLocatorWithHealing(
       chat_template_kwargs: { enable_thinking: false },
       response_format: { type: "json_object" },
     });
-    const parsed = JSON.parse(t2.content) as { kind: SelectorCandidate["kind"]; value: string };
+    const parsed = JSON.parse(stripMarkdownCodeFences(t2.content)) as {
+      kind: SelectorCandidate["kind"];
+      value: string;
+    };
     const healed: SelectorCandidate = { kind: parsed.kind, value: parsed.value, score: 0.7 };
     const loc = selectorCandidateToPlaywright(page, healed).first();
     await loc.waitFor({ state: "visible", timeout: timeoutMs });
@@ -236,11 +313,16 @@ export async function resolveLocatorWithHealing(
       healingEvent: {
         stepId: step.id,
         tier: 2,
+        attemptedTiers: tier1Attempted ? [0, 1, 2] : [0, 2],
+        ...(tier1Skipped ? { skippedTiers: [1] as Array<0 | 1 | 2> } : {}),
+        ...(tier1Attempted && tier1Telemetry ? { tier1Telemetry } : {}),
         failedSelectors,
         healedSelector: healed,
         latencyMs: Date.now() - started,
         costUsd: t2.telemetry.estimatedCostUsd,
-        reason: "Tier 0 & Tier 1 failed; Nebius Super VL visually re-grounded the target element.",
+        reason: tier1Attempted
+          ? "Tier 0 and Tier 1 (Nebius Lightning) failed; Nebius Super VL visually re-grounded the target element."
+          : "Tier 0 failed (Tier 1 skipped); Nebius Super VL visually re-grounded the target element.",
       },
     };
   }

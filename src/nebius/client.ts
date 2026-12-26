@@ -74,6 +74,12 @@ export function assertDirectNebiusBaseUrl(rawUrl: string): string {
   if (parsed.protocol !== "https:") {
     throw new Error(`Nebius base URL must use https: ${rawUrl}`);
   }
+  if (parsed.username || parsed.password) {
+    throw new Error(`Nebius base URL must not contain userinfo credentials: ${rawUrl}`);
+  }
+  if (parsed.search || parsed.hash || rawUrl.includes("?") || rawUrl.includes("#")) {
+    throw new Error(`Nebius base URL must not contain query parameters or fragments: ${rawUrl}`);
+  }
   const host = parsed.hostname.toLowerCase();
   if (host !== "nebius.com" && !host.endsWith(".nebius.com")) {
     throw new Error(

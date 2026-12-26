@@ -1,11 +1,22 @@
 {
-  "generatedAtIso": "2026-12-26T04:17:05.778Z",
+  "generatedAtIso": "2026-12-26T04:32:13.894Z",
   "status": "passed_live",
   "model": "nvidia/Nemotron-3.5-Super-VL",
-  "mutation": "Mutated data-testid -> \"moved-action-v9\", id -> \"btn-relocated-v9\", text -> \"Process Refund Now\", and wrapped button in a new <div>.",
+  "mutation": "Stripped data-testid/id/text/aria-label on #confirm-refund-btn -> unlabeled green SVG icon (\"moved-action-v9\" / \"#btn-relocated-v9\"), added decoy unlabeled red X icon (\"moved-action-v8\" / \"#btn-relocated-v8\"), wrapped both in a new <div>.",
   "healingEvent": {
     "stepId": "orderdesk-confirm-refund",
     "tier": 2,
+    "attemptedTiers": [
+      0,
+      1,
+      2
+    ],
+    "tier1Telemetry": {
+      "model": "nvidia/Nemotron-3_5-Lightning",
+      "latencyMs": 763,
+      "costUsd": 0.000108,
+      "error": "locator.waitFor: Timeout 800ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[data-testid=\"refund-confirm\"]').first() to be visible\u001b[22m\n"
+    },
     "failedSelectors": [
       "data-testid:[data-testid=\"refund-confirm\"]",
       "role:role=button[name=\"Confirm\"]",
@@ -13,13 +24,25 @@
       "text:text=\"Confirm\""
     ],
     "healedSelector": {
-      "kind": "css",
-      "value": "button:has-text(\"Process Refund Now\")",
+      "kind": "data-testid",
+      "value": "moved-action-v9",
       "score": 0.7
     },
-    "latencyMs": 4810,
-    "costUsd": 0.000613,
-    "reason": "Tier 0 & Tier 1 failed; Nebius Super VL visually re-grounded the target element."
+    "latencyMs": 6032,
+    "costUsd": 0.000718,
+    "reason": "Tier 0 and Tier 1 (Nebius Lightning) failed; Nebius Super VL visually re-grounded the target element."
+  },
+  "attemptedTiers": [
+    0,
+    1,
+    2
+  ],
+  "skippedTiers": [],
+  "tier1Telemetry": {
+    "model": "nvidia/Nemotron-3_5-Lightning",
+    "latencyMs": 763,
+    "costUsd": 0.000108,
+    "error": "locator.waitFor: Timeout 800ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[data-testid=\"refund-confirm\"]').first() to be visible\u001b[22m\n"
   },
   "readbackVerified": true,
   "persistedOrder": {

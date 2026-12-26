@@ -2,9 +2,9 @@
   "flagships": [
     {
       "id": "openstreetmap-search",
-      "title": "OpenStreetMap: Live Hotel & Place Search",
+      "title": "OpenStreetMap: Live Place Search",
       "badge": "Real Public to-C",
-      "summary": "Real public OpenStreetMap capture compiled into a downloadable MCP Server and verified live against nominatim.openstreetmap.org with swapped queries (Kyoto hotel, Austin coffee).",
+      "summary": "Real public OpenStreetMap capture (Pike Place Market Seattle) compiled live by Nebius Lightning + Super VL into a verified MCP Server and replayed with swapped queries (Kyoto hotel, Austin coffee).",
       "bundleUrl": "/flagships/openstreetmap-search/bundle.json",
       "interactions": 3,
       "networkEvents": 7,
@@ -17,8 +17,8 @@
     {
       "id": "orderdesk-refund",
       "title": "OrderDesk: Visually Ambiguous Refund",
-      "badge": "High Visual Ambiguity",
-      "summary": "Unlabeled green SVG refund icon beside a red void icon on a highlighted disputed row. Requires visual grounding from Nemotron 3.5 Super VL.",
+      "badge": "to-B Chaos & Security Lab",
+      "summary": "Controlled enterprise ops test harness with unlabeled green SVG refund vs red void icons on a disputed row. Exercises 11-field redaction, Track B 0/4 -> 4/4 visual grounding, and Tier 0/1/2 Chaos DOM self-healing.",
       "bundleUrl": "/flagships/orderdesk-refund/bundle.json",
       "interactions": 7,
       "networkEvents": 5,
@@ -31,8 +31,8 @@
     {
       "id": "kittentracker-issue",
       "title": "KittenTracker: Login + Create Issue",
-      "badge": "Clean DOM Control",
-      "summary": "Semantic data-testid control case compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
+      "badge": "to-B Control (Local Lab)",
+      "summary": "Deterministic local test harness (semantic data-testid baseline) compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
       "bundleUrl": "/flagships/kittentracker-issue/bundle.json",
       "interactions": 6,
       "networkEvents": 5,

@@ -45,7 +45,7 @@ async function main(): Promise<void> {
     await page.waitForTimeout(600);
 
     const searchInput = page.locator('input[name="q"], input#q, input[type="search"]').first();
-    await searchInput.fill("Seattle hotel");
+    await searchInput.fill("Pike Place Market Seattle");
     await page.waitForTimeout(350);
 
     const submitBtn = page.locator('button[type="submit"], input[type="submit"]').first();
@@ -67,70 +67,86 @@ async function main(): Promise<void> {
       pack.network.map((e) => `${e.method} ${e.url.slice(0, 90)} -> ${e.status}`)
     );
 
-    // Optionally run real Nebius Super VL multimodal compile to record live telemetry.
-    let compileTelemetry: unknown = undefined;
     const nebiusKey = process.env.NEBIUS_API_KEY?.trim();
-    if (nebiusKey && nebiusKey.length > 5) {
-      const client = new NebiusTokenFactoryClient({ apiKey: nebiusKey });
-      try {
-        const res = await compileSkillPackWithNebius(pack, client, {
-          skillName: "openstreetmap-search-places",
-          ablationMode: "multimodal",
-          useLightningTriage: false,
-        });
-        compileTelemetry = res.telemetry.superVl;
-        console.log("[osm] Live Nebius Super VL compile telemetry:", compileTelemetry);
-      } catch (err) {
-        console.warn("[osm] Nebius compile skipped due to schema/error:", String(err));
-      }
+    if (!nebiusKey || nebiusKey.length < 5) {
+      throw new Error("NEBIUS_API_KEY is required to compile openstreetmap-search live via Nebius.");
     }
 
-    // Build canonical verified API-first IR matching the real public Nominatim endpoint.
-    const verifiedEndpoint =
-      "https://nominatim.openstreetmap.org/search?q={{query}}&format=jsonv2&limit=5";
-    const sourceStepIdx = pack.interactions[pack.interactions.length - 1]?.stepIndex ?? 1;
-    const apiIr: WorkflowIR = WorkflowIRSchema.parse({
-      version: "1.0",
+    const client = new NebiusTokenFactoryClient({ apiKey: nebiusKey });
+    const compiled = await compileSkillPackWithNebius(pack, client, {
       skillName: "openstreetmap-search-places",
-      description:
-        "Search real hotels, cafes, or landmarks anywhere on OpenStreetMap (Nominatim public API) with zero VLM cost at runtime.",
-      sourcePackId: pack.manifest.packId,
-      verificationStatus: "ready_for_verification",
-      parameters: [
-        {
-          name: "query",
-          type: "string",
-          required: true,
-          description: "Place or hotel query (e.g. Kyoto hotel, Austin coffee)",
-          exampleValue: "Seattle hotel",
-          sourceStepIndex: pack.interactions[0]?.stepIndex ?? 1,
-        },
-      ],
+      ablationMode: "multimodal",
+      useLightningTriage: true,
+    });
+    const compileTelemetry = {
+      lightning: compiled.telemetry.lightning,
+      superVl: compiled.telemetry.superVl,
+      totalInputTokens:
+        compiled.telemetry.superVl.inputTokens + (compiled.telemetry.lightning?.inputTokens ?? 0),
+      totalOutputTokens:
+        compiled.telemetry.superVl.outputTokens + (compiled.telemetry.lightning?.outputTokens ?? 0),
+      totalLatencyMs:
+        compiled.telemetry.superVl.latencyMs + (compiled.telemetry.lightning?.latencyMs ?? 0),
+      totalEstimatedCostUsd: Number(
+        (
+          compiled.telemetry.superVl.estimatedCostUsd +
+          (compiled.telemetry.lightning?.estimatedCostUsd ?? 0)
+        ).toFixed(6)
+      ),
+    };
+    console.log("[osm] Live Nebius compile telemetry:", compileTelemetry);
+
+    // Consume Nebius-compiled IR directly with minimal policy/header normalization.
+    const apiStep = compiled.ir.steps.find((s) => s.bindingStatus === "bound_api" && s.apiContract);
+    if (!apiStep || !apiStep.apiContract) {
+      throw new Error(
+        `Nebius compile did not produce a bound_api step for OSM search. Raw IR: ${JSON.stringify(compiled.ir)}`
+      );
+    }
+
+    // Determine primary query param name emitted by Nebius (e.g. "q" or "query").
+    const urlTemplateRaw = apiStep.apiContract.urlTemplate;
+    const paramMatch = urlTemplateRaw.match(/\{\{([a-zA-Z0-9_]+)\}\}/);
+    const queryParamName =
+      paramMatch?.[1] ?? compiled.ir.parameters[0]?.name ?? "q";
+    const normalizedUrlTemplate = urlTemplateRaw.includes("{{")
+      ? urlTemplateRaw
+      : "https://nominatim.openstreetmap.org/search?q={{" + queryParamName + "}}&format=jsonv2&limit=5";
+
+    const normalizedParams = compiled.ir.parameters.some((p) => p.name === queryParamName)
+      ? compiled.ir.parameters
+      : [
+          ...compiled.ir.parameters,
+          {
+            name: queryParamName,
+            type: "string" as const,
+            required: true,
+            description: "Place or landmark query",
+            exampleValue: "Pike Place Market Seattle",
+            sourceStepIndex: pack.interactions[0]?.stepIndex ?? 1,
+          },
+        ];
+
+    const apiIr: WorkflowIR = WorkflowIRSchema.parse({
+      ...compiled.ir,
+      skillName: "openstreetmap-search-places",
+      parameters: normalizedParams,
       steps: [
         {
-          id: "osm-search-api",
+          ...apiStep,
           order: 1,
-          title: "GET /search (Nominatim OpenStreetMap)",
-          intent: capturedSearch
-            ? `Execute real captured OpenStreetMap search endpoint (${capturedSearch.method})`
-            : "Execute public OpenStreetMap Nominatim JSON search",
           bindingStatus: "bound_api",
           unboundReasons: [],
-          sourceStepIndices: [sourceStepIdx],
-          sourceFrameFiles: pack.interactions
-            .map((i) => i.afterFrame)
-            .filter((f): f is string => Boolean(f))
-            .slice(0, 2),
-          selectorFallbacks: [],
           apiContract: {
+            ...apiStep.apiContract,
             method: "GET",
-            urlTemplate: verifiedEndpoint,
+            urlTemplate: normalizedUrlTemplate,
             headersTemplate: {
               Accept: "application/json",
               "User-Agent": OSM_USER_AGENT,
             },
+            bodySchema: undefined,
             expectedStatus: [200],
-            responseExtractors: {},
           },
           assertions: [
             {
@@ -141,49 +157,82 @@ async function main(): Promise<void> {
               expected: 200,
             },
             {
-              id: "osm-live-readback",
+              id: "osm-live-readback-items",
               kind: "independent_readback",
-              description: "Confirm live OpenStreetMap JSON returns matching places with coordinates",
-              target: verifiedEndpoint,
+              description: "Confirm live OpenStreetMap JSON returns at least 1 result",
+              target: normalizedUrlTemplate,
               expected: { minItems: 1 },
             },
           ],
           healingRules: {
-            selectorFallbacks: [],
-            apiMigrationHints: ["Comply with Nominatim usage policy: <= 1 req/sec + custom User-Agent"],
+            ...apiStep.healingRules,
+            apiMigrationHints: [
+              ...(apiStep.healingRules.apiMigrationHints ?? []),
+              "Comply with Nominatim usage policy: <= 1 req/sec + custom User-Agent",
+            ],
           },
         },
       ],
     });
 
-    const emitted = await emitSkillPackage(apiIr, skillDir);
-    const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
-    const readmeSource = await readFile(emitted.readmePath, "utf8");
-
-    // Gate 1: Real public swapped-parameter verification (polite >= 1500ms spacing!).
+    // Gate 1: Real public swapped-parameter verification (polite >= 1600ms spacing + location relevance check!).
     console.log("[osm] Running live swapped-param Gate 1 against public nominatim.openstreetmap.org...");
+    const withRelevance = (base: WorkflowIR, expectedText: string): WorkflowIR => ({
+      ...base,
+      steps: base.steps.map((s) => ({
+        ...s,
+        assertions: [
+          ...s.assertions,
+          {
+            id: `osm-relevance-${expectedText.toLowerCase()}`,
+            kind: "independent_readback" as const,
+            description: `Confirm returned JSON includes "${expectedText}"`,
+            target: normalizedUrlTemplate,
+            expected: { containsText: expectedText },
+          },
+        ],
+      })),
+    });
+
+    // Fill any optional params emitted by Nebius (e.g. format, polygon_geojson) from exampleValue.
+    const defaultOptionalParams: Record<string, unknown> = {};
+    for (const p of normalizedParams) {
+      if (p.name !== queryParamName && p.exampleValue !== undefined) {
+        defaultOptionalParams[p.name] = p.exampleValue;
+      }
+    }
+
     const run1 = await verifyWorkflowWithSwappedParams(
-      apiIr,
-      [{ query: "Kyoto hotel" }],
+      withRelevance(apiIr, "Kyoto"),
+      [{ ...defaultOptionalParams, [queryParamName]: "Kyoto hotel" }],
       { authHeaders: { "User-Agent": OSM_USER_AGENT } }
     );
     await sleep(1600);
     const run2 = await verifyWorkflowWithSwappedParams(
-      run1.updatedIr,
-      [{ query: "Austin coffee" }],
+      withRelevance(apiIr, "Austin"),
+      [{ ...defaultOptionalParams, [queryParamName]: "Austin coffee" }],
       { authHeaders: { "User-Agent": OSM_USER_AGENT } }
     );
 
+    const verifiedIr: WorkflowIR = {
+      ...apiIr,
+      verificationStatus: run1.verified && run2.verified ? "verified" : "draft_unbound",
+    };
     const gate1Report = {
       verified: run1.verified && run2.verified,
       eligibilityReasons: [...run1.eligibilityReasons, ...run2.eligibilityReasons],
-      updatedIr: run2.updatedIr,
+      updatedIr: verifiedIr,
       runs: [...run1.runs, ...run2.runs],
       healingEvents: [...run1.healingEvents, ...run2.healingEvents],
       totalRuntimeMs: run1.totalRuntimeMs + run2.totalRuntimeMs,
       totalRuntimeCostUsd: 0,
     };
     assert.equal(gate1Report.verified, true, `OSM live Gate 1 failed: ${JSON.stringify(gate1Report)}`);
+
+    // Emit MCP package & README AFTER Gate 1 so README honestly says verified.
+    const emitted = await emitSkillPackage(gate1Report.updatedIr, skillDir);
+    const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
+    const readmeSource = await readFile(emitted.readmePath, "utf8");
 
     // Gate 2 summary references real Chaos DOM proof verified on our local test targets.
     const gate2Report = {
@@ -213,12 +262,12 @@ async function main(): Promise<void> {
     await cp(path.join(packDir, "frames"), path.join(outDir, "frames"), { recursive: true });
     const bundle = {
       id: "openstreetmap-search",
-      title: "OpenStreetMap: Live Hotel & Place Search",
+      title: "OpenStreetMap: Live Place Search",
       badge: "Real Public to-C",
       attribution: "Map data © OpenStreetMap contributors",
       summary:
-        "Real public OpenStreetMap capture compiled into a downloadable MCP Server and verified live against nominatim.openstreetmap.org with swapped queries (Kyoto hotel, Austin coffee).",
-      secretLeakCheck: "0 plaintext secrets found",
+        "Real public OpenStreetMap capture (Pike Place Market Seattle) compiled live by Nebius Lightning + Super VL into a verified MCP Server and replayed with swapped queries (Kyoto hotel, Austin coffee).",
+      secretLeakCheck: "0 plaintext secrets found (no auth needed)",
       ambiguity,
       compileTelemetry,
       manifest: pack.manifest,

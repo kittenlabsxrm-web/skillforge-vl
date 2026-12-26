@@ -4,8 +4,9 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import { SkillPackRecorder, loadSkillPack } from "../capture/recorder.js";
 import { computeDomAmbiguityMetrics } from "../compiler/ablation.js";
-import { compileSkillPackOffline } from "../compiler/skill-compiler.js";
+import { compileSkillPackOffline, compileSkillPackWithNebius } from "../compiler/skill-compiler.js";
 import { emitSkillPackage } from "../generator/skill-emitter.js";
+import { NebiusTokenFactoryClient } from "../nebius/client.js";
 import { verifyWorkflowWithSwappedParams } from "../runtime/verifier.js";
 import {
   DEMO_SECRET_API_KEY,
@@ -102,10 +103,6 @@ async function buildKittenTrackerFlagship(): Promise<FlagshipIndexEntry> {
         "Create a new issue in KittenTracker via REST API and verify persistence via independent GET /api/issues read-back.",
     });
 
-    const emitted = await emitSkillPackage(apiIr, skillDir);
-    const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
-    const readmeSource = await readFile(emitted.readmePath, "utf8");
-
     const gate1Report = await verifyWorkflowWithSwappedParams(
       apiIr,
       [
@@ -118,6 +115,10 @@ async function buildKittenTrackerFlagship(): Promise<FlagshipIndexEntry> {
       }
     );
     assert.equal(gate1Report.verified, true, "KittenTracker Gate 1 failed");
+
+    const emitted = await emitSkillPackage(gate1Report.updatedIr, skillDir);
+    const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
+    const readmeSource = await readFile(emitted.readmePath, "utf8");
 
     const uiIr = compileSkillPackOffline(pack, {
       skillName: "kittentracker-create-issue-ui",
@@ -161,9 +162,9 @@ async function buildKittenTrackerFlagship(): Promise<FlagshipIndexEntry> {
     const bundle = {
       id: "kittentracker-issue",
       title: "KittenTracker: Login + Create Issue",
-      badge: "Clean DOM Control",
+      badge: "to-B Control (Local Lab)",
       summary:
-        "Semantic data-testid control case compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
+        "Deterministic local test harness (semantic data-testid baseline) compiled into a verified API-first MCP Server with Tier-0 Chaos DOM self-healing.",
       secretLeakCheck: "0 plaintext secrets found",
       ambiguity,
       manifest: pack.manifest,
@@ -266,27 +267,70 @@ async function buildOrderDeskFlagship(): Promise<FlagshipIndexEntry> {
     const apiIr = compileSkillPackOffline(pack, {
       skillName: "orderdesk-refund-order",
       description:
-        "Issue a partial refund on OrderDesk ORD-8802 via REST API after visually distinguishing the green refund icon from the red void icon, then verify via GET /api/orders.",
+        "Issue a partial refund on OrderDesk orders via parameterized REST API after visually distinguishing the green refund icon from the red void icon, then verify via GET /api/orders.",
     });
 
-    // Ensure independent read-back checks the refundReason parameter clearly.
+    // Parameterize orderId path segment ({{orderId}}) instead of hardcoding ORD-8802.
+    if (!apiIr.parameters.some((p) => p.name === "orderId")) {
+      apiIr.parameters.unshift({
+        name: "orderId",
+        type: "string",
+        required: true,
+        description: "Order identifier (e.g. ORD-8802)",
+        exampleValue: "ORD-8802",
+        sourceStepIndex: 4,
+      });
+    }
     const lastApiStep = apiIr.steps[apiIr.steps.length - 1];
-    if (lastApiStep) {
+    if (lastApiStep?.apiContract) {
+      lastApiStep.apiContract.urlTemplate = lastApiStep.apiContract.urlTemplate.replace(
+        "/api/orders/ORD-8802/refund",
+        "/api/orders/{{orderId}}/refund"
+      );
+      lastApiStep.title = "POST /api/orders/{{orderId}}/refund";
       const rb = lastApiStep.assertions.find((a) => a.kind === "independent_readback");
       if (rb) {
         rb.expected = { containsParam: "reason" };
       }
     }
 
-    const emitted = await emitSkillPackage(apiIr, skillDir);
-    const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
-    const readmeSource = await readFile(emitted.readmePath, "utf8");
+    // Optionally record live Nebius Lightning + Super VL compile telemetry on OrderDesk.
+    let compileTelemetry: unknown = undefined;
+    const nebiusKey = process.env.NEBIUS_API_KEY?.trim();
+    if (nebiusKey && nebiusKey.length > 5) {
+      try {
+        const client = new NebiusTokenFactoryClient({ apiKey: nebiusKey });
+        const compiled = await compileSkillPackWithNebius(pack, client, {
+          skillName: "orderdesk-refund-order",
+          ablationMode: "multimodal",
+          useLightningTriage: true,
+        });
+        compileTelemetry = {
+          lightning: compiled.telemetry.lightning,
+          superVl: compiled.telemetry.superVl,
+          totalInputTokens:
+            compiled.telemetry.superVl.inputTokens + (compiled.telemetry.lightning?.inputTokens ?? 0),
+          totalOutputTokens:
+            compiled.telemetry.superVl.outputTokens + (compiled.telemetry.lightning?.outputTokens ?? 0),
+          totalLatencyMs:
+            compiled.telemetry.superVl.latencyMs + (compiled.telemetry.lightning?.latencyMs ?? 0),
+          totalEstimatedCostUsd: Number(
+            (
+              compiled.telemetry.superVl.estimatedCostUsd +
+              (compiled.telemetry.lightning?.estimatedCostUsd ?? 0)
+            ).toFixed(6)
+          ),
+        };
+      } catch (err) {
+        console.warn("[build:flagship] OrderDesk live telemetry skipped:", String(err));
+      }
+    }
 
     const gate1Report = await verifyWorkflowWithSwappedParams(
       apiIr,
       [
-        { amount: 42.5, reason: "Damaged outer box" },
-        { amount: 19.0, reason: "Late carrier delivery" },
+        { orderId: "ORD-8802", amount: 42.5, reason: "Damaged outer box" },
+        { orderId: "ORD-8802", amount: 19.0, reason: "Late carrier delivery" },
       ],
       {
         baseUrlOverride: baseUrl,
@@ -294,6 +338,10 @@ async function buildOrderDeskFlagship(): Promise<FlagshipIndexEntry> {
       }
     );
     assert.equal(gate1Report.verified, true, "OrderDesk Gate 1 failed");
+
+    const emitted = await emitSkillPackage(gate1Report.updatedIr, skillDir);
+    const mcpServerSource = await readFile(emitted.mcpServerPath, "utf8");
+    const readmeSource = await readFile(emitted.readmePath, "utf8");
 
     // Gate 2: Mutate Confirm button data-testid on live DOM and verify Tier-0 fallback heals it.
     const uiIr = compileSkillPackOffline(pack, {
@@ -359,11 +407,12 @@ async function buildOrderDeskFlagship(): Promise<FlagshipIndexEntry> {
     const bundle = {
       id: "orderdesk-refund",
       title: "OrderDesk: Visually Ambiguous Refund",
-      badge: "High Visual Ambiguity",
+      badge: "to-B Chaos & Security Lab",
       summary:
-        "Unlabeled green SVG refund icon beside a red void icon on a highlighted disputed row. Requires visual grounding from Nemotron 3.5 Super VL.",
+        "Controlled enterprise ops test harness with unlabeled green SVG refund vs red void icons on a disputed row. Exercises 11-field redaction, Track B 0/4 -> 4/4 visual grounding, and Tier 0/1/2 Chaos DOM self-healing.",
       secretLeakCheck: "0 plaintext secrets found",
       ambiguity,
+      compileTelemetry,
       manifest: pack.manifest,
       interactions: pack.interactions,
       network: pack.network,
@@ -405,13 +454,29 @@ async function buildOrderDeskFlagship(): Promise<FlagshipIndexEntry> {
 
 async function main(): Promise<void> {
   const indexPath = path.resolve("public/flagships/index.json");
+  let existingExternal: FlagshipIndexEntry[] = [];
+  try {
+    const prev = JSON.parse(await readFile(indexPath, "utf8")) as {
+      flagships?: FlagshipIndexEntry[];
+    };
+    existingExternal = (prev.flagships ?? []).filter(
+      (f) => f.id !== "orderdesk-refund" && f.id !== "kittentracker-issue"
+    );
+  } catch {
+    existingExternal = [];
+  }
+
   const kt = await buildKittenTrackerFlagship();
   const od = await buildOrderDeskFlagship();
 
-  await writeFile(indexPath, JSON.stringify({ flagships: [od, kt] }, null, 2), "utf8");
+  await writeFile(
+    indexPath,
+    JSON.stringify({ flagships: [...existingExternal, od, kt] }, null, 2),
+    "utf8"
+  );
 
   console.log("[build:flagship] PASS");
-  console.log(JSON.stringify({ flagships: [od, kt] }, null, 2));
+  console.log(JSON.stringify({ flagships: [...existingExternal, od, kt] }, null, 2));
 }
 
 main().catch((err) => {

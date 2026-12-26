@@ -3,6 +3,7 @@ const state = {
   activeFlagshipId: null,
   bundle: null,
   ablationReport: null,
+  tier2HealReport: null,
   activeStepIdx: 0,
   frameMode: "after",
   codeMode: "ir",
@@ -28,13 +29,49 @@ function highlightRedacted(text) {
   );
 }
 
+function formatTelemetryBadge(ct) {
+  if (!ct) return "";
+  const shortModel = (m) => {
+    const s = String(m || "");
+    return s.includes("/") ? s.split("/").pop() : s || "model";
+  };
+  const fmtCost = (c) => (Number.isFinite(Number(c)) ? `$${Number(c).toFixed(4)}` : "$0");
+
+  if (ct.lightning || ct.superVl) {
+    const parts = [];
+    if (ct.lightning) {
+      parts.push(
+        `Lightning ${ct.lightning.inputTokens ?? 0}/${ct.lightning.outputTokens ?? 0} tok ${ct.lightning.latencyMs ?? 0}ms ${fmtCost(ct.lightning.estimatedCostUsd)}`
+      );
+    }
+    if (ct.superVl) {
+      parts.push(
+        `Super VL ${ct.superVl.inputTokens ?? 0}/${ct.superVl.outputTokens ?? 0} tok ${ct.superVl.latencyMs ?? 0}ms ${fmtCost(ct.superVl.estimatedCostUsd)}`
+      );
+    }
+    return `Compile: ${parts.join(" + ")}`;
+  }
+
+  return `Compile: ${shortModel(ct.model)} ${ct.inputTokens ?? 0}/${ct.outputTokens ?? 0} tok | ${ct.latencyMs ?? 0} ms | ${fmtCost(ct.estimatedCostUsd)}`;
+}
+
 async function checkHealth() {
   const pill = document.getElementById("health-pill");
   const quotaHint = document.getElementById("quota-hint");
   try {
     const res = await fetch("/api/health");
+    if (!res.ok) {
+      pill.textContent = `Health check HTTP ${res.status}`;
+      pill.style.color = "#fbbf24";
+      return;
+    }
     const data = await res.json();
-    const host = new URL(data.directEndpoint).host;
+    let host = "nebius";
+    try {
+      host = new URL(data.directEndpoint).host;
+    } catch {
+      host = String(data.directEndpoint || "Direct Nebius");
+    }
     document.getElementById("endpoint-pill").textContent = `Direct: ${host}`;
     if (data.liveKeyConfigured) {
       pill.textContent = `Live Ready (${data.remainingFreeQuota}/${data.dailyFreeLimit} free today)`;
@@ -129,17 +166,21 @@ function renderAblationPanel() {
       .join("");
     tableHost.innerHTML = `
       <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">Track A: Full .skillpack Compilation (Direct Nebius Super VL)</div>
-      <table class="ablation-table">
-        <thead><tr><th>Pack</th><th>Mode</th><th>Score</th><th>Frames</th><th>Cost</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="ablation-table">
+          <thead><tr><th>Pack</th><th>Mode</th><th>Score</th><th>Frames</th><th>Cost</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
       ${
         visualRows
-          ? `<div style="font-size:11.5px;color:var(--muted);margin:10px 0 4px;">Track B: Pre-API Unlabeled Icon Disambiguation (Step #4 Only, No HAR)</div>
-             <table class="ablation-table">
-               <thead><tr><th>Target</th><th>Mode</th><th>Score</th><th>Frames</th><th>Answer (action / order / color)</th></tr></thead>
-               <tbody>${visualRows}</tbody>
-             </table>`
+          ? `<div style="font-size:11.5px;color:var(--muted);margin:10px 0 4px;">Track B: Pre-API Unlabeled Icon Disambiguation (OrderDesk Step #4 Only, No HAR)</div>
+             <div class="table-scroll">
+               <table class="ablation-table">
+                 <thead><tr><th>Target</th><th>Mode</th><th>Score</th><th>Frames</th><th>Answer (action / order / color)</th></tr></thead>
+                 <tbody>${visualRows}</tbody>
+               </table>
+             </div>`
           : ""
       }`;
   } else {
@@ -157,11 +198,13 @@ function renderAblationPanel() {
       )
       .join("");
     tableHost.innerHTML = `
-      <table class="ablation-table">
-        <thead><tr><th>Flagship Pack</th><th>Icon-Only</th><th>Ambiguity</th><th>Needs Vision</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <p class="hint" style="margin:6px 0 0;">Live <code>text_only</code> vs <code>multimodal</code> scores will populate once Nebius re-issues the $25 promo code and <code>npm run bench:ablation</code> runs.</p>`;
+      <div class="table-scroll">
+        <table class="ablation-table">
+          <thead><tr><th>Flagship Pack</th><th>Icon-Only</th><th>Ambiguity</th><th>Needs Vision</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin:6px 0 0;">Run <code>npm run bench:ablation</code> with <code>NEBIUS_API_KEY</code> to populate live scores.</p>`;
   }
 }
 
@@ -171,7 +214,18 @@ async function loadFlagshipById(id) {
   const res = await fetch(url);
   state.bundle = await res.json();
   state.activeFlagshipId = state.bundle.id;
-  state.activeStepIdx = 0;
+
+  const interactions = state.bundle.interactions || [];
+  const ambSet = new Set(state.bundle.ambiguity?.ambiguousStepIndices ?? []);
+  const netStepSet = new Set(
+    (state.bundle.network || [])
+      .map((n) => n.relatedStepIndex)
+      .filter((v) => v !== undefined && v !== null)
+  );
+  const ambIdx = interactions.findIndex((s) => ambSet.has(s.stepIndex));
+  const netIdx = interactions.findIndex((s) => netStepSet.has(s.stepIndex));
+  state.activeStepIdx = ambIdx >= 0 ? ambIdx : netIdx >= 0 ? netIdx : 0;
+
   renderFlagshipSwitcher();
   renderFlagship();
   renderAblationPanel();
@@ -183,12 +237,75 @@ function renderFlagship() {
 
   document.getElementById("flagship-title").textContent = b.title;
   document.getElementById("flagship-summary").textContent = b.summary;
+
+  const attrEl = document.getElementById("flagship-attribution");
+  if (attrEl) {
+    if (b.attribution) {
+      attrEl.textContent = b.attribution;
+      attrEl.classList.remove("hidden");
+    } else {
+      attrEl.textContent = "";
+      attrEl.classList.add("hidden");
+    }
+  }
+
+  const telemetryBadge = document.getElementById("compile-telemetry-badge");
+  if (telemetryBadge) {
+    if (b.compileTelemetry) {
+      telemetryBadge.textContent = formatTelemetryBadge(b.compileTelemetry);
+      telemetryBadge.classList.remove("hidden");
+    } else {
+      telemetryBadge.textContent = "";
+      telemetryBadge.classList.add("hidden");
+    }
+  }
+
   document.getElementById("secret-badge").textContent = `${b.manifest.totalRedactedFields} redacted / ${b.secretLeakCheck}`;
-  document.getElementById("gate1-badge").textContent =
-    `Gate 1: ${b.gate1Report.verified ? "Verified" : "Failed"} (${b.gate1Report.totalRuntimeMs} ms, $${b.gate1Report.totalRuntimeCostUsd})`;
-  const healCount = b.gate2Report.healingEvents.length;
-  document.getElementById("gate2-badge").textContent =
-    `Gate 2: ${healCount} Tier-0 Self-Heal ($0)`;
+
+  const gate1Verified = Boolean(b.gate1Report.verified);
+  const gate1Badge = document.getElementById("gate1-badge");
+  gate1Badge.textContent = `Gate 1: ${gate1Verified ? "Verified" : "Failed"} (${b.gate1Report.totalRuntimeMs} ms, $${b.gate1Report.totalRuntimeCostUsd})`;
+  gate1Badge.className = `badge ${gate1Verified ? "badge-ok" : "badge-warn"}`;
+  const gate1Status = document.getElementById("gate1-status");
+  if (gate1Status) {
+    gate1Status.textContent = gate1Verified ? "PASS" : "FAIL";
+    gate1Status.className = `badge ${gate1Verified ? "badge-ok" : "badge-warn"}`;
+  }
+
+  const healEvents = b.gate2Report.healingEvents || [];
+  const isReadOnlyPublic = healEvents.some(
+    (h) =>
+      h.stepId === "osm-policy-note" ||
+      (h.failedSelectors || []).some((f) => String(f).includes("not mutated"))
+  );
+  const gate2Badge = document.getElementById("gate2-badge");
+  const gate2Status = document.getElementById("gate2-status");
+  if (isReadOnlyPublic) {
+    gate2Badge.textContent = "Gate 2: Read-only public site (Chaos tested on OrderDesk)";
+    gate2Badge.className = "badge badge-info";
+    if (gate2Status) {
+      gate2Status.textContent = "INFO";
+      gate2Status.className = "badge badge-info";
+    }
+  } else if (b.gate2Report.verified) {
+    const tiers = [...new Set(healEvents.map((h) => h.tier))].sort((a, c) => a - c);
+    const tierLabel = tiers.length ? `Tier-${tiers.join("/")}` : "Tier-0";
+    const totalCost = healEvents.reduce((acc, h) => acc + Number(h.costUsd || 0), 0);
+    const costLabel = totalCost === 0 ? "$0" : `$${totalCost.toFixed(6)}`;
+    gate2Badge.textContent = `Gate 2: ${healEvents.length} ${tierLabel} Self-Heal (${costLabel})`;
+    gate2Badge.className = "badge badge-ok";
+    if (gate2Status) {
+      gate2Status.textContent = "PASS";
+      gate2Status.className = "badge badge-ok";
+    }
+  } else {
+    gate2Badge.textContent = "Gate 2: Failed";
+    gate2Badge.className = "badge badge-warn";
+    if (gate2Status) {
+      gate2Status.textContent = "FAIL";
+      gate2Status.className = "badge badge-warn";
+    }
+  }
 
   const ambiguousSet = new Set(b.ambiguity?.ambiguousStepIndices ?? []);
   const bar = document.getElementById("timeline-bar");
@@ -213,7 +330,13 @@ function renderFlagship() {
       ? active.afterFrame || active.beforeFrame
       : active.beforeFrame || active.afterFrame;
   const imgEl = document.getElementById("frame-img");
-  imgEl.src = frameRel ? `/flagships/${b.id}/${frameRel}` : "";
+  if (frameRel) {
+    imgEl.src = `/flagships/${b.id}/${frameRel}`;
+    imgEl.classList.remove("hidden");
+  } else {
+    imgEl.removeAttribute("src");
+    imgEl.classList.add("hidden");
+  }
 
   const overlay = document.getElementById("frame-overlay");
   const bbox = active.element?.boundingBox;
@@ -222,10 +345,16 @@ function renderFlagship() {
     const pillWidth = Math.max(150, labelText.length * 11 + 18);
     const pillX = Math.min(1272 - pillWidth, Math.max(8, bbox.x));
     const pillY = Math.max(8, bbox.y - 34);
+    const isTiny = bbox.width <= 64 || bbox.height <= 64;
+    const halo = isTiny
+      ? `<rect x="${Math.max(0, bbox.x - 10)}" y="${Math.max(0, bbox.y - 10)}" width="${bbox.width + 20}" height="${bbox.height + 20}"
+              fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" rx="10" opacity="0.9" />`
+      : "";
     overlay.innerHTML = `
+      ${halo}
       <rect x="${bbox.x}" y="${bbox.y}" width="${bbox.width}" height="${bbox.height}"
-            fill="rgba(56,189,248,0.18)" stroke="#0284c7" stroke-width="4" rx="6" />
-      <rect x="${pillX}" y="${pillY}" width="${pillWidth}" height="26" rx="5" fill="rgba(11,15,23,0.9)" />
+            fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="4" rx="6" />
+      <rect x="${pillX}" y="${pillY}" width="${pillWidth}" height="26" rx="5" fill="rgba(11,15,23,0.92)" />
       <text x="${pillX + 9}" y="${pillY + 18}"
             fill="#38bdf8" font-size="16" font-family="monospace" font-weight="bold">
         ${esc(labelText)}
@@ -234,8 +363,11 @@ function renderFlagship() {
     overlay.innerHTML = "";
   }
 
-  document.getElementById("frame-meta").textContent =
-    `step=${active.stepIndex} | frame=${frameRel || "none"} | elapsed=${active.elapsedMs}ms | input=${active.inputRedacted ? "[REDACTED]" : active.inputValue ?? "-"}`;
+  const inputDisplay = active.inputRedacted
+    ? `<span class="redacted-chip">[REDACTED]</span>`
+    : esc(active.inputValue ?? "-");
+  document.getElementById("frame-meta").innerHTML =
+    `step=${esc(active.stepIndex)} | frame=${esc(frameRel || "none")} | elapsed=${esc(active.elapsedMs)}ms | input=${inputDisplay}`;
 
   const shadowTag = document.getElementById("shadow-tag");
   shadowTag.textContent = active.element?.inShadowDom ? "Shadow DOM" : "Light DOM";
@@ -255,8 +387,12 @@ function renderFlagship() {
     .join("");
 
   const netList = document.getElementById("network-list");
+  const isPrimaryApi = (n) =>
+    n.url.includes("/api/") ||
+    n.url.includes("/search") ||
+    String(n.responseHeaders?.["content-type"] || "").includes("json");
   const relatedNet = b.network.filter(
-    (n) => n.relatedStepIndex === active.stepIndex || n.url.includes("/api/")
+    (n) => n.relatedStepIndex === active.stepIndex || isPrimaryApi(n)
   );
   const totalRedacted = relatedNet.reduce((acc, n) => acc + n.redactedFieldCount, 0);
   document.getElementById("redaction-count-tag").textContent = `${totalRedacted} redacted`;
@@ -271,31 +407,40 @@ function renderFlagship() {
     "x-csrf-token",
     "content-type",
   ]);
-  netList.innerHTML = relatedNet
-    .map((n) => {
-      const pathOnly = (() => {
-        try {
-          return new URL(n.url).pathname;
-        } catch {
-          return n.url;
+  if (relatedNet.length === 0) {
+    netList.innerHTML = `<div class="net-item"><span class="hint">No API or JSON network calls captured for step #${esc(active.stepIndex)} yet. Try selecting another step in the timeline above.</span></div>`;
+  } else {
+    netList.innerHTML = relatedNet
+      .map((n) => {
+        const pathWithQuery = (() => {
+          try {
+            const parsed = new URL(n.url);
+            return parsed.pathname + parsed.search;
+          } catch {
+            return n.url;
+          }
+        })();
+        const isThisStep = n.relatedStepIndex === active.stepIndex;
+        const stepTag = isThisStep
+          ? `<span class="step-tag">This step</span>`
+          : `<span class="step-tag muted">Workflow API</span>`;
+        const filteredHeaders = {};
+        for (const [k, v] of Object.entries(n.requestHeaders || {})) {
+          if (interestingHeaderKeys.has(k.toLowerCase())) filteredHeaders[k] = v;
         }
-      })();
-      const filteredHeaders = {};
-      for (const [k, v] of Object.entries(n.requestHeaders || {})) {
-        if (interestingHeaderKeys.has(k.toLowerCase())) filteredHeaders[k] = v;
-      }
-      return `
-        <div class="net-item">
-          <div class="selector-top">
-            <span class="sel-kind">${esc(n.method)} ${esc(pathOnly)}</span>
-            <span class="sel-score">HTTP ${n.status ?? "-"}</span>
-          </div>
-          <div>Headers: ${highlightRedacted(JSON.stringify(filteredHeaders))}</div>
-          ${n.requestBodyRedacted ? `<div>Req: ${highlightRedacted(JSON.stringify(n.requestBodyRedacted))}</div>` : ""}
-          ${n.responseBodySchema ? `<div>Schema: ${esc(JSON.stringify(n.responseBodySchema))}</div>` : ""}
-        </div>`;
-    })
-    .join("");
+        return `
+          <div class="net-item">
+            <div class="selector-top">
+              <span class="sel-kind">${esc(n.method)} ${esc(pathWithQuery)}${stepTag}</span>
+              <span class="sel-score">HTTP ${n.status ?? "-"}</span>
+            </div>
+            <div>Headers: ${highlightRedacted(JSON.stringify(filteredHeaders))}</div>
+            ${n.requestBodyRedacted ? `<div>Req: ${highlightRedacted(JSON.stringify(n.requestBodyRedacted))}</div>` : ""}
+            ${n.responseBodySchema ? `<div>Schema: ${esc(JSON.stringify(n.responseBodySchema))}</div>` : ""}
+          </div>`;
+      })
+      .join("");
+  }
 
   const codeBox = document.getElementById("code-box");
   codeBox.textContent =
@@ -314,17 +459,54 @@ function renderFlagship() {
     )
     .join("");
 
-  document.getElementById("gate2-body").innerHTML = b.gate2Report.healingEvents
+  let gate2Html = healEvents
     .map(
       (h) => `
       <div class="proof-row">
         <strong>Tier ${h.tier} Self-Heal ($${h.costUsd}, ${h.latencyMs} ms)</strong><br />
-        Failed: ${esc(h.failedSelectors.join(", "))}<br />
-        Healed -> ${esc(h.healedSelector.kind)}:${esc(h.healedSelector.value)}<br />
+        Failed: ${esc((h.failedSelectors || []).join(", "))}<br />
+        Healed -&gt; ${esc(h.healedSelector?.kind)}:${esc(h.healedSelector?.value)}<br />
         ${esc(h.reason)}
       </div>`
     )
     .join("");
+
+  const t2 = state.tier2HealReport;
+  if (t2 && t2.status === "passed_live" && t2.healingEvent) {
+    const he = t2.healingEvent;
+    const isCrossFlagship = b.id !== "orderdesk-refund";
+    const crossLabel = isCrossFlagship ? " | Live Cross-Flagship OrderDesk Proof" : "";
+    const attemptedText = Array.isArray(t2.attemptedTiers) && t2.attemptedTiers.length
+      ? t2.attemptedTiers.join(", ")
+      : Array.isArray(he.attemptedTiers) && he.attemptedTiers.length
+        ? he.attemptedTiers.join(", ")
+        : null;
+    const skippedText = Array.isArray(t2.skippedTiers) && t2.skippedTiers.length
+      ? t2.skippedTiers.join(", ")
+      : Array.isArray(he.skippedTiers) && he.skippedTiers.length
+        ? he.skippedTiers.join(", ")
+        : null;
+    const tierHonestyLine =
+      attemptedText || skippedText
+        ? `<br />Tiers: attempted=[${esc(attemptedText || "none")}]${skippedText ? ` | skipped=[${esc(skippedText)}]` : ""}`
+        : "";
+    const tier1TelemetryLine = t2.tier1Telemetry
+      ? `<br />Tier-1 Lightning (${esc(t2.tier1Telemetry.model || "Nemotron-3.5-Lightning")}): ${t2.tier1Telemetry.inputTokens ?? 0}/${t2.tier1Telemetry.outputTokens ?? 0} tok | ${t2.tier1Telemetry.latencyMs ?? 0} ms | $${t2.tier1Telemetry.estimatedCostUsd ?? 0}`
+      : "";
+    const readbackSummary = t2.readbackVerified
+      ? `PASS (GET /api/orders -> ${esc(t2.persistedOrder?.id || "order")} status=${esc(t2.persistedOrder?.status || "verified")}, amount=${esc(t2.persistedOrder?.refundAmount ?? "-")})`
+      : "FAIL";
+    gate2Html += `
+      <div class="proof-row" style="border-color: rgba(56, 189, 248, 0.45);">
+        <strong>Live Tier-2 Visual Self-Heal: ${esc(t2.model || "nvidia/Nemotron-3.5-Super-VL")}${crossLabel}</strong><br />
+        Latency: ${esc(he.latencyMs)} ms | Cost: $${esc(he.costUsd)}${tierHonestyLine}${tier1TelemetryLine}<br />
+        Mutation: ${esc(t2.mutation)}<br />
+        Healed -&gt; ${esc(he.healedSelector?.kind)}:${esc(he.healedSelector?.value)}<br />
+        Read-back: <strong>${readbackSummary}</strong>
+      </div>`;
+  }
+
+  document.getElementById("gate2-body").innerHTML = gate2Html;
 }
 
 function downloadText(filename, content) {
@@ -348,7 +530,7 @@ async function extractFramesFromVideoBlob(blob, maxFrames = 6) {
     video.onerror = () => reject(new Error("Could not decode video file"));
   });
 
-  const duration = Math.max(0.5, video.duration || 1);
+  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 3;
   const count = Math.min(maxFrames, Math.max(2, Math.ceil(duration)));
   const canvas = document.createElement("canvas");
   const scale = Math.min(1, 960 / (video.videoWidth || 960));
@@ -358,10 +540,18 @@ async function extractFramesFromVideoBlob(blob, maxFrames = 6) {
 
   const frames = [];
   for (let i = 0; i < count; i += 1) {
-    const t = Math.min(duration - 0.05, (duration * i) / count);
-    video.currentTime = t;
+    const t = Math.min(Math.max(0, duration - 0.05), (duration * i) / count);
     await new Promise((resolve) => {
-      video.onseeked = resolve;
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(done, 1500);
+      video.onseeked = done;
+      video.currentTime = t;
     });
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     frames.push(canvas.toDataURL("image/jpeg", 0.78));
@@ -380,6 +570,13 @@ function renderThumbs() {
 function wireEvents() {
   document.getElementById("toggle-byok-btn").addEventListener("click", () => {
     document.getElementById("byok-drawer").classList.toggle("hidden");
+  });
+
+  document.getElementById("byok-input").addEventListener("input", (e) => {
+    const hasKey = e.target.value.trim().length > 0;
+    document.getElementById("toggle-byok-btn").textContent = hasKey
+      ? "BYOK Key (Active)"
+      : "BYOK Key";
   });
 
   document.querySelectorAll(".tab").forEach((tab) => {
@@ -465,33 +662,52 @@ function wireEvents() {
     const file = e.target.files?.[0];
     if (!file) return;
     const status = document.getElementById("sandbox-source-status");
+    const warn = document.getElementById("sandbox-warning");
+    warn.classList.add("hidden");
     status.textContent = `Extracting keyframes from ${file.name}...`;
-    state.sandboxFrames = await extractFramesFromVideoBlob(file, 6);
-    state.sandboxMode = "mp4_draft";
-    state.sandboxInteractions = [];
-    state.sandboxNetwork = [];
-    renderThumbs();
-    status.textContent = `Loaded ${file.name}: ${state.sandboxFrames.length} keyframes (mode: mp4_draft).`;
+    try {
+      state.sandboxFrames = await extractFramesFromVideoBlob(file, 6);
+      state.sandboxMode = "mp4_draft";
+      state.sandboxInteractions = [];
+      state.sandboxNetwork = [];
+      renderThumbs();
+      status.textContent = `Loaded ${file.name}: ${state.sandboxFrames.length} keyframes (mode: mp4_draft).`;
+    } catch (err) {
+      status.textContent = `Failed to load video ${file.name}: ${err.message}`;
+      warn.textContent = `Video decode error: ${err.message}`;
+      warn.classList.remove("hidden");
+    }
   });
 
   document.getElementById("input-pack-file").addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const parsed = JSON.parse(await file.text());
-    state.sandboxMode = "skillpack";
-    state.sandboxInteractions = parsed.interactions || [];
-    state.sandboxNetwork = parsed.network || [];
-    state.sandboxFrames = Array.isArray(parsed.frames) ? parsed.frames.slice(0, 6) : [];
-    renderThumbs();
-    document.getElementById("sandbox-source-status").textContent =
-      `Loaded .skillpack JSON: ${state.sandboxInteractions.length} interactions, ${state.sandboxNetwork.length} network traces, ${state.sandboxFrames.length} frames.`;
+    const status = document.getElementById("sandbox-source-status");
+    const warn = document.getElementById("sandbox-warning");
+    warn.classList.add("hidden");
+    try {
+      const parsed = JSON.parse(await file.text());
+      state.sandboxMode = "skillpack";
+      state.sandboxInteractions = parsed.interactions || [];
+      state.sandboxNetwork = parsed.network || [];
+      state.sandboxFrames = Array.isArray(parsed.frames) ? parsed.frames.slice(0, 6) : [];
+      renderThumbs();
+      status.textContent =
+        `Loaded .skillpack JSON: ${state.sandboxInteractions.length} interactions, ${state.sandboxNetwork.length} network traces, ${state.sandboxFrames.length} frames.`;
+    } catch (err) {
+      status.textContent = `Failed to parse .skillpack JSON (${file.name}): ${err.message}`;
+      warn.textContent = `Invalid .skillpack JSON file: ${err.message}`;
+      warn.classList.remove("hidden");
+    }
   });
 
   document.getElementById("btn-run-compile").addEventListener("click", async () => {
+    const compileBtn = document.getElementById("btn-run-compile");
     const out = document.getElementById("sandbox-output");
     const warn = document.getElementById("sandbox-warning");
     warn.classList.add("hidden");
     out.textContent = "Calling Nebius Token Factory directly...";
+    compileBtn.disabled = true;
 
     const payload = {
       mode: state.sandboxMode,
@@ -523,8 +739,14 @@ function wireEvents() {
       document.getElementById("btn-download-sandbox-mcp").disabled = false;
 
       const t = data.telemetry;
+      let endpointHost = "Direct Nebius";
+      try {
+        endpointHost = new URL(t.directEndpoint).host;
+      } catch {
+        endpointHost = String(t.directEndpoint || "Direct Nebius");
+      }
       document.getElementById("sandbox-telemetry").innerHTML = `
-        <div class="metric"><span>Endpoint</span><strong>${esc(new URL(t.directEndpoint).host)}</strong></div>
+        <div class="metric"><span>Endpoint</span><strong>${esc(endpointHost)}</strong></div>
         <div class="metric"><span>Frames Sent (${esc(t.ablationMode)})</span><strong>${t.frameCountSent}</strong></div>
         <div class="metric"><span>Tokens (In/Out)</span><strong>${t.totalInputTokens} / ${t.totalOutputTokens}</strong></div>
         <div class="metric"><span>Latency / Est. Cost</span><strong>${t.totalLatencyMs} ms / $${t.totalEstimatedCostUsd}</strong></div>`;
@@ -538,24 +760,47 @@ function wireEvents() {
       checkHealth();
     } catch (err) {
       out.textContent = `Request failed: ${err.message}`;
+    } finally {
+      compileBtn.disabled = false;
     }
   });
 
   document.getElementById("btn-download-sandbox-mcp").addEventListener("click", async () => {
     if (!state.lastCompiledIr) return;
-    const res = await fetch("/api/download-mcp", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ir: state.lastCompiledIr }),
-    });
-    if (!res.ok) return;
-    const text = await res.text();
-    downloadText(`${state.lastCompiledIr.skillName}-mcp-server.ts`, text);
+    const warn = document.getElementById("sandbox-warning");
+    try {
+      const res = await fetch("/api/download-mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ir: state.lastCompiledIr }),
+      });
+      if (!res.ok) {
+        warn.textContent = `Failed to download MCP server (HTTP ${res.status}).`;
+        warn.classList.remove("hidden");
+        return;
+      }
+      const text = await res.text();
+      downloadText(`${state.lastCompiledIr.skillName}-mcp-server.ts`, text);
+    } catch (err) {
+      warn.textContent = `Failed to download MCP server: ${err.message}`;
+      warn.classList.remove("hidden");
+    }
   });
 }
 
 async function init() {
   wireEvents();
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("tab") === "sandbox") {
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.tab === "sandbox");
+    });
+    document.querySelectorAll(".panel-view").forEach((v) => {
+      v.classList.toggle("active", v.id === "view-sandbox");
+    });
+  }
+
   checkHealth();
   try {
     const idxRes = await fetch("/flagships/index.json");
@@ -569,6 +814,12 @@ async function init() {
     if (abRes.ok) state.ablationReport = await abRes.json();
   } catch {
     state.ablationReport = null;
+  }
+  try {
+    const t2Res = await fetch("/flagships/tier2-heal-report.json");
+    if (t2Res.ok) state.tier2HealReport = await t2Res.json();
+  } catch {
+    state.tier2HealReport = null;
   }
   const initialId = state.flagships[0]?.id || "kittentracker-issue";
   await loadFlagshipById(initialId);

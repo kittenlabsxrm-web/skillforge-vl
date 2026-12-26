@@ -22,6 +22,30 @@ test("direct Nebius hostname guardrail accepts *.nebius.com and rejects proxies"
 
   assert.throws(() => assertDirectNebiusBaseUrl("https://openrouter.ai/api/v1"), /non-Nebius/);
   assert.throws(() => assertDirectNebiusBaseUrl("http://api.tokenfactory.nebius.com/v1"), /https/);
+  assert.throws(
+    () => assertDirectNebiusBaseUrl("https://user:pass@api.tokenfactory.nebius.com/v1"),
+    /userinfo/
+  );
+  assert.throws(
+    () => assertDirectNebiusBaseUrl("https://user@api.tokenfactory.nebius.com/v1"),
+    /userinfo/
+  );
+  assert.throws(
+    () => assertDirectNebiusBaseUrl("https://api.tokenfactory.nebius.com/v1?redirect=https://evil.com"),
+    /query|fragment/
+  );
+  assert.throws(
+    () => assertDirectNebiusBaseUrl("https://api.tokenfactory.nebius.com/v1#fragment"),
+    /query|fragment/
+  );
+  assert.throws(
+    () => assertDirectNebiusBaseUrl("https://api.tokenfactory.nebius.com/v1?"),
+    /query|fragment/
+  );
+  assert.throws(
+    () => assertDirectNebiusBaseUrl("https://api.tokenfactory.nebius.com/v1#"),
+    /query|fragment/
+  );
 });
 
 test("estimates Super VL serverless cost accurately", () => {
